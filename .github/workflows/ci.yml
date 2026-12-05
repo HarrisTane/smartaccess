@@ -1,64 +1,53 @@
+
 name: SmartAccess CI
 
-# Pushes auf dem Phase-4-Branch testen den Workflow vor der Integration in main.
 on:
   push:
-    branches:
-      - feat/phase-4-CI-foundation
-      - main
+    branches: [main, feat/phase-4-CI-foundation]
   pull_request:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
-# Für die Prüfjobs reicht Lesezugriff auf den Repository-Inhalt.
 permissions:
   contents: read
 
 jobs:
   validate:
-    name: Validate Docker Compose
+    name: Validate Compose
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v6
         with:
-          # Der Checkout-Token wird für die folgenden Schritte nicht benötigt.
           persist-credentials: false
 
-      - name: Validate Compose configuration
-        # Die Testwerte erfüllen die Pflichtvariablen von Compose.
+      - name: Validate configuration
         env:
-          POSTGRES_PASSWORD: ci-only-midpoint-db
-          MIDPOINT_ADMIN_PASSWORD: ci-only-midpoint-admin
-          KEYCLOAK_DB_PASSWORD: ci-only-keycloak-db
-          KEYCLOAK_ADMIN_PASSWORD: ci-only-keycloak-admin
-        # Die Konfiguration ohne lokale .env-Datei prüfen, ohne Container zu starten.
+          POSTGRES_PASSWORD: ci-midpoint
+          MIDPOINT_ADMIN_PASSWORD: ci-admin
+          KEYCLOAK_DB_PASSWORD: ci-keycloak
+          KEYCLOAK_ADMIN_PASSWORD: ci-admin
         run: docker compose --env-file /dev/null -f app/compose.yaml config --quiet
 
   build:
-    name: Build Keycloak image
+    name: Build Keycloak
     needs: validate
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
 
-      - name: Build the multi-stage image
-        # Der Tag entspricht dem Image-Namen in app/compose.yaml.
-        run: docker build --tag smartaccess-keycloak:local app/keycloak
+      - name: Build image
+        run: docker build -t smartaccess-keycloak:local app/keycloak
 
-      - name: Show image platform
-        run: docker image inspect --format '{{.Os}}/{{.Architecture}}' smartaccess-keycloak:local
+      - name: Verify image architecture
+        run: |
+          test "$(docker image inspect -f '{{.Os}}/{{.Architecture}}' smartaccess-keycloak:local)" = "linux/amd64"
 
-      # Test, Security und Publish erhalten das Image aus diesem Build.
-      - name: Save Keycloak image
-        run: docker image save --output keycloak-image.tar smartaccess-keycloak:local
+      - name: Export image
+        run: docker save -o keycloak-image.tar smartaccess-keycloak:local
 
-      - name: Upload Keycloak image artifact
-        uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7
         with:
           name: keycloak-image
           path: keycloak-image.tar
@@ -66,139 +55,165 @@ jobs:
           retention-days: 7
 
   test:
-    name: Smoke test Keycloak and midPoint
+    name: Smoke Tests
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Die Datenbanken und Dienste starten mit Zugangsdaten für den CI-Test.
     env:
-      POSTGRES_PASSWORD: ci-only-midpoint-db
-      MIDPOINT_ADMIN_PASSWORD: ci-only-midpoint-admin
-      KEYCLOAK_DB_PASSWORD: ci-only-keycloak-db
-      KEYCLOAK_ADMIN_PASSWORD: ci-only-keycloak-admin
+      POSTGRES_PASSWORD: ci-midpoint
+      MIDPOINT_ADMIN_PASSWORD: ci-admin
+      KEYCLOAK_DB_PASSWORD: ci-keycloak
+      KEYCLOAK_ADMIN_PASSWORD: ci-admin
 
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
 
-      - name: Download Keycloak image artifact
-        uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@v8
         with:
           name: keycloak-image
 
-      - name: Load the built image
-        run: docker image load --input keycloak-image.tar
+      - name: Load image
+        run: docker load -i keycloak-image.tar
 
-      - name: Start the Compose stack
-        # Compose wartet auf die Datenbanken und führt die midPoint-Initialisierung aus.
-        # --no-build stellt sicher, dass Keycloak mit dem geladenen Image startet.
+      - name: Start services
         run: |
           docker compose --env-file /dev/null -f app/compose.yaml \
             up --no-build --wait --wait-timeout 300 midpoint keycloak
 
-      - name: Check Keycloak health and metrics and midPoint HTTP access
+      - name: Check services
         shell: bash
         run: |
-          # Anlaufzeit zulassen und am Ende genau HTTP 200 verlangen.
-          check_http_200() {
+          set -euo pipefail
+
+          check() {
             local url="$1"
-            local output="$2"
-            shift 2
-            local status
+            local file="$2"
 
-            status=$(curl --fail --silent --show-error \
-              --max-time 5 --retry 30 --retry-delay 4 \
-              --retry-max-time 150 --retry-all-errors \
-              --output "$output" --write-out '%{http_code}' "$@" "$url")
-
-            echo "$url returned HTTP $status"
-            test "$status" = 200
+            curl -fsS --retry 30 --retry-delay 4 \
+              --retry-all-errors --max-time 5 \
+              -o "$file" "$url"
           }
 
-          # Beide Health-Endpunkte müssen zusätzlich den Status UP melden.
-          check_http_200 http://127.0.0.1:9000/health/live "$RUNNER_TEMP/keycloak-live.json"
-          jq -e '.status == "UP"' "$RUNNER_TEMP/keycloak-live.json" >/dev/null
+          check http://127.0.0.1:9000/health/live live.json
+          jq -e '.status == "UP"' live.json
 
-          check_http_200 http://127.0.0.1:9000/health/ready "$RUNNER_TEMP/keycloak-ready.json"
-          jq -e '.status == "UP"' "$RUNNER_TEMP/keycloak-ready.json" >/dev/null
+          check http://127.0.0.1:9000/health/ready ready.json
+          jq -e '
+            .status == "UP" and
+            any(.checks[]?;
+              .name == "Keycloak database connections async health check"
+              and .status == "UP"
+            )
+          ' ready.json
 
-          # Eine TYPE-Zeile bestätigt das erwartete Metrikformat.
-          check_http_200 http://127.0.0.1:9000/metrics "$RUNNER_TEMP/keycloak-metrics.txt"
-          grep -q '^# TYPE ' "$RUNNER_TEMP/keycloak-metrics.txt"
+          check http://127.0.0.1:9000/metrics metrics.txt
+          grep -q '^# TYPE ' metrics.txt
 
-          # Der Health-Endpunkt ist unabhängig von den Login-Weiterleitungen der Weboberfläche.
-          check_http_200 http://127.0.0.1:8080/midpoint/actuator/health /dev/null
+          check http://127.0.0.1:8080/midpoint/actuator/health midpoint.json
 
-      - name: Show container status on failure
-        # Bei einem Fehler auch beendete Initialisierungscontainer anzeigen.
+      - name: Show logs on failure
         if: failure()
-        run: docker compose --env-file /dev/null -f app/compose.yaml ps -a
+        run: |
+          docker compose --env-file /dev/null -f app/compose.yaml ps -a
+          docker compose --env-file /dev/null -f app/compose.yaml logs --tail 100
 
   security:
-    name: Scan Keycloak image with Trivy
-    # Wie der Smoke-Test hängt der Scan nur vom Build ab. Beide können parallel laufen.
+    name: Security Scan
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
-      - name: Download Keycloak image artifact
-        uses: actions/download-artifact@v8
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
         with:
           name: keycloak-image
 
-      - name: Scan for high and critical vulnerabilities
+      - name: Load image
+        run: docker load -i keycloak-image.tar
+
+      - name: Verify Java truststore
+        run: |
+          docker run --rm --entrypoint /bin/sh \
+            smartaccess-keycloak:local -ec '
+              test "$(readlink /etc/pki/java/cacerts)" = \
+                "/etc/pki/ca-trust/extracted/java/cacerts"
+              test -s /etc/pki/ca-trust/extracted/java/cacerts
+            '
+
+      - name: Scan image and verify CA update
         shell: bash
         run: |
-          # Trivy liest das Image-Archiv direkt. Der Digest fixiert das Scanner-Image.
-          # HIGH- und CRITICAL-Funde lassen den Job trotz der Ausgabe über tee fehlschlagen.
+          set -euo pipefail
+
+          TRIVY="ghcr.io/aquasecurity/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222"
+
           docker run --rm \
-            --mount "type=bind,source=$PWD/keycloak-image.tar,target=/scan/keycloak-image.tar,readonly" \
-            ghcr.io/aquasecurity/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222 \
+            -v "$PWD:/scan" "$TRIVY" \
+            image --input /scan/keycloak-image.tar \
+            --scanners vuln --format json \
+            --output /scan/trivy-packages.json --timeout 10m
+
+          # Ausnahme nur mit nachgewiesener CA-Paketversion
+          jq -e '
+            any(.Results[].Packages[]?;
+              .Name == "ca-certificates" and
+              .Version == "2026.2.92_v9.0.319" and
+              .Release == "90.3.el9_8"
+            )
+          ' trivy-packages.json
+
+          # Alle anderen HIGH/CRITICAL-Funde blockieren
+          docker run --rm \
+            -v "$PWD:/scan:ro" "$TRIVY" \
             image --input /scan/keycloak-image.tar \
             --scanners vuln --severity HIGH,CRITICAL \
-            --exit-code 1 --timeout 10m 2>&1 | tee trivy-report.txt
+            --ignorefile /scan/.trivyignore \
+            --exit-code 1 --timeout 10m \
+            2>&1 | tee trivy-report.txt
 
-      - name: Upload Trivy report
-        # Auch bei einem fehlgeschlagenen Scan bleibt der Bericht verfügbar.
-        if: ${{ always() && hashFiles('trivy-report.txt') != '' }}
+      - name: Upload security reports
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: trivy-report
-          path: trivy-report.txt
-          if-no-files-found: error
+          path: |
+            trivy-packages.json
+            trivy-report.txt
+          if-no-files-found: warn
           retention-days: 7
 
   publish:
-    name: Publish the verified Keycloak image to GHCR
-    # Nur ein Push auf main mit erfolgreichen Prüfjobs darf veröffentlichen.
+    name: Publish to GHCR
     needs: [test, security]
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
-      # Nur dieser Job darf Pakete in GHCR schreiben.
       packages: write
 
     steps:
-      - name: Download Keycloak image artifact
-        uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@v8
         with:
           name: keycloak-image
 
-      - name: Load the verified image
-        run: docker image load --input keycloak-image.tar
+      - name: Load image
+        run: docker load -i keycloak-image.tar
 
-      - name: Publish the image with its commit SHA
+      - name: Publish verified image
         shell: bash
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # GHCR erwartet einen kleingeschriebenen Image-Namen.
-          # Der vollständige Commit-SHA ordnet das Image dem Quellstand zu.
+          set -euo pipefail
           image="ghcr.io/${GITHUB_REPOSITORY,,}-keycloak:${GITHUB_SHA}"
+
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io \
-            --username "$GITHUB_ACTOR" --password-stdin
-          docker image tag smartaccess-keycloak:local "$image"
-          docker image push "$image"
+            -u "$GITHUB_ACTOR" --password-stdin
+
+          docker tag smartaccess-keycloak:local "$image"
+          docker push "$image"

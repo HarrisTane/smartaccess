@@ -1,0 +1,5 @@
+# CVE-2026-91403: Red Hat RHEL OpenJDK verwendet ca-certificates.
+# Herstellerkorrektur: RHSA-2026:88459 / CVE-2026-114406.
+# Zulässig nur mit CI-Prüfung der korrigierten CA-Paketversion.
+# Erneute Bewertung bei einem Keycloak-/Java-Basisimage-Update.
+CVE-2026-91403
