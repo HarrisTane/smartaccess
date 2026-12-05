@@ -3,7 +3,7 @@ name: SmartAccess CI
 
 on:
   push:
-    branches: [main, feat/phase-4-CI-foundation]
+    branches: [main, 'feat/**', 'fix/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
