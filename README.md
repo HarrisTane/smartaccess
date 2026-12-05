@@ -1,179 +1,181 @@
 # SmartAccess
 
-SmartAccess ist ein Cloud-Service für befristete Zugriffsrechte. Mit Evolveum midPoint sollen Nutzerinnen und Nutzer Berechtigungen beantragen können. Nach der Genehmigung werden die Berechtigungen zugewiesen und nach Ablauf automatisch entzogen.
+**Cloudbasiertes Self-Service-Portal für zeitlich befristete Zugriffsrechte**
 
-## Projektstand
+Ziel ist die Entwicklung eines IAM-Self-Service-Portals, über das Benutzer Zugriffsrechte auf geschützte Bereiche beantragen, genehmigen lassen und zeitlich begrenzt erhalten können.
 
-SmartAccess wird schrittweise als cloudbasierter IAM-Service auf Basis von Evolveum midPoint und Keycloak entwickelt.
+Die Lösung kombiniert **Evolveum midPoint** für das Identity- und Berechtigungsmanagement mit **Keycloak** als Identity Provider. Cloud-Technologien ermöglichen langfristig eine automatisierte, skalierbare Bereitstellung.
 
-### Abgeschlossene Phasen
 
-- **Phase 1: Repository und Zusammenarbeit:** GitHub-Repository, Teamorganisation und Pull-Request-Workflow eingerichtet.
-- **Phase 2: midPoint lokal mit Docker Compose:** midPoint 4.11.0 und PostgreSQL 16 erfolgreich eingerichtet und getestet.
-- **Phase 3: Eigenes Multi-Stage-Image:** Optimiertes Keycloak-Image (26.8.2) erstellt und mit einer separaten PostgreSQL-Datenbank in Docker Compose integriert. Build, Anmeldung, Health/Metrics und Persistenz wurden getestet. Die Implementierung wurde über [PR #9](https://github.com/HarrisTane/smartaccess/pull/9) integriert.
+## Projektziele und Funktionsumfang
 
-### Nächste Phase
+SmartAccess soll die Beantragung und Verwaltung von Zugriffsrechten vereinfachen und gleichzeitig grundlegende IAM-Sicherheitsprinzipien umsetzen.
 
-**Phase 4: CI-Grundlagen mit GitHub Actions**
+Der geplante Funktionsumfang umfasst:
 
-Wir bauen eine automatisierte CI-Pipeline für SmartAccess auf.
-Bei Pull Requests sollen die Docker-Compose-Konfiguration geprüft,
-das Keycloak-Image gebaut und automatisierte Tests ausgeführt werden.
+- **Drei Benutzerrollen:** Benutzer, Genehmiger und Administrator.
+- **Drei geschützte Bereiche:** Zugriffe werden abhängig vom jeweiligen Bereich beantragt.
+- **Zugriffsanträge:** Mit Begründung und gewünschter Gültigkeitsdauer.
+- **Eine Genehmigungsstufe:** Entscheidung durch einen berechtigten Hauptgenehmiger oder Stellvertreter.
+- **Zeitlich begrenzte Berechtigungen:** Automatische Aktivierung nach Genehmigung und Entziehung nach Ablauf.
+- **Sicherheit und Nachvollziehbarkeit:** Role-Based Access Control (RBAC), Least Privilege, Separation of Duties, keine Selbstgenehmigung und Audit-Protokollierung.
 
-Zusätzlich planen wir Sicherheitsprüfungen und die Veröffentlichung
-geprüfter Container-Images in der GitHub Container Registry (GHCR).
+Diese Funktionen sind das **Zielsystem** und noch nicht vollständig implementiert.
 
-Die vollständige CD-Integration mit Deployments nach `dev` und
-`staging` folgt in Phase 11 nach Kubernetes und Helm.
+> **Projektstatus:** Die lokale IAM-Infrastruktur ist eingerichtet. Die CI-Pipeline wurde erfolgreich getestet. Die eigentlichen Zugriffsanträge, Genehmigungsprozesse und die automatische Berechtigungsverwaltung befinden sich noch in der Planung.
 
-### Noch nicht umgesetzt
+Weitere Informationen: [Architektur](docs/architecture.md) und [Sicherheit](docs/security.md).
 
+## Technologieübersicht
+
+| Bereich | Technologien | Status |
+|---|---|---|
+| IAM / Identity Governance | Evolveum midPoint 4.11.0 | Lokal eingerichtet |
+| Identity Provider | Keycloak 26.8.2 | Lokal eingerichtet |
+| Datenbanken | PostgreSQL 16 | Lokal eingerichtet |
+| Containerisierung | Docker, Docker Compose | Umgesetzt |
+| CI und Image-Sicherheit | GitHub Actions, Trivy | Erfolgreich getestet |
+| Container Registry | GitHub Container Registry (GHCR) | Veröffentlichung vorbereitet, noch nicht nachgewiesen |
+| Cloud-Infrastruktur | OpenStack, Terraform, cloud-init | Geplant |
+| Container-Orchestrierung | RKE2, Kubernetes, Helm | Geplant |
+| Monitoring | Prometheus, Grafana | Geplant |
+
+## Architekturüberblick
+
+SmartAccess besteht aus mehreren Komponenten, die schrittweise miteinander integriert werden.
+
+**Aktuelle lokale Umgebung:**
+
+- **midPoint:** Grundlage für die zukünftige Verwaltung von Identitäten und Berechtigungen.
+- **Keycloak:** Identity Provider und vorgesehenes Zielsystem für die Berechtigungsvergabe.
+- **PostgreSQL:** Zwei voneinander getrennte Datenbanken für midPoint und Keycloak.
+- **Docker Compose:** Verwaltung und Betrieb der lokalen Container.
+- **GitHub Actions:** Automatisierte Validierung, Image-Builds, Funktions- und Sicherheitsprüfungen.
+
+Die automatisierte Provisionierung zwischen midPoint und Keycloak ist noch nicht implementiert.
+
+Die zukünftige Cloud-Architektur sieht die Bereitstellung über OpenStack, Terraform, Kubernetes und Helm vor.
+
+**Technische Details:** [Architekturdokumentation](docs/architecture.md).
+
+## Aktueller Projektstand
+
+SmartAccess wird in insgesamt 15 Phasen entwickelt.
+
+**Abgeschlossen und integriert**
+
+- **Phase 1 – Repository und Zusammenarbeit:** GitHub-Repository, Teamorganisation und Pull-Request-Workflow eingerichtet.
+- **Phase 2 – midPoint und Docker Compose:** midPoint 4.11.0 mit PostgreSQL 16 lokal eingerichtet und getestet.
+- **Phase 3 – Keycloak Multi-Stage-Image:** Eigenes Keycloak-Image mit separater PostgreSQL-Datenbank integriert. Build, Anmeldung, Healthchecks, Metrics und Persistenz wurden getestet.
+
+**Technisch umgesetzt, Integration noch ausstehend**
+
+- **Phase 4 – CI-Grundlagen:** GitHub-Actions-Pipeline für Compose-Validierung, Keycloak-Build, Smoke Tests und Trivy-Sicherheitsprüfung implementiert. Die vier Prüfjobs wurden erfolgreich ausgeführt.
+- Die Veröffentlichung nach GHCR ist vorbereitet, muss aber nach der Integration in `main` noch nachgewiesen werden.
+
+**Noch geplant**
+
+- IAM-Datenmodell, Rollen und Berechtigungen
 - Zugriffsanträge und Genehmigungsworkflows
-- Automatische Provisionierung und Entziehung von Keycloak-Berechtigungen
-- OpenStack-Infrastruktur und Terraform-Bereitstellung
-- Kubernetes-Deployment mit Helm
-- CI/CD-Pipeline mit zwei Umgebungen
-- Prometheus/Grafana-Monitoring
+- Automatische Provisionierung und Entziehung
+- Cloud-Infrastruktur und Kubernetes
+- Deployment nach `dev` und `staging`
+- Monitoring, Betriebstests und End-to-End-Abnahme
 
-Die vollständige lokale Installations-, Build- und Testanleitung befindet sich in [app/README.md](app/README.md).
+Aktuelle Aufgaben und Abnahmekriterien werden in den jeweiligen GitHub-Issues verwaltet.
 
-## Repository-Struktur
+## Schnelleinstieg
 
-| Ordner   | Zweck                                                 |
-| -------- | ----------------------------------------------------- |
-| `.github`| GitHub Actions, CI/CD und Repository-Automatisierung  |                                                    
-| `app/`   | midPoint-Konfiguration, Dockerfile und Docker Compose |
-| `docs/`  | Architektur, Entscheidungen und Betriebshinweise      |
-| `infra/` | Terraform und cloud-init für OpenStack                |
-| `k8s/`   | Kubernetes-Konfiguration und Helm-Dateien             |
+### Voraussetzungen
 
+- Git
+- Docker Desktop mit Docker Compose
+- Ausreichend Arbeitsspeicher für die lokalen Dienste
 
-## Lokale Entwicklungsumgebung
+### Projekt starten
 
-SmartAccess wird aktuell lokal mit Docker Compose betrieben.
+Repository klonen:
 
-Die Entwicklungsumgebung besteht aus:
+```bash
+git clone https://github.com/HarrisTane/smartaccess.git
+cd smartaccess/app
+```
 
-- **Evolveum midPoint 4.11.0:** IAM- und IGA-Anwendung für die spätere Verwaltung von Zugriffsrechten.
-- **Keycloak 26.8.2:** Identity Provider und geplantes Zielsystem für die Berechtigungsprovisionierung.
-- **PostgreSQL 16:** Separate Datenbanken für midPoint und Keycloak.
-- **Docker Compose:** Verwaltung und gemeinsamer Betrieb der Container.
+Lokale Konfiguration erstellen:
 
-### Lokale Zugriffsadressen
+```bash
+cp .env.example .env
+```
 
-| Dienst | URL |
+In `.env` die erforderlichen Testpasswörter festlegen. Diese Datei darf nicht ins Repository übernommen werden.
+
+Container-Images bauen und Dienste starten:
+
+```bash
+docker compose config --quiet
+docker compose up --build -d
+```
+
+### Lokale Dienste
+
+| Dienst | Adresse |
 |---|---|
 | midPoint | http://localhost:8080/midpoint/ |
-| Keycloak | http://localhost:8081/admin/ |
-| Keycloak Health/Metrics | http://localhost:9000 |
+| Keycloak Admin-Konsole | http://localhost:8081/admin/ |
+| Keycloak Health | http://localhost:9000/health/ready |
+| Keycloak Metrics | http://localhost:9000/metrics |
 
-Die Dienste sind ausschließlich für den lokalen Entwicklungsbetrieb konfiguriert. Die Provisionierung zwischen midPoint und Keycloak ist noch nicht implementiert.
+Die Adressen gelten ausschließlich für die lokale Entwicklungsumgebung.
 
-**Installation, Build, Start, Tests und Fehlerbehebung:**
-[Lokale Entwicklungsanleitung](app/README.md)
-
-**Teamorganisation und Zuständigkeiten:**
-[Zusammenarbeit im SmartAccess-Team](docs/team.md)
-
-
+Ausführliche Installationsanweisungen, Konfiguration, Tests und Fehlerbehebung stehen in der [Entwicklungsdokumentation](docs/development.md).
 
 ## Implementierungs-Roadmap
 
-| Phase | Implementierungsphase | Koordination | Umsetzung | Review |
-| --- | --- | --- | --- | --- |
-| 01 | Repository und Zusammenarbeit | A | A | B oder C |
-| 02 | midPoint lokal mit Docker Compose | A | B | C |
-| 03 | Eigenes Multi-Stage-Image | C | A | B |
-| 04 | CI-Grundlagen mit GitHub Actions | A | C | B |
-| 05 | IAM-Datenmodell und Rollen | B | A | C |
-| 06 | Zugriffsanträge und Genehmigungen | C | B | A |
-| 07 | Keycloak-Provisionierung und Ablauf | A | B | C |
-| 08 | Terraform und cloud-init | C | A | B |
-| 09 | RKE2-Kubernetes-Cluster | B | C | A |
-| 10 | Helm und Cloud-Deployment | C | A | B |
-| 11 | CI/CD vervollständigen (dev und staging) | A | B | C |
-| 12 | Prometheus und Grafana | B | C | A |
-| 13 | Sicherheit und Betriebstests | C | A | B |
-| 14 | End-to-End-Abnahme | A | B | C |
-| 15 | Dokumentation und Abgabe | B | C | A |
+| Phase | Schwerpunkt | Status |
+|---|---|---|
+| 01 | Repository und Zusammenarbeit | Abgeschlossen |
+| 02 | midPoint lokal mit Docker Compose | Abgeschlossen |
+| 03 | Eigenes Multi-Stage-Image | Abgeschlossen |
+| 04 | CI-Grundlagen mit GitHub Actions | Technisch getestet, Integration offen |
+| 05 | IAM-Datenmodell und Rollen | Geplant |
+| 06 | Zugriffsanträge und Genehmigungen | Geplant |
+| 07 | Keycloak-Provisionierung und Ablauf | Geplant |
+| 08 | Terraform und cloud-init | Geplant |
+| 09 | RKE2-Kubernetes-Cluster | Geplant |
+| 10 | Helm und Cloud-Deployment | Geplant |
+| 11 | CI/CD vervollständigen (dev und staging) | Geplant |
+| 12 | Prometheus und Grafana | Geplant |
+| 13 | Sicherheit und Betriebstests | Geplant |
+| 14 | End-to-End-Abnahme | Geplant |
+| 15 | Dokumentation und Abgabe | Geplant |
 
-## CI-Architektur - Phase 4
+Die Aufgabenverteilung und Review-Verantwortlichkeiten stehen in [Team und Zusammenarbeit](docs/team.md).
 
-**Status:** Der CI-Workflow ist implementiert und auf dem Phase-4-Branch getestet. Die Veröffentlichung in GHCR steht noch aus.
+## Repository-Struktur
 
-**Arbeitsbranch:** `feat/phase-4-CI-foundation`
+```text
+smartaccess/
+├── .github/       # GitHub Actions und Zusammenarbeit
+├── app/           # Anwendungen und Docker Compose
+├── docs/          # Zentrale technische Dokumentation
+├── infra/         # Geplante Cloud-Infrastruktur
+├── k8s/           # Geplante Kubernetes-Konfiguration
+└── README.md      # Projektüberblick und Einstieg
+```
 
-**GitHub-Issue:** [#11](https://github.com/HarrisTane/smartaccess/issues/11)
+## Dokumentation
 
-In [Run #6](https://github.com/HarrisTane/smartaccess/actions/runs/45550475659) wurde das Keycloak-Image mit Version `26.8.2` auf `linux/amd64` gebaut. Die Compose-Validierung und die Smoke-Tests für Keycloak und midPoint waren erfolgreich. Trivy meldete sechs HIGH-Funde und keine CRITICAL-Funde. Der Bericht wurde als Artefakt `trivy-report` gespeichert. Der Publish-Job wurde auf dem Phase-4-Branch übersprungen.
+Die Hauptdokumentation vermittelt den Projektüberblick. Ausführliche technische Informationen sind zentral unter `docs/` organisiert.
 
-### Workflow-Trigger
+| Dokument | Beschreibung |
+|---|---|
+| [Dokumentationsübersicht](docs/README.md) | Einstieg in alle technischen Dokumente |
+| [Architektur](docs/architecture.md) | Komponenten und Systemarchitektur |
+| [Entwicklung](docs/development.md) | Installation, Konfiguration und lokale Tests |
+| [CI/CD](docs/ci-cd.md) | GitHub Actions, automatisierte Tests und Deployments |
+| [Sicherheit](docs/security.md) | IAM-Sicherheit und Schwachstellenmanagement |
+| [Betrieb](docs/operations.md) | Monitoring, Wartung und Betrieb |
+| [Technische Entscheidungen](docs/decisions.md) | Architekturentscheidungen und Begründungen |
+| [Team](docs/team.md) | Zusammenarbeit und Verantwortlichkeiten |
 
-- Push auf `feat/phase-4-CI-foundation`: Build und Tests.
-- Pull Request nach `main`: Automatische Qualitätsprüfung.
-- Push auf `main`: Prüfungen und anschließend Image-Veröffentlichung.
-- `workflow_dispatch`: Manueller Start für Testzwecke.
-
-Eine Veröffentlichung ist ausschließlich bei einem Push auf `main`
-nach erfolgreichen Prüfungen erlaubt.
-
-### CI-Jobs und Abhängigkeiten
-
-1. **Validate:** Docker-Compose-Konfiguration prüfen.
-2. **Build:** Keycloak-Multi-Stage-Image erstellen.
-3. **Test:** Container starten und Funktionstests ausführen.
-4. **Security:** Container-Image auf Schwachstellen prüfen.
-5. **Publish:** Geprüftes Image in GHCR veröffentlichen.
-
-Validate → Build → Test und Security parallel → Publish.
-
-Die Jobs Test und Security verwenden dasselbe Image aus dem
-Build-Job. Dafür wird das Image als GitHub-Actions-Artefakt
-übertragen. Auch Publish verwendet dieses geprüfte Image.
-
-### Automatisierte Tests
-
-- Compose-Konfiguration mit temporären CI-Testwerten validieren.
-- Keycloak-Image erfolgreich bauen.
-- PostgreSQL-Healthchecks beider Datenbanken überprüfen.
-- Keycloak `/health/live` und `/health/ready`: HTTP 200.
-- Keycloak `/metrics`: HTTP 200 und Metrikdaten.
-- HTTP-Erreichbarkeit von midPoint überprüfen.
-- Fehlgeschlagene Pflichtprüfungen müssen den Workflow stoppen.
-- Wartezeiten und Wiederholungsversuche begrenzen.
-
-Für CI werden ausschließlich isolierte Testzugangsdaten verwendet.
-Die CI-Testumgebung benötigt folgende Pflichtvariablen:
-
-- `POSTGRES_PASSWORD`
-- `MIDPOINT_ADMIN_PASSWORD`
-- `KEYCLOAK_DB_PASSWORD`
-- `KEYCLOAK_ADMIN_PASSWORD`
-
-Diese Werte werden ausschließlich für den isolierten Testlauf
-bereitgestellt und dürfen nicht in Images oder Logs gelangen.
-Lokale `.env`-Dateien und echte Passwörter werden nicht übertragen.
-
-### Sicherheits- und Veröffentlichungsregeln
-
-- HIGH- und CRITICAL-Schwachstellen blockieren grundsätzlich
-  die Image-Veröffentlichung.
-- Ausnahmen benötigen eine dokumentierte Risikoanalyse
-  und ausdrückliche Freigabe.
-- Scannerfehler gelten nicht als bestandene Sicherheitsprüfung.
-- GHCR-Schreibrechte erhält ausschließlich der Publish-Job.
-- Veröffentlichte Images erhalten nachvollziehbare Commit-SHA-Tags.
-
-### Abgrenzung
-
-Phase 4 umfasst CI, automatisierte Prüfungen und Image-Veröffentlichung.
-Das automatische Deployment nach `dev` und `staging` folgt in Phase 11.
-
-## Geplante Cloud-Services-Nachweise
-
-- **Containerisierung** mit Multi-Stage-Dockerfile und Docker Compose
-- **Cloud-Infrastruktur** mit OpenStack und cloud-init
-- **Infrastructure as Code** mit Terraform, Variablen, Outputs und Remote State
-- **Orchestrierung** mit Kubernetes, Helm und Ingress
-- **CI/CD** mit GitHub Actions für Build, Tests, Image-Veröffentlichung und Deployment nach `dev` und `staging`
-- **Monitoring** mit Prometheus, Grafana und zwei eigenen Dashboards
+Jede Projektphase wird über GitHub-Issues und Pull Requests nachvollziehbar umgesetzt. Die zentrale Dokumentation wird bei Bedarf thematisch erweitert und aktualisiert.
