@@ -137,12 +137,12 @@ Ausführliche Installationsanweisungen, Konfiguration, Tests und Fehlerbehebung 
 | 02 | midPoint lokal mit Docker Compose | Abgeschlossen |
 | 03 | Eigenes Multi-Stage-Image | Abgeschlossen |
 | 04 | CI-Grundlagen mit GitHub Actions | Technisch getestet, Integration offen |
-| 05 | IAM-Datenmodell und Rollen | Geplant |
-| 06 | Zugriffsanträge und Genehmigungen | Geplant |
-| 07 | Keycloak-Provisionierung und Ablauf | Geplant |
-| 08 | Terraform und cloud-init | Geplant |
-| 09 | RKE2-Kubernetes-Cluster | Geplant |
-| 10 | Helm und Cloud-Deployment | Geplant |
+| 05 | Terraform und cloud-init | Geplant |
+| 06 | RKE2-Kubernetes-Cluster | Geplant |
+| 07 | Helm und Cloud-Deployment | Geplant |
+| 08 | IAM-Datenmodell und Rollen | Geplant |
+| 09 | Zugriffsanträge und Genehmigungen | Geplant |
+| 10 | Keycloak-Provisionierung und Ablauf | Geplant |
 | 11 | CI/CD vervollständigen (dev und staging) | Geplant |
 | 12 | Prometheus und Grafana | Geplant |
 | 13 | Sicherheit und Betriebstests | Geplant |

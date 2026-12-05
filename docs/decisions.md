@@ -50,3 +50,21 @@ Bei wesentlichen Architekturänderungen ergänzen wir:
 - [Entwicklung](development.md)
 - [CI/CD](ci-cd.md)
 - [Sicherheit](security.md)
+
+## Beschlossene Umsetzungsreihenfolge
+
+Die Cloud-Infrastruktur wird vor den fachlichen IAM-Funktionen
+implementiert. Die Reihenfolge ist verbindlich beschlossen:
+
+- Terraform und cloud-init
+- RKE2-Kubernetes-Cluster
+- Helm und Cloud-Deployment
+- IAM-Datenmodell und Rollen
+- Zugriffsanträge und Genehmigungen
+- Keycloak-Provisionierung und Ablauf
+
+**Begründung:** Die technische Cloud-Plattform soll zuerst
+bereitstehen, damit die anschließenden IAM-Funktionen direkt
+in der Zielumgebung entwickelt und integriert werden können.
+
+Die fachlichen IAM-Anforderungen bleiben unverändert.
