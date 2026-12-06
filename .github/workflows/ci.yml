@@ -1,0 +1,219 @@
+
+name: SmartAccess CI
+
+on:
+  push:
+    branches: [main, 'feat/**', 'fix/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Validate configuration
+        env:
+          POSTGRES_PASSWORD: ci-midpoint
+          MIDPOINT_ADMIN_PASSWORD: ci-admin
+          KEYCLOAK_DB_PASSWORD: ci-keycloak
+          KEYCLOAK_ADMIN_PASSWORD: ci-admin
+        run: docker compose --env-file /dev/null -f app/compose.yaml config --quiet
+
+  build:
+    name: Build Keycloak
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Build image
+        run: docker build -t smartaccess-keycloak:local app/keycloak
+
+      - name: Verify image architecture
+        run: |
+          test "$(docker image inspect -f '{{.Os}}/{{.Architecture}}' smartaccess-keycloak:local)" = "linux/amd64"
+
+      - name: Export image
+        run: docker save -o keycloak-image.tar smartaccess-keycloak:local
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: keycloak-image
+          path: keycloak-image.tar
+          if-no-files-found: error
+          retention-days: 7
+
+  test:
+    name: Smoke Tests
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      POSTGRES_PASSWORD: ci-midpoint
+      MIDPOINT_ADMIN_PASSWORD: ci-admin
+      KEYCLOAK_DB_PASSWORD: ci-keycloak
+      KEYCLOAK_ADMIN_PASSWORD: ci-admin
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: keycloak-image
+
+      - name: Load image
+        run: docker load -i keycloak-image.tar
+
+      - name: Start services
+        run: |
+          docker compose --env-file /dev/null -f app/compose.yaml \
+            up --no-build --wait --wait-timeout 300 midpoint keycloak
+
+      - name: Check services
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          check() {
+            local url="$1"
+            local file="$2"
+
+            curl -fsS --retry 30 --retry-delay 4 \
+              --retry-all-errors --max-time 5 \
+              -o "$file" "$url"
+          }
+
+          check http://127.0.0.1:9000/health/live live.json
+          jq -e '.status == "UP"' live.json
+
+          check http://127.0.0.1:9000/health/ready ready.json
+          jq -e '
+            .status == "UP" and
+            any(.checks[]?;
+              .name == "Keycloak database connections async health check"
+              and .status == "UP"
+            )
+          ' ready.json
+
+          check http://127.0.0.1:9000/metrics metrics.txt
+          grep -q '^# TYPE ' metrics.txt
+
+          check http://127.0.0.1:8080/midpoint/actuator/health midpoint.json
+
+      - name: Show logs on failure
+        if: failure()
+        run: |
+          docker compose --env-file /dev/null -f app/compose.yaml ps -a
+          docker compose --env-file /dev/null -f app/compose.yaml logs --tail 100
+
+  security:
+    name: Security Scan
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: keycloak-image
+
+      - name: Load image
+        run: docker load -i keycloak-image.tar
+
+      - name: Verify Java truststore
+        run: |
+          docker run --rm --entrypoint /bin/sh \
+            smartaccess-keycloak:local -ec '
+              test "$(readlink /etc/pki/java/cacerts)" = \
+                "/etc/pki/ca-trust/extracted/java/cacerts"
+              test -s /etc/pki/ca-trust/extracted/java/cacerts
+            '
+
+      - name: Scan image and verify CA update
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          TRIVY="ghcr.io/aquasecurity/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222"
+
+          docker run --rm \
+            -v "$PWD:/scan" "$TRIVY" \
+            image --input /scan/keycloak-image.tar \
+            --scanners vuln --format json \
+            --output /scan/trivy-packages.json --timeout 10m
+
+          # Ausnahme nur mit nachgewiesener CA-Paketversion
+          jq -e '
+            any(.Results[].Packages[]?;
+              .Name == "ca-certificates" and
+              .Version == "2026.2.92_v9.0.319" and
+              .Release == "90.3.el9_8"
+            )
+          ' trivy-packages.json
+
+          # Alle anderen HIGH/CRITICAL-Funde blockieren
+          docker run --rm \
+            -v "$PWD:/scan:ro" "$TRIVY" \
+            image --input /scan/keycloak-image.tar \
+            --scanners vuln --severity HIGH,CRITICAL \
+            --ignorefile /scan/.trivyignore \
+            --exit-code 1 --timeout 10m \
+            2>&1 | tee trivy-report.txt
+
+      - name: Upload security reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: trivy-report
+          path: |
+            trivy-packages.json
+            trivy-report.txt
+          if-no-files-found: warn
+          retention-days: 7
+
+  publish:
+    name: Publish to GHCR
+    needs: [test, security]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: keycloak-image
+
+      - name: Load image
+        run: docker load -i keycloak-image.tar
+
+      - name: Publish verified image
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY,,}-keycloak:${GITHUB_SHA}"
+
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io \
+            -u "$GITHUB_ACTOR" --password-stdin
+
+          docker tag smartaccess-keycloak:local "$image"
+          docker push "$image"
