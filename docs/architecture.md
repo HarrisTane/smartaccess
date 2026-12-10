@@ -26,9 +26,9 @@ Die Infrastruktur wurde im Hochschulprojekt **CloudServ4** mithilfe von Terrafor
 
 | VM | Private IP | vCPU | RAM |
 |---|---|---:|---:|
-| smartaccess-cp01 | 10.77.0.196 | 4 | 8 GiB |
-| smartaccess-worker01 | 10.77.0.216 | 4 | 8 GiB |
-| smartaccess-worker02 | 10.77.0.67 | 2 | 4 GiB |
+| smartaccess-cp01 | 10.77.0.161 | 4 | 8 GiB |
+| smartaccess-worker01 | 10.77.0.208 | 4 | 8 GiB |
+| smartaccess-worker02 | 10.77.0.165 | 2 | 4 GiB |
 | **Gesamt** | | **10** | **20 GiB** |
 
 Alle drei VMs verwenden Ubuntu 24.04 LTS.
@@ -38,16 +38,16 @@ Alle drei VMs verwenden Ubuntu 24.04 LTS.
 ```mermaid
 flowchart TB
     DEV["Entwickler über Hochschul-VPN"]
-    FIP["Floating IP: 10.32.7.178"]
+    FIP["Floating IP: 10.32.6.248"]
     S3["S3 Object Storage<br/>Terraform Remote State"]
 
     subgraph CLOUD["OpenStack CloudServ4"]
         ROUTER["OpenStack-Router"]
 
         subgraph NET["Privates Netzwerk: 10.77.0.0/24"]
-            CP["Control Plane<br/>10.77.0.196"]
-            W1["Worker 01<br/>10.77.0.216"]
-            W2["Worker 02<br/>10.77.0.67"]
+            CP["Control Plane<br/>10.77.0.161"]
+            W1["Worker 01<br/>10.77.0.208"]
+            W2["Worker 02<br/>10.77.0.165"]
         end
 
         ROUTER --- CP

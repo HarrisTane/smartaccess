@@ -97,10 +97,10 @@ Das konfigurierte State-Locking ist noch nicht praktisch nachgewiesen. Gleichzei
 
 ### SSH-Zugang
 
-Der Control-Plane-Knoten ist über die Floating IP `10.32.7.178` erreichbar:
+Der Control-Plane-Knoten ist über die Floating IP `10.32.6.248` erreichbar:
 
 ```bash
-ssh ubuntu@10.32.7.178
+ssh ubuntu@10.32.6.248
 ```
 
 Voraussetzungen sind eine aktive Hochschul-VPN-Verbindung, der passende private SSH-Schlüssel und eine Security-Group-Regel für die aktuelle VPN-Quelladresse.
