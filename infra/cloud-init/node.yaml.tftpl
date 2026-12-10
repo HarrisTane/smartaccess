@@ -1,0 +1,37 @@
+#cloud-config
+
+hostname: ${hostname}
+manage_etc_hosts: true
+
+# Passwortbasierte SSH-Anmeldung deaktivieren.
+# Initialer SSH-Schlüssel über OpenStack-Keypair.
+# Weitere öffentliche SSH-Schlüssel über cloud-init.
+
+ssh_pwauth: false
+disable_root: true
+
+ssh_authorized_keys: ${jsonencode(team_ssh_public_keys)}
+
+package_update: true
+packages:
+  - ca-certificates
+  - curl
+
+# Kernelmodule für die spätere Container-Netzwerkkommunikation
+write_files:
+  - path: /etc/modules-load.d/smartaccess.conf
+    permissions: '0644'
+    content: |
+      overlay
+      br_netfilter
+
+  - path: /etc/sysctl.d/90-smartaccess.conf
+    permissions: '0644'
+    content: |
+      net.ipv4.ip_forward = 1
+      net.bridge.bridge-nf-call-iptables = 1
+
+runcmd:
+  - [modprobe, overlay]
+  - [modprobe, br_netfilter]
+  - [sysctl, --system]
