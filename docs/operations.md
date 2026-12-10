@@ -93,7 +93,7 @@ terraform apply
 
 Der Terraform-State wird im S3-kompatiblen Bucket `smartaccess-cloudserv4-tfstate` verwaltet. Das Backend wurde erfolgreich initialisiert und der State enthält die bereitgestellten Ressourcen.
 
-Das konfigurierte State-Locking ist noch nicht praktisch nachgewiesen. Gleichzeitige Terraform-Schreibvorgänge sind bis dahin zu vermeiden.
+Das Backend verwendet `use_lockfile = true`. Ein regulärer Terraform-Plan mit Locking war erfolgreich. Ein konkurrierender Locking-Test wurde noch nicht durchgeführt. Parallele Terraform-Schreibvorgänge sind bis dahin zu vermeiden.
 
 ### SSH-Zugang
 
@@ -107,11 +107,40 @@ Voraussetzungen sind eine aktive Hochschul-VPN-Verbindung, der passende private 
 
 Die VPN-Adresse kann sich ändern. In diesem Fall ist `ssh_allowed_cidr` in der lokalen `terraform.tfvars` anzupassen und die Änderung kontrolliert über Terraform anzuwenden.
 
+### SSH-Zugang zu den Workern
+
+Beide Worker wurden erfolgreich über die Control Plane als
+SSH-Jump-Host erreicht:
+
+    ssh -J ubuntu@10.32.6.248 ubuntu@10.77.0.208
+    ssh -J ubuntu@10.32.6.248 ubuntu@10.77.0.165
+
+Die IP-Adressen entsprechen dem zuletzt bestätigten Stand.
+Nach einer Neuerstellung können sie sich ändern.
+Aktuelle Adressen liefert `terraform output` im Verzeichnis `infra/`.
+
+### Terraform-State und Wiederherstellung
+
+Der State liegt im S3-Bucket `smartaccess-cloudserv4-tfstate`
+unter `smartaccess/terraform.tfstate`.
+
+Die Bucket-Versionierung ist aktiviert.
+Am 10.12.2026 wurden 22 State-Versionen nachgewiesen.
+
+Für eine Wiederherstellung müssen zunächst parallele
+Terraform-Änderungen gestoppt und der aktuelle State
+gesichert werden. Eine frühere Version darf nur nach
+Teamabstimmung und Abgleich mit den tatsächlichen
+OpenStack-Ressourcen wiederhergestellt werden.
+
+Anschließend ist `terraform plan` auszuführen.
+Ein vollständiger Restore wurde noch nicht praktisch getestet.
+
 ### cloud-init
 
 Cloud-init bereitet das Betriebssystem für die spätere RKE2-Installation vor.
 
-Auf `smartaccess-cp01` wurden die Ausführung, das IPv4-Forwarding sowie die Kernelmodule `overlay` und `br_netfilter` geprüft.
+Auf allen drei VMs wurden SSH, Hostname, cloud-init ohne Fehler, IPv4-Forwarding sowie die Kernelmodule `overlay` und `br_netfilter` erfolgreich geprüft.
 
 Die cloud-init-Vorlage wurde nach einer Schema-Warnung korrigiert. Für bestehende VMs werden Änderungen an `user_data` über Terraform nicht automatisch angewendet.
 

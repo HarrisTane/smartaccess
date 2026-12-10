@@ -44,7 +44,7 @@ SmartAccess wird in **15 Phasen** entwickelt.
 | 02    | midPoint und Docker Compose         | Abgeschlossen |
 | 03    | Keycloak Multi-Stage-Image          | Abgeschlossen |
 | 04    | GitHub Actions und Trivy            | Abgeschlossen |
-| 05    | Terraform und cloud-init            | Abgeschlossen |
+| 05    | Terraform und cloud-init            | Technisch umgesetzt, Abnahme offen |
 | 06    | RKE2-Kubernetes-Cluster             | Geplant       |
 | 07    | Helm und Cloud-Deployment           | Geplant       |
 | 08    | IAM-Datenmodell und Rollen          | Geplant       |
@@ -64,9 +64,9 @@ Die Infrastruktur wurde im OpenStack-Projekt `CloudServ4` über Terraform bereit
 - **Ressourcen:** Insgesamt 10 vCPU und 20 GiB RAM.
 - **Netzwerk:** Privates Subnetz, Router, Security Group und Floating IP für die Control Plane.
 - **Automatisierung:** Terraform mit S3-Remote-State und cloud-init.
-- **Nachweise:** Alle VMs sind `ACTIVE`, Terraform meldet `No changes`, SSH und Kernelvorbereitung wurden auf der Control Plane geprüft.
+- **Nachweise:** Alle VMs sind `ACTIVE`, Terraform meldet `No changes`, SSH, cloud-init und Kernelvorbereitung wurden auf allen drei VMs erfolgreich geprüft.
 
-**Noch offen:** Team-Review, abschließender State-Locking-Nachweis und Prüfung der Worker-Zugänge.
+**Noch offen:** Team-Review, konkurrierender State-Locking-Test, Restore-Verfahren und Rückbau-Abnahme.
 
 RKE2 und die IAM-Anwendungen sind noch nicht auf den Cloud-VMs installiert.
 

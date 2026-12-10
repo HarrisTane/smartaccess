@@ -62,26 +62,26 @@ flowchart TB
     S3 -.->|"Terraform-State-Verwaltung"| CLOUD
 ```
 
-Die Floating IP ermöglicht den administrativen SSH-Zugang zur Control Plane über das Hochschul-VPN. Der Zugriff auf die Worker ist noch nicht abschließend geprüft.
+Die Floating IP ermöglicht den administrativen SSH-Zugang zur Control Plane über das Hochschul-VPN. Der SSH-Zugriff auf beide Worker wurde über die Control Plane als Jump Host erfolgreich geprüft.
 
 ## 4. Infrastructure as Code
 
-Terraform verwaltet derzeit 18 OpenStack-Ressourcen, darunter:
+Terraform verwaltet die OpenStack-Infrastruktur, darunter:
 
 - Drei virtuelle Maschinen und deren Netzwerkports
 - Privates Netzwerk, Subnetz und Router
 - Security Group und zugehörige Firewallregeln
 - Floating IP für den Control-Plane-Knoten
 
-Der Terraform-State wird in einem S3-kompatiblen Object Storage gespeichert. Das Backend wurde erfolgreich initialisiert. Die praktische Wirksamkeit des State-Lockings ist noch nicht abschließend nachgewiesen.
+Der Terraform-State wird in einem S3-kompatiblen Object Storage gespeichert. Das Backend wurde erfolgreich initialisiert. Die S3-Versionierung und 22 State-Versionen wurden nachgewiesen. Ein regulärer Terraform-Plan mit aktiviertem Locking war erfolgreich; ein konkurrierender Zugriff wurde noch nicht getestet.
 
 ## 5. cloud-init
 
 Cloud-init bereitet die VMs für die spätere RKE2-Installation vor.
 
-Auf `smartaccess-cp01` wurden IPv4-Forwarding sowie die Kernelmodule `overlay` und `br_netfilter` erfolgreich überprüft.
+Auf allen drei VMs wurden SSH, Hostname, cloud-init ohne Fehler, IPv4-Forwarding und die Kernelmodule `overlay` und `br_netfilter` erfolgreich geprüft.
 
-Eine Schema-Warnung aufgrund einer leeren SSH-Schlüsselliste wurde in der Vorlage korrigiert. Bereits laufende VMs wurden nicht neu erstellt.
+Eine Schema-Warnung aufgrund einer leeren SSH-Schlüsselliste wurde in der Vorlage korrigiert. Die Infrastruktur wurde zwischenzeitlich neu erstellt. Auf der aktuellen Control Plane tritt die frühere cloud-init-Warnung nicht mehr auf.
 
 ## 6. Geplante Architektur
 

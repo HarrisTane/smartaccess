@@ -29,7 +29,7 @@ Dieses Dokument hält die wichtigsten Architektur- und Technologieentscheidungen
 | S3-Remote-State | Zentrale Terraform-Zustandsverwaltung für die Teamarbeit |
 | `ignore_changes = [user_data]` | Verhindert unbeabsichtigtes Ersetzen bestehender VMs bei Änderungen an cloud-init |
 
-**Status:** Die Infrastruktur ist bereitgestellt und Terraform meldet keine Änderungen. SSH und cloud-init wurden auf `cp01` geprüft. State-Locking und die Worker-Zugänge sind noch nicht abschließend verifiziert.
+**Status:** Die Infrastruktur ist bereitgestellt und Terraform meldet keine Änderungen. SSH und cloud-init wurden auf allen drei VMs erfolgreich geprüft. Die S3-Versionierung ist aktiviert; 22 State-Versionen wurden nachgewiesen. Ein regulärer Terraform-Plan mit aktiviertem Locking war erfolgreich. Der konkurrierende Locking-Test, der Restore-Test und die Team-Abnahme bleiben offen.
 
 ## 4. Beschlossene Umsetzungsreihenfolge
 

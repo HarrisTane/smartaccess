@@ -36,17 +36,17 @@ Die Cloud-Infrastruktur wird in `CloudServ4` über Terraform verwaltet.
 - Drei Ubuntu-24.04-VMs in einem privaten Netzwerk (`10.77.0.0/24`).
 - Nur die Control Plane besitzt eine Floating IP.
 - SSH-Zugriff über Hochschul-VPN und SSH-Keypair; passwortbasierte SSH-Anmeldung ist deaktiviert.
-- SSH-Port 22 ist auf den konfigurierten VPN-IP-Bereich beschränkt.
+- Externer SSH-Zugriff ist auf die konfigurierte VPN-Quelladresse beschränkt. Eine zusätzliche interne Security-Group-Regel erlaubt SSH zwischen den SmartAccess-Knoten.
 - Interne Security-Group-Regeln für die spätere RKE2-Kommunikation: TCP 6443, 9345, 10250 und UDP 8472.
 - Cloud-init bereitet Kernelmodule und Netzwerkeinstellungen vor.
 
-**Status:** SSH und cloud-init wurden auf `smartaccess-cp01` geprüft. Die Worker-Prüfung steht noch aus.
+**Status:** SSH und cloud-init wurden auf allen drei VMs erfolgreich geprüft.
 
 ## 5. Zugangsdaten und Terraform-State
 
 - OpenStack-Zugriff über Application Credentials mit aktivierter TLS-Zertifikatsprüfung.
 - S3-kompatibler Remote State im privaten Bucket `smartaccess-cloudserv4-tfstate`.
-- S3-Lese-, Schreib- und Löschzugriffe erfolgreich getestet.
+- S3-Lese-, Schreib- und Löschzugriffe erfolgreich getestet. Die Bucket-Versionierung ist aktiviert; 22 State-Versionen wurden nachgewiesen.
 - Zugangsdaten, lokale `.env`-Dateien, `terraform.tfvars` und gespeicherte Terraform-Pläne dürfen nicht versioniert werden.
 - State-Locking ist mit `use_lockfile = true` konfiguriert, aber noch nicht abschließend verifiziert.
 
@@ -54,7 +54,6 @@ Bis zur bestätigten Locking-Funktion dürfen keine parallelen Terraform-Schreib
 
 ## 6. Offene Sicherheitsmaßnahmen
 
-- SSH- und cloud-init-Prüfung beider Worker.
 - Nachweis der wirksamen Terraform-State-Sperre.
 - Weiteres Betriebssystem-Hardening und kontrollierte Updates.
 - Sichere Secret-Verwaltung im Kubernetes-Cluster.
