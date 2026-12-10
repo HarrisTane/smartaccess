@@ -21,6 +21,12 @@ resource "openstack_networking_port_v2" "node" {
 resource "openstack_compute_instance_v2" "node" {
   for_each = toset(var.node_names)
 
+  lifecycle {
+    ignore_changes = [
+      user_data
+    ]
+  }
+
   name      = "${var.project_name}-${each.key}"
   image_id  = var.image_id
   flavor_id = var.node_flavor_ids[each.key]

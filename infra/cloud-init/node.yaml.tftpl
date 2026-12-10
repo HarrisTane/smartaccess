@@ -10,7 +10,12 @@ manage_etc_hosts: true
 ssh_pwauth: false
 disable_root: true
 
-ssh_authorized_keys: ${jsonencode(team_ssh_public_keys)}
+%{ if length(team_ssh_public_keys) > 0 ~}
+ssh_authorized_keys:
+%{ for key in team_ssh_public_keys ~}
+  - ${jsonencode(key)}
+%{ endfor ~}
+%{ endif ~}
 
 package_update: true
 packages:
