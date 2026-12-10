@@ -4,7 +4,7 @@
 
 Dieses Dokument beschreibt den Betrieb, die Überwachung und die Wartung von SmartAccess.
 
-**Aktueller Stand:** SmartAccess wird lokal mit Docker Compose betrieben. Ein produktiver Cloud-Betrieb ist noch nicht eingerichtet.
+Aktueller Stand: Keycloak und midPoint werden lokal über Docker Compose betrieben. Die OpenStack-Infrastruktur mit drei Ubuntu-VMs wurde über Terraform bereitgestellt. RKE2 und das Cloud-Deployment der IAM-Anwendungen sind noch geplant.
 
 Die konkreten Installations- und Startbefehle befinden sich in der [Entwicklungsanleitung](development.md).
 
@@ -64,13 +64,74 @@ Container-Images werden über die CI auf bekannte Sicherheitslücken untersucht.
 
 Eine automatisierte Update- und Rollback-Strategie ist noch nicht umgesetzt.
 
-## 6. Geplanter Cloud-Betrieb
+## 6. Cloud-Infrastruktur und geplanter Cloud-Betrieb
+
+### Bereitgestellte Infrastruktur
+
+Die Infrastruktur wird über Terraform im OpenStack-Projekt `CloudServ4` verwaltet.
+
+Bereitgestellt wurden drei Ubuntu-24.04-VMs, ein privates Netzwerk (`10.77.0.0/24`), ein Router, Security Groups sowie eine Floating IP für den Control-Plane-Knoten.
+
+### Terraform-Betrieb
+
+Die Terraform-Konfiguration befindet sich unter `infra/`.
+
+```bash
+cd infra
+cp terraform.tfvars.example terraform.tfvars
+```
+
+Vor der Verwendung müssen die projektspezifischen Variablen und die OpenStack-Application-Credentials lokal konfiguriert werden. Zugangsdaten dürfen nicht versioniert werden.
+
+```bash
+terraform init
+terraform fmt -check
+terraform validate
+terraform plan
+terraform apply
+```
+
+Der Terraform-State wird im S3-kompatiblen Bucket `smartaccess-cloudserv4-tfstate` verwaltet. Das Backend wurde erfolgreich initialisiert und der State enthält die bereitgestellten Ressourcen.
+
+Das konfigurierte State-Locking ist noch nicht praktisch nachgewiesen. Gleichzeitige Terraform-Schreibvorgänge sind bis dahin zu vermeiden.
+
+### SSH-Zugang
+
+Der Control-Plane-Knoten ist über die Floating IP `10.32.7.178` erreichbar:
+
+```bash
+ssh ubuntu@10.32.7.178
+```
+
+Voraussetzungen sind eine aktive Hochschul-VPN-Verbindung, der passende private SSH-Schlüssel und eine Security-Group-Regel für die aktuelle VPN-Quelladresse.
+
+Die VPN-Adresse kann sich ändern. In diesem Fall ist `ssh_allowed_cidr` in der lokalen `terraform.tfvars` anzupassen und die Änderung kontrolliert über Terraform anzuwenden.
+
+### cloud-init
+
+Cloud-init bereitet das Betriebssystem für die spätere RKE2-Installation vor.
+
+Auf `smartaccess-cp01` wurden die Ausführung, das IPv4-Forwarding sowie die Kernelmodule `overlay` und `br_netfilter` geprüft.
+
+Die cloud-init-Vorlage wurde nach einer Schema-Warnung korrigiert. Für bestehende VMs werden Änderungen an `user_data` über Terraform nicht automatisch angewendet.
+
+### Wartung und Rückbau
+
+Vor Infrastrukturänderungen:
+
+```bash
+terraform plan
+```
+
+Die geplanten Änderungen müssen vor dem Anwenden geprüft werden.
+
+Ein vollständiger Rückbau erfolgt bei Bedarf über `terraform destroy`. **Dieser Befehl löscht die von Terraform verwalteten Cloud-Ressourcen und darf nur nach Abstimmung mit dem Team ausgeführt werden.**
+
 
 Für den späteren Cloud-Betrieb sind folgende Technologien vorgesehen:
 
 | Bereich | Geplante Lösung |
 |---|---|
-| Infrastruktur | OpenStack, Terraform und cloud-init |
 | Orchestrierung | RKE2 / Kubernetes |
 | Deployment | Helm und GitHub Actions |
 | Umgebungen | `dev` und `staging` |
