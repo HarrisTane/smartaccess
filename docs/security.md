@@ -2,82 +2,70 @@
 
 ## 1. Überblick
 
-SmartAccess ist ein IAM-Self-Service-Portal zur Verwaltung zeitlich befristeter Zugriffsrechte. Sicherheit ist ein zentraler Bestandteil der Architektur, da das System Identitäten, Berechtigungen und Genehmigungsentscheidungen verarbeitet.
+SmartAccess ist ein IAM-Self-Service-Portal für zeitlich befristete Zugriffsrechte. Das Sicherheitskonzept basiert auf **Least Privilege, RBAC, Separation of Duties und Nachvollziehbarkeit**.
 
-Das Sicherheitskonzept unterscheidet zwischen **bereits implementierten technischen Maßnahmen** und **geplanten IAM-Sicherheitsfunktionen**.
+Die lokale IAM-Umgebung und die OpenStack-Infrastruktur sind eingerichtet. Die fachlichen IAM-Prozesse und der Kubernetes-Betrieb stehen noch aus.
 
-## 2. IAM-Sicherheitsprinzipien
+## 2. IAM-Sicherheit
 
-Für SmartAccess gelten folgende Anforderungen:
+Für das Zielsystem gelten folgende Anforderungen:
 
-| Prinzip | Umsetzung im Zielsystem |
-|---|---|
-| **Least Privilege** | Benutzer erhalten nur die erforderlichen Berechtigungen. |
-| **RBAC** | Berechtigungen werden über definierte Rollen verwaltet. |
-| **Separation of Duties** | Kritische Aufgaben und Zuständigkeiten werden getrennt. |
-| **Keine Selbstgenehmigung** | Benutzer dürfen eigene Zugriffsanträge nicht genehmigen. |
-| **Zeitliche Begrenzung** | Genehmigte Berechtigungen werden nach Ablauf automatisch entzogen. |
-| **Auditierung** | Anträge, Entscheidungen und Berechtigungsänderungen werden nachvollziehbar protokolliert. |
+- **RBAC und Least Privilege:** Zugriff ausschließlich über erforderliche Rollen und Berechtigungen.
+- **Separation of Duties:** Trennung zwischen Antragstellung und Genehmigung; keine Selbstgenehmigung.
+- **Zeitliche Begrenzung:** Automatischer Entzug abgelaufener Zugriffsrechte.
+- **Auditierung:** Nachvollziehbare Protokollierung aller Anträge, Entscheidungen und Berechtigungsänderungen.
 
-Diese Anforderungen sind für das Zielsystem vorgesehen. Ihre vollständige technische Durchsetzung und Prüfung stehen noch aus.
+**Status:** Diese fachlichen Sicherheitsfunktionen sind geplant und noch nicht vollständig implementiert.
 
 ## 3. Container- und CI-Sicherheit
 
-Das eigene Keycloak-Image wird über **GitHub Actions** gebaut und mit **Trivy** auf bekannte Schwachstellen untersucht.
+Bereits umgesetzt:
 
-Bereits umgesetzt und getestet:
+- Eigenes Keycloak-Multi-Stage-Image mit getrennten PostgreSQL-Datenbanken.
+- GitHub Actions für Build, Tests und Sicherheitsprüfungen.
+- Trivy-Scan mit blockierenden HIGH- und CRITICAL-Befunden, soweit keine dokumentierte Ausnahme besteht.
+- Minimale Berechtigungen für GitHub-Actions-Workflows.
+- Lokale Anwendungsports auf `127.0.0.1` beschränkt.
 
-- Automatische Sicherheitsprüfung des Container-Images.
-- Nicht ausgenommene HIGH- und CRITICAL-Schwachstellen führen zum Fehlschlagen des Security-Jobs.
-- Aktualisierung der SQLite-Bibliothek auf `3.34.1-12.el9_9`.
-- Erfolgreiche RPM-Integritätsprüfung sowie Keycloak-, PostgreSQL-, Health- und Metrics-Tests.
-- Minimale GitHub-Berechtigungen; `packages: write` ist auf den Veröffentlichungsjob beschränkt.
+**Dokumentierte Ausnahme:** `CVE-2026-91403` ist in `.trivyignore` gezielt ausgenommen. Technische Mitigationsprüfungen sind implementiert; das Restrisiko bleibt bestehen und muss bei Updates erneut bewertet werden.
 
-Die Image-Veröffentlichung ist so konfiguriert, dass sie nur nach erfolgreichen Tests und Sicherheitsprüfungen bei einem Push auf `main` erfolgen kann. Eine erfolgreiche Veröffentlichung nach GHCR ist noch nachzuweisen.
+## 4. OpenStack- und Netzwerksicherheit
 
-## 4. Dokumentierte Sicherheitsausnahme
+Die Cloud-Infrastruktur wird in `CloudServ4` über Terraform verwaltet.
 
-Für **`CVE-2026-91403`** besteht eine gezielte Ausnahme in [`.trivyignore`](../.trivyignore).
+- Drei Ubuntu-24.04-VMs in einem privaten Netzwerk (`10.77.0.0/24`).
+- Nur die Control Plane besitzt eine Floating IP.
+- SSH-Zugriff über Hochschul-VPN und SSH-Keypair; passwortbasierte SSH-Anmeldung ist deaktiviert.
+- Externer SSH-Zugriff ist auf die konfigurierte VPN-Quelladresse beschränkt. Eine zusätzliche interne Security-Group-Regel erlaubt SSH zwischen den SmartAccess-Knoten.
+- Interne Security-Group-Regeln für die spätere RKE2-Kommunikation: TCP 6443, 9345, 10250 und UDP 8472.
+- Cloud-init bereitet Kernelmodule und Netzwerkeinstellungen vor.
 
-Der OpenJDK-Befund wurde von Trivy weiterhin mit `will_not_fix` gemeldet. Die Ausnahme berücksichtigt die dokumentierte Red-Hat-Mitigation.
+**Status:** SSH und cloud-init wurden auf allen drei VMs erfolgreich geprüft.
 
-Die CI überprüft dafür:
+## 5. Zugangsdaten und Terraform-State
 
-- Das CA-Paket `ca-certificates-2026.2.92_v9.0.319-90.3.el9_8`.
-- Die korrekte Verknüpfung des Java-Truststores mit dem zentralen CA-Truststore.
-- Das Vorhandensein einer nicht leeren Truststore-Datei.
+- OpenStack-Zugriff über Application Credentials mit aktivierter TLS-Zertifikatsprüfung.
+- S3-kompatibler Remote State im privaten Bucket `smartaccess-cloudserv4-tfstate`.
+- S3-Lese-, Schreib- und Löschzugriffe erfolgreich getestet. Die Bucket-Versionierung ist aktiviert; 22 State-Versionen wurden nachgewiesen.
+- Zugangsdaten, lokale `.env`-Dateien, `terraform.tfvars` und gespeicherte Terraform-Pläne dürfen nicht versioniert werden.
+- State-Locking ist mit `use_lockfile = true` konfiguriert, aber noch nicht abschließend verifiziert.
 
-Andere nicht ausgenommene HIGH- und CRITICAL-Befunde bleiben blockierend.
+Bis zur bestätigten Locking-Funktion dürfen keine parallelen Terraform-Schreibvorgänge erfolgen.
 
-**Restrisiko:** Diese Prüfungen belegen die vorgesehenen technischen Voraussetzungen der Mitigation, aber keine vollständige Unbedenklichkeit. Bei Änderungen des Basisimages, der Paketversion oder neuen Herstellerinformationen muss die Ausnahme erneut bewertet werden.
+## 6. Offene Sicherheitsmaßnahmen
 
-## 5. Zugangsdaten und Datenschutz
+- Nachweis der wirksamen Terraform-State-Sperre.
+- Weiteres Betriebssystem-Hardening und kontrollierte Updates.
+- Sichere Secret-Verwaltung im Kubernetes-Cluster.
+- Verschlüsselte Kommunikation und Zugriffskontrollen für Cloud-Anwendungen.
+- Automatisierte Backups und Restore-Tests.
+- Sicherheitsprüfung der IAM-Workflows und Audit-Protokollierung.
 
-Für die lokale Entwicklung und die CI gelten folgende Regeln:
-
-- Zugangsdaten werden nicht im Repository oder im Container-Image gespeichert.
-- Lokale Passwörter werden über eine nicht versionierte `.env`-Datei bereitgestellt.
-- Die CI verwendet ausschließlich isolierte Testzugangsdaten.
-- Passwörter und vertrauliche Informationen dürfen nicht in veröffentlichten Logs, Issues oder Pull Requests erscheinen.
-- Die lokalen Anwendungsports sind auf `127.0.0.1` beschränkt.
-
-Diese Maßnahmen beziehen sich auf die derzeitige Entwicklungsumgebung. Für den späteren Cloud-Betrieb sind insbesondere HTTPS, sichere Secret-Verwaltung und weitere Zugriffsbeschränkungen umzusetzen.
-
-## 6. Noch offene Sicherheitsmaßnahmen
-
-Mit der Erweiterung von SmartAccess müssen insbesondere folgende Sicherheitsfunktionen implementiert und überprüft werden:
-
-- Rollen- und Berechtigungsprüfungen einschließlich des Ausschlusses von Selbstgenehmigungen.
-- Automatische Entziehung abgelaufener Zugriffsrechte.
-- Audit-Protokollierung sicherheitsrelevanter Aktionen.
-- Absicherung der Kommunikation zwischen den Komponenten.
-- Hardening, Sicherheits- und Betriebstests für die Cloud-Umgebung.
+Diese Maßnahmen werden erst nach erfolgreicher Umsetzung und Prüfung als abgeschlossen gekennzeichnet.
 
 ## 7. Weiterführende Dokumentation
 
-- [CI/CD](ci-cd.md) – Automatisierte Builds, Tests und Sicherheitsprüfungen.
-- [Architektur](architecture.md) – Komponenten und geplantes Zusammenspiel.
-- [Entwicklung](development.md) – Lokale Konfiguration und Zugangsdaten.
-- [Technische Entscheidungen](decisions.md) – Architekturentscheidungen und Begründungen.
-
-Dieses Sicherheitskonzept wird erweitert, wenn neue Sicherheitsmaßnahmen tatsächlich implementiert oder bestehende Risiken neu bewertet werden.
+- [Architektur](architecture.md)
+- [Betrieb und Terraform](operations.md)
+- [CI/CD](ci-cd.md)
+- [Technische Entscheidungen](decisions.md)

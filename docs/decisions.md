@@ -2,69 +2,80 @@
 
 ## 1. Überblick
 
-Dieses Dokument hält die wichtigsten Architektur- und Technologieentscheidungen von SmartAccess mit ihren Begründungen fest.
+Dieses Dokument hält die wichtigsten Architektur- und Technologieentscheidungen von SmartAccess fest. Die Umsetzung erfolgt schrittweise und wird über GitHub-Issues und Pull Requests nachvollzogen.
 
-Die Entwicklungshistorie, Aufgaben und Reviews werden in GitHub-Issues und Pull Requests dokumentiert.
-
-## 2. Bestätigte Entscheidungen
+## 2. Bestätigte Technologieentscheidungen
 
 | Bereich | Entscheidung | Begründung | Status |
 |---|---|---|---|
-| Identity Provider | **Keycloak** statt Microsoft Entra ID | Selbst hostbar und flexibel in die geplante Cloud-Umgebung integrierbar | Umgesetzt |
-| IAM-/IGA-System | **Evolveum midPoint** | Grundlage für Identitätsverwaltung, Rollen und spätere Berechtigungsprozesse | Lokal eingerichtet |
-| Datenbanken | **PostgreSQL 16**, jeweils getrennt für midPoint und Keycloak | Unabhängige Datenhaltung und Verwaltung der Anwendungen | Umgesetzt |
-| Lokaler Betrieb | **Docker Compose** | Reproduzierbare lokale Entwicklungsumgebung | Umgesetzt |
-| Container-Image | **Eigenes Keycloak-Multi-Stage-Image** | Kontrollierter Build und gezielte Sicherheitsanpassungen | Umgesetzt |
-| CI | **GitHub Actions und Trivy** | Automatisierte Builds, Tests und Sicherheitsprüfungen | Getestet |
-| Cloud-Infrastruktur | **OpenStack, Terraform und cloud-init** | Automatisierte Cloud-Bereitstellung | Geplant |
-| Orchestrierung | **RKE2/Kubernetes und Helm** | Containerverwaltung und standardisierte Deployments | Geplant |
-| Monitoring | **Prometheus und Grafana** | Überwachung von Anwendungen und Infrastruktur | Geplant |
+| Identity Provider | Keycloak 26.8.2 statt Microsoft Entra ID | Selbst hostbar und flexibel integrierbar | Lokal umgesetzt |
+| IAM / IGA | Evolveum midPoint 4.11.0 | Verwaltung von Identitäten und Berechtigungen | Lokal eingerichtet |
+| Datenbanken | PostgreSQL 16, getrennt für Keycloak und midPoint | Unabhängige und persistente Datenhaltung | Lokal umgesetzt |
+| Containerisierung | Docker Compose, eigenes Keycloak-Multi-Stage-Image | Reproduzierbare Entwicklungsumgebung | Umgesetzt |
+| CI und Sicherheit | GitHub Actions, Trivy | Automatisierte Builds, Tests und Sicherheitsprüfungen | Umgesetzt |
+| Cloud-Infrastruktur | OpenStack CloudServ4, Terraform, cloud-init | Automatisierte und reproduzierbare Bereitstellung | Technisch umgesetzt, Review offen |
+| Orchestrierung | RKE2 / Kubernetes | Verwaltung containerisierter Anwendungen | Geplant |
+| Deployment | Helm | Standardisierte Bereitstellung der Anwendungen | Geplant |
+| Monitoring | Prometheus, Grafana | Überwachung und Fehleranalyse | Geplant |
 
-Die Kennzeichnung „umgesetzt“ bezieht sich auf die jeweilige technische Komponente, nicht auf die vollständige Implementierung aller IAM-Funktionen.
+## 3. Infrastrukturentscheidungen – Phase 5
 
-## 3. Noch offene Architekturentscheidungen
+| Entscheidung | Begründung |
+|---|---|
+| Drei Ubuntu-24.04-VMs: 1 Control Plane, 2 Worker | Grundlage für den geplanten RKE2-Cluster |
+| 10 vCPU und 20 GiB RAM | Ressourcennutzung innerhalb der CloudServ4-Quotas |
+| Privates Netzwerk und Floating IP für cp01 | Trennung interner Kommunikation und administrativen Zugangs |
+| SSH über Hochschul-VPN | Beschränkung administrativer Zugriffe |
+| S3-Remote-State | Zentrale Terraform-Zustandsverwaltung für die Teamarbeit |
+| `ignore_changes = [user_data]` | Verhindert unbeabsichtigtes Ersetzen bestehender VMs bei Änderungen an cloud-init |
 
-Im weiteren Projektverlauf sind insbesondere folgende Punkte technisch festzulegen:
+**Status:** Die Infrastruktur ist bereitgestellt und Terraform meldet keine Änderungen. SSH und cloud-init wurden auf allen drei VMs erfolgreich geprüft. Die S3-Versionierung ist aktiviert; 22 State-Versionen wurden nachgewiesen. Ein regulärer Terraform-Plan mit aktiviertem Locking war erfolgreich. Der konkurrierende Locking-Test, der Restore-Test und die Team-Abnahme bleiben offen.
 
-- Konkrete Integration und Schnittstellen zwischen midPoint und Keycloak
-- Umsetzung der Zugriffsanträge und Genehmigungsprozesse
-- Technischer Mechanismus für die automatische Entziehung abgelaufener Berechtigungen
-- Secret-Verwaltung, Backup und Wiederherstellung im Cloud-Betrieb
+### Umgang mit bestehenden OpenStack-Ressourcen und Terraform-State
+
+Vor der aktuellen Bereitstellung wurden die vorhandenen
+OpenStack-Ressourcen untersucht. Bei der anschließenden Prüfung
+waren keine alten projektspezifischen Ressourcen mehr vorhanden.
+
+Für SmartAccess wurde ein eigener Terraform-Remote-State eingerichtet:
+
+- S3-Bucket: `smartaccess-cloudserv4-tfstate`
+- State-Schlüssel: `smartaccess/terraform.tfstate`
+- S3-Versionierung: aktiviert
+
+Ein erfolgreicher Terraform-Rückbau und anschließender Neuaufbau
+wurden bestätigt. Dabei wurden neue IP-Adressen zugewiesen.
+
+Der genaue Verbleib eines früheren Terraform-State und die
+abschließende Teamabstimmung über dessen Behandlung sind noch
+nicht dokumentiert.
+
+## 4. Beschlossene Umsetzungsreihenfolge
+
+Die Cloud-Plattform wird vor den fachlichen IAM-Funktionen aufgebaut:
+
+1. Terraform und cloud-init – technisch umgesetzt, Review offen
+2. RKE2-Kubernetes-Cluster
+3. Helm und Cloud-Deployment
+4. IAM-Datenmodell und Rollen
+5. Zugriffsanträge und Genehmigungen
+6. Keycloak-Provisionierung und automatischer Berechtigungsentzug
+
+Weitere Phasen umfassen CI/CD-Erweiterungen, Monitoring, Sicherheitsprüfungen und End-to-End-Abnahme.
+
+## 5. Offene Architekturentscheidungen
+
+- Integration zwischen midPoint und Keycloak
+- Umsetzung der Genehmigungs- und Provisionierungsprozesse
+- Secret-Verwaltung im Kubernetes-Cluster
+- Backup- und Wiederherstellungsstrategie
 
 Diese Punkte werden erst nach ausdrücklicher Entscheidung als beschlossen dokumentiert.
 
-## 4. Neue Entscheidungen dokumentieren
-
-Bei wesentlichen Architekturänderungen ergänzen wir:
-
-- **Entscheidung:** Was wurde festgelegt?
-- **Begründung:** Warum wurde diese Lösung gewählt?
-- **Alternativen:** Welche Möglichkeiten wurden geprüft?
-- **Auswirkungen:** Was ändert sich für Entwicklung, Sicherheit oder Betrieb?
-- **Nachweis:** Link zum zugehörigen GitHub-Issue oder Pull Request
-
-
-## 5. Weiterführende Dokumentation
+## 6. Weiterführende Dokumentation
 
 - [Architektur](architecture.md)
-- [Entwicklung](development.md)
-- [CI/CD](ci-cd.md)
+- [Betrieb](operations.md)
 - [Sicherheit](security.md)
-
-## Beschlossene Umsetzungsreihenfolge
-
-Die Cloud-Infrastruktur wird vor den fachlichen IAM-Funktionen
-implementiert. Die Reihenfolge ist verbindlich beschlossen:
-
-- Terraform und cloud-init
-- RKE2-Kubernetes-Cluster
-- Helm und Cloud-Deployment
-- IAM-Datenmodell und Rollen
-- Zugriffsanträge und Genehmigungen
-- Keycloak-Provisionierung und Ablauf
-
-**Begründung:** Die technische Cloud-Plattform soll zuerst
-bereitstehen, damit die anschließenden IAM-Funktionen direkt
-in der Zielumgebung entwickelt und integriert werden können.
-
-Die fachlichen IAM-Anforderungen bleiben unverändert.
+- [CI/CD](ci-cd.md)
+- [Team](team.md)
