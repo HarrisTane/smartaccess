@@ -31,6 +31,25 @@ Dieses Dokument hält die wichtigsten Architektur- und Technologieentscheidungen
 
 **Status:** Die Infrastruktur ist bereitgestellt und Terraform meldet keine Änderungen. SSH und cloud-init wurden auf allen drei VMs erfolgreich geprüft. Die S3-Versionierung ist aktiviert; 22 State-Versionen wurden nachgewiesen. Ein regulärer Terraform-Plan mit aktiviertem Locking war erfolgreich. Der konkurrierende Locking-Test, der Restore-Test und die Team-Abnahme bleiben offen.
 
+### Umgang mit bestehenden OpenStack-Ressourcen und Terraform-State
+
+Vor der aktuellen Bereitstellung wurden die vorhandenen
+OpenStack-Ressourcen untersucht. Bei der anschließenden Prüfung
+waren keine alten projektspezifischen Ressourcen mehr vorhanden.
+
+Für SmartAccess wurde ein eigener Terraform-Remote-State eingerichtet:
+
+- S3-Bucket: `smartaccess-cloudserv4-tfstate`
+- State-Schlüssel: `smartaccess/terraform.tfstate`
+- S3-Versionierung: aktiviert
+
+Ein erfolgreicher Terraform-Rückbau und anschließender Neuaufbau
+wurden bestätigt. Dabei wurden neue IP-Adressen zugewiesen.
+
+Der genaue Verbleib eines früheren Terraform-State und die
+abschließende Teamabstimmung über dessen Behandlung sind noch
+nicht dokumentiert.
+
 ## 4. Beschlossene Umsetzungsreihenfolge
 
 Die Cloud-Plattform wird vor den fachlichen IAM-Funktionen aufgebaut:
