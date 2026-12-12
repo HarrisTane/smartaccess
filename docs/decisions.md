@@ -1,78 +1,72 @@
 # SmartAccess – Technische Entscheidungen
 
-## 1. Überblick
-
-Dieses Dokument hält die wichtigsten Architektur- und Technologieentscheidungen von SmartAccess fest. Die Umsetzung erfolgt schrittweise und wird über GitHub-Issues und Pull Requests nachvollzogen.
-
-## 2. Bestätigte Technologieentscheidungen
+## 1. Technologieentscheidungen
 
 | Bereich | Entscheidung | Begründung | Status |
 |---|---|---|---|
-| Identity Provider | Keycloak 26.8.2 statt Microsoft Entra ID | Selbst hostbar und flexibel integrierbar | Lokal umgesetzt |
-| IAM / IGA | Evolveum midPoint 4.11.0 | Verwaltung von Identitäten und Berechtigungen | Lokal eingerichtet |
-| Datenbanken | PostgreSQL 16, getrennt für Keycloak und midPoint | Unabhängige und persistente Datenhaltung | Lokal umgesetzt |
-| Containerisierung | Docker Compose, eigenes Keycloak-Multi-Stage-Image | Reproduzierbare Entwicklungsumgebung | Umgesetzt |
+| Identity Provider | Keycloak 26.8.2 statt Entra ID | Selbst hostbar und flexibel integrierbar | Lokal umgesetzt |
+| IAM / IGA | Evolveum midPoint 4.11.0 | Identitäts- und Berechtigungsmanagement | Lokal eingerichtet |
+| Datenbanken | PostgreSQL 16, getrennte Datenbanken | Unabhängige und persistente Datenhaltung | Lokal umgesetzt |
+| Containerisierung | Docker Compose, Keycloak Multi-Stage-Image | Reproduzierbare Umgebung | Umgesetzt |
 | CI und Sicherheit | GitHub Actions, Trivy | Automatisierte Builds, Tests und Sicherheitsprüfungen | Umgesetzt |
-| Cloud-Infrastruktur | OpenStack CloudServ4, Terraform, cloud-init | Automatisierte und reproduzierbare Bereitstellung | Technisch umgesetzt, Review offen |
-| Orchestrierung | RKE2 / Kubernetes | Verwaltung containerisierter Anwendungen | Geplant |
-| Deployment | Helm | Standardisierte Bereitstellung der Anwendungen | Geplant |
+| Cloud-Infrastruktur | OpenStack, Terraform, cloud-init | Reproduzierbare Bereitstellung | Technisch umgesetzt, Abnahme offen |
+| Orchestrierung | RKE2 / Kubernetes | Containerorchestrierung | Geplant |
+| Deployment | Helm | Standardisierte Bereitstellung | Geplant |
 | Monitoring | Prometheus, Grafana | Überwachung und Fehleranalyse | Geplant |
 
-## 3. Infrastrukturentscheidungen – Phase 5
+## 2. Infrastrukturentscheidungen – Phase 5
 
 | Entscheidung | Begründung |
 |---|---|
-| Drei Ubuntu-24.04-VMs: 1 Control Plane, 2 Worker | Grundlage für den geplanten RKE2-Cluster |
+| Drei Ubuntu-24.04-VMs: 1 Control Plane, 2 Worker | Grundlage für RKE2 |
 | 10 vCPU und 20 GiB RAM | Ressourcennutzung innerhalb der CloudServ4-Quotas |
-| Privates Netzwerk und Floating IP für cp01 | Trennung interner Kommunikation und administrativen Zugangs |
+| Privates Netzwerk, Floating IP für cp01 | Trennung interner Kommunikation und administrativen Zugangs |
 | SSH über Hochschul-VPN | Beschränkung administrativer Zugriffe |
-| S3-Remote-State | Zentrale Terraform-Zustandsverwaltung für die Teamarbeit |
-| `ignore_changes = [user_data]` | Verhindert unbeabsichtigtes Ersetzen bestehender VMs bei Änderungen an cloud-init |
+| S3-Remote-State mit Versionierung und Lockfile | Gemeinsame Terraform-Zustandsverwaltung |
+| `ignore_changes = [user_data]` | Vermeidung unbeabsichtigter VM-Neuerstellung bei cloud-init-Änderungen |
+| Zentrale Dokumentation unter `docs/` | Vermeidung redundanter und widersprüchlicher Dokumentation |
 
-**Status:** Die Infrastruktur ist bereitgestellt und Terraform meldet keine Änderungen. SSH und cloud-init wurden auf allen drei VMs erfolgreich geprüft. Die S3-Versionierung ist aktiviert; 22 State-Versionen wurden nachgewiesen. Ein regulärer Terraform-Plan mit aktiviertem Locking war erfolgreich. Der konkurrierende Locking-Test, der Restore-Test und die Team-Abnahme bleiben offen.
+### Umgang mit früherer Infrastruktur
 
-### Umgang mit bestehenden OpenStack-Ressourcen und Terraform-State
+Laut Hassans Review vom 11.12.2026 stammten die früheren OpenStack-Ressourcen aus seinem Proof of Concept und wurden entfernt.
 
-Vor der aktuellen Bereitstellung wurden die vorhandenen
-OpenStack-Ressourcen untersucht. Bei der anschließenden Prüfung
-waren keine alten projektspezifischen Ressourcen mehr vorhanden.
+Unter dem früheren S3-Pfad `smartaccess-poc-backup/terraform/smartaccess-infra.tfstate` wurden keine State-Versionen oder Delete Marker gefunden. Eine frühere Archivierung oder Löschung des States ist dadurch nicht nachgewiesen.
 
-Für SmartAccess wurde ein eigener Terraform-Remote-State eingerichtet:
+Die aktuelle SmartAccess-Infrastruktur verwendet einen separaten Remote State:
 
-- S3-Bucket: `smartaccess-cloudserv4-tfstate`
-- State-Schlüssel: `smartaccess/terraform.tfstate`
-- S3-Versionierung: aktiviert
+- Bucket: `smartaccess-cloudserv4-tfstate`
+- State-Key: `smartaccess/terraform.tfstate`
+- Versionierung: aktiviert
 
-Ein erfolgreicher Terraform-Rückbau und anschließender Neuaufbau
-wurden bestätigt. Dabei wurden neue IP-Adressen zugewiesen.
+Eine Übernahme des früheren States ist nicht vorgesehen. Die abschließende Team-Abnahme steht noch aus.
 
-Der genaue Verbleib eines früheren Terraform-State und die
-abschließende Teamabstimmung über dessen Behandlung sind noch
-nicht dokumentiert.
+**Nachweis:** [Review – Pull Request #15](https://github.com/HarrisTane/smartaccess/pull/15#pullrequestreview-6308529737).
 
-## 4. Beschlossene Umsetzungsreihenfolge
+### Umsetzungsstatus
 
-Die Cloud-Plattform wird vor den fachlichen IAM-Funktionen aufgebaut:
+Die Infrastruktur wurde erfolgreich bereitgestellt, zurückgebaut und erneut aufgebaut. Unabhängige Terraform-Pläne unter Windows und macOS ergaben `No changes`.
 
-1. Terraform und cloud-init – technisch umgesetzt, Review offen
+Betriebsverfahren, Testnachweise und offene Locking- und Restore-Tests sind in [operations.md](operations.md) dokumentiert.
+
+## 3. Beschlossene Umsetzungsreihenfolge
+
+1. Terraform und cloud-init
 2. RKE2-Kubernetes-Cluster
 3. Helm und Cloud-Deployment
 4. IAM-Datenmodell und Rollen
 5. Zugriffsanträge und Genehmigungen
 6. Keycloak-Provisionierung und automatischer Berechtigungsentzug
 
-Weitere Phasen umfassen CI/CD-Erweiterungen, Monitoring, Sicherheitsprüfungen und End-to-End-Abnahme.
+Anschließend folgen CI/CD-Erweiterungen, Monitoring, Sicherheitsprüfungen und End-to-End-Abnahme.
 
-## 5. Offene Architekturentscheidungen
+## 4. Offene Architekturentscheidungen
 
 - Integration zwischen midPoint und Keycloak
 - Umsetzung der Genehmigungs- und Provisionierungsprozesse
 - Secret-Verwaltung im Kubernetes-Cluster
 - Backup- und Wiederherstellungsstrategie
 
-Diese Punkte werden erst nach ausdrücklicher Entscheidung als beschlossen dokumentiert.
-
-## 6. Weiterführende Dokumentation
+## 5. Weiterführende Dokumentation
 
 - [Architektur](architecture.md)
 - [Betrieb](operations.md)
