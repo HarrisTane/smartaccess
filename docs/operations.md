@@ -1,270 +1,248 @@
 # SmartAccess – Betrieb und Wartung
 
-## 1. Überblick
+## 1. Aktueller Betrieb
 
-Dieses Dokument beschreibt den Betrieb, die Überwachung und die Wartung von SmartAccess.
+midPoint, Keycloak und zwei getrennte PostgreSQL-Datenbanken werden lokal über Docker Compose betrieben. Die OpenStack-Infrastruktur mit drei Ubuntu-24.04-VMs wurde über Terraform und cloud-init bereitgestellt.
 
-Aktueller Stand: Keycloak und midPoint werden lokal über Docker Compose betrieben. Die OpenStack-Infrastruktur mit drei Ubuntu-VMs wurde über Terraform bereitgestellt. RKE2 und das Cloud-Deployment der IAM-Anwendungen sind noch geplant.
+RKE2, Helm und das Cloud-Deployment der IAM-Anwendungen sind noch geplant.
 
-Die konkreten Installations- und Startbefehle befinden sich in der [Entwicklungsanleitung](development.md).
+## 2. Voraussetzungen
 
-## 2. Aktueller Betrieb
+- Git, Terraform >= 1.17 und < 2.0
+- OpenStack CLI, AWS CLI und SSH
+- Hochschul-VPN und Zugriff auf CloudServ4
+- Eigene OpenStack- und S3-Zugangsdaten
+- Eigener privater SSH-Schlüssel für den VM-Zugang
 
-Die lokale Umgebung besteht aus Evolveum midPoint, Keycloak und zwei getrennten PostgreSQL-Datenbanken.
+### OpenStack-Zugang
 
-Folgende Betriebsfunktionen sind eingerichtet:
+In Horizon unter **Identität → Applikations-Zugangsdaten** eigene Application Credentials für CloudServ4 erstellen.
 
-| Funktion | Beschreibung |
-|---|---|
-| Containerverwaltung | Start, Stopp und Neustart über Docker Compose |
-| Datenhaltung | Getrennte PostgreSQL-Datenbanken mit persistenten Docker-Volumes |
-| Healthchecks | PostgreSQL-Healthchecks sowie Keycloak Liveness und Readiness |
-| Metrics | Keycloak stellt Metriken für eine spätere Monitoring-Integration bereit |
-| Protokollierung | Containerlogs können über Docker Compose eingesehen werden |
-| Initialisierung | Automatische Prüfung und Vorbereitung der midPoint-Datenbank |
+Die Zugangsdaten lokal als Umgebungsvariablen setzen.
 
-Die Anwendungen sind derzeit ausschließlich für den lokalen Entwicklungsbetrieb konfiguriert.
+macOS/Linux:
 
-## 3. Überwachung und Fehleranalyse
+```bash
+export OS_AUTH_TYPE=v3applicationcredential
+export OS_AUTH_URL=https://private-cloud.informatik.hs-fulda.de:5000/v3/
+export OS_APPLICATION_CREDENTIAL_ID="<ID>"
+export OS_APPLICATION_CREDENTIAL_SECRET="<SECRET>"
+```
 
-Der Zustand der Anwendungen kann über die Containerstatusanzeige, Health-Endpunkte und Logs überprüft werden.
+Windows PowerShell:
 
-Wichtige Prüfungen:
+```powershell
+$env:OS_AUTH_TYPE="v3applicationcredential"
+$env:OS_AUTH_URL="https://private-cloud.informatik.hs-fulda.de:5000/v3/"
+$env:OS_APPLICATION_CREDENTIAL_ID="<ID>"
+$env:OS_APPLICATION_CREDENTIAL_SECRET="<SECRET>"
+```
 
-- **Keycloak:** `/health/live`, `/health/ready` und `/metrics` über Port 9000
-- **midPoint:** Erreichbarkeit und Health-Endpunkt über Port 8080
-- **PostgreSQL:** Container-Healthchecks und Datenbanklogs
+Bei Zertifikatsproblemen das erforderliche Hochschul-CA-Zertifikat lokal konfigurieren. Die TLS-Prüfung nicht deaktivieren.
 
-Bei Fehlern werden zunächst Containerstatus und Logs überprüft. Anschließend können Datenbankverbindung, Konfiguration und Anwendungsbereitschaft untersucht werden.
+### S3-Zugang
 
-Ein zentrales Monitoring mit **Prometheus und Grafana** ist noch geplant.
+Mit einer dafür berechtigten OpenStack-Anmeldung im Projekt CloudServ4 eigene EC2-Credentials erstellen:
 
-## 4. Datenhaltung und Wiederherstellung
+```bash
+openstack ec2 credentials create
+```
 
-Die Daten von midPoint und Keycloak werden in getrennten Docker-Volumes gespeichert.
+Access Key und Secret Key lokal setzen.
 
-Diese Volumes bleiben bei einem normalen `docker compose down` erhalten. Sie ersetzen jedoch **kein Backup**.
+macOS/Linux:
 
-Für den späteren Betrieb sind vorgesehen:
+```bash
+export AWS_ACCESS_KEY_ID="<ACCESS_KEY>"
+export AWS_SECRET_ACCESS_KEY="<SECRET_KEY>"
+```
 
-- Regelmäßige, automatisierte Datenbank-Backups
-- Sicherung notwendiger Anwendungskonfigurationen
-- Dokumentierte Aufbewahrungs- und Wiederherstellungsverfahren
-- Regelmäßige Restore-Tests
+Windows PowerShell:
 
-**Status:** Eine vollständige Backup- und Restore-Strategie wurde noch nicht implementiert und nachgewiesen.
+```powershell
+$env:AWS_ACCESS_KEY_ID="<ACCESS_KEY>"
+$env:AWS_SECRET_ACCESS_KEY="<SECRET_KEY>"
+```
 
-## 5. Wartung und Updates
+Zugangsdaten, private Schlüssel, State-Dateien und lokale Terraform-Konfigurationen dürfen nicht versioniert werden.
 
-Änderungen an Container-Images, Datenbanken und Konfigurationen sollen kontrolliert durchgeführt werden.
-
-Vor wichtigen Updates sind die Auswirkungen auf bestehende Daten und Schnittstellen zu prüfen. Nach Änderungen müssen mindestens Containerstatus, Healthchecks und die wichtigsten Anwendungsfunktionen erneut überprüft werden.
-
-Container-Images werden über die CI auf bekannte Sicherheitslücken untersucht.
-
-Eine automatisierte Update- und Rollback-Strategie ist noch nicht umgesetzt.
-
-## 6. Cloud-Infrastruktur und geplanter Cloud-Betrieb
-
-### Bereitgestellte Infrastruktur
-
-Die Infrastruktur wird über Terraform im OpenStack-Projekt `CloudServ4` verwaltet.
-
-Bereitgestellt wurden drei Ubuntu-24.04-VMs, ein privates Netzwerk (`10.77.0.0/24`), ein Router, Security Groups sowie eine Floating IP für den Control-Plane-Knoten.
-
-### Terraform-Betrieb
+## 3. Terraform und Reproduzierbarkeit
 
 Die Terraform-Konfiguration befindet sich unter `infra/`.
 
 ```bash
 cd infra
+```
+
+macOS/Linux:
+
+```bash
 cp terraform.tfvars.example terraform.tfvars
 ```
 
-Vor der Verwendung müssen die projektspezifischen Variablen und die OpenStack-Application-Credentials lokal konfiguriert werden. Zugangsdaten dürfen nicht versioniert werden.
+Windows PowerShell:
+
+```powershell
+Copy-Item terraform.tfvars.example terraform.tfvars
+```
+
+### Terraform-Variablen ermitteln
+
+Für die Reproduktion müssen die Werte der bestehenden Infrastruktur verwendet werden.
+
+| Variable | Ermittlung |
+|---|---|
+| `project_name` | `smartaccess` |
+| `node_names` | `cp01`, `worker01`, `worker02` |
+| `private_subnet_cidr` | `10.77.0.0/24` |
+| `external_network_id` | `openstack network show ext_net` |
+| `image_id` | `openstack server show smartaccess-cp01` |
+| `node_flavor_ids` | `openstack server show <VM-NAME>` und `openstack flavor list` |
+| `ssh_keypair_name` | `openstack server show smartaccess-cp01` |
+| `dns_nameservers` | `openstack subnet show smartaccess-subnet` |
+| `ssh_allowed_cidr` | `openstack security group rule list smartaccess-nodes --long` |
+| `team_ssh_public_keys` | Abgestimmte öffentliche Team-Schlüssel |
+
+Weitere verfügbare Ressourcen können mit `openstack image list`, `openstack flavor list` und `openstack keypair list` ermittelt werden.
+
+Das vorhandene SSH-Keypair und die bestehende SSH-Freigabe für den Reproduktionsplan nicht eigenständig ändern. Abweichungen können Infrastrukturänderungen verursachen.
+
+### Reproduktionsprüfung
 
 ```bash
 terraform init
 terraform fmt -check
 terraform validate
-terraform plan
-terraform apply
+terraform plan -detailed-exitcode
+terraform output
 ```
 
-Der Terraform-State wird im S3-kompatiblen Bucket `smartaccess-cloudserv4-tfstate` verwaltet. Das Backend wurde erfolgreich initialisiert und der State enthält die bereitgestellten Ressourcen.
+Erwartetes Ergebnis: `No changes` (Exit Code 0).
 
-Das Backend verwendet `use_lockfile = true`. Ein regulärer Terraform-Plan mit Locking war erfolgreich. Ein konkurrierender Locking-Test wurde noch nicht durchgeführt. Parallele Terraform-Schreibvorgänge sind bis dahin zu vermeiden.
+Exit Code 1 bedeutet einen Fehler, Exit Code 2 geplante Änderungen.
 
-### Reproduzierbarkeit und Zugangsdaten
+Für die Reproduktionsprüfung ist kein `terraform apply` erforderlich.
 
-Voraussetzungen für ein Teammitglied:
+## 4. Remote State und Wiederherstellung
 
-- Terraform >= 1.17 und < 2.0
-- Git, SSH und Zugriff auf das Hochschul-VPN
-- OpenStack-Zugriff auf das Projekt CloudServ4
-- Eigene OpenStack Application Credentials
-- Eigene S3-Zugangsdaten für den bestehenden State-Bucket
-- Vorhandenes OpenStack-SSH-Keypair
+| Eigenschaft | Konfiguration |
+|---|---|
+| Bucket | `smartaccess-cloudserv4-tfstate` |
+| State-Key | `smartaccess/terraform.tfstate` |
+| Region | `us-east-1` |
+| Endpoint | `https://s3.private-cloud.informatik.hs-fulda.de` |
+| Path-Style | Aktiviert |
+| Versionierung | Aktiviert |
+| Locking | `use_lockfile = true` |
 
-Terraform verwendet den OpenStack-Provider 3.5.x.
-Die Provider-Versionen werden über die Lockdatei fixiert.
+Alle Teammitglieder verwenden denselben Remote State. Es darf kein separater State für dieselben Cloud-Ressourcen angelegt werden.
 
-#### OpenStack-Authentifizierung
-
-Die Authentifizierung erfolgt über lokale OS_*-Umgebungsvariablen
-für OpenStack Application Credentials. Die Identity-URL lautet:
-
-    https://private-cloud.informatik.hs-fulda.de:5000/v3/
-
-Die Zugangsdaten dürfen nicht in Git gespeichert oder
-in öffentlichen Logs ausgegeben werden.
-
-#### S3-Backend
-
-Terraform verwendet folgende Backend-Konfiguration:
-
-- Bucket: smartaccess-cloudserv4-tfstate
-- Key: smartaccess/terraform.tfstate
-- Region: us-east-1
-- Endpoint: https://s3.private-cloud.informatik.hs-fulda.de
-- Path-Style-Zugriff: aktiviert
-- Lockfile: aktiviert
-
-Für das S3-Backend werden lokal AWS_ACCESS_KEY_ID und
-AWS_SECRET_ACCESS_KEY gesetzt. Diese Zugangsdaten sind
-von den OpenStack Application Credentials zu unterscheiden.
-
-Der Bucket und seine Berechtigungen müssen bereits existieren.
-Ein neues Teammitglied muss den vorhandenen Remote State
-verwenden und darf keinen unabhängigen State für dieselben
-OpenStack-Ressourcen anlegen.
-
-#### Infrastruktur reproduzieren
-
-Vom Repository-Hauptverzeichnis aus:
-
-    cd infra
-    cp terraform.tfvars.example terraform.tfvars
-
-In terraform.tfvars werden die tatsächlichen CloudServ4-Werte
-eingetragen: externe Netzwerk-ID, Image-ID, Flavor-IDs,
-SSH-Keypair, erlaubte VPN-Quelladresse und weitere Variablen.
-
-Nach der sicheren lokalen Einrichtung beider Zugangssätze:
-
-    terraform init
-    terraform fmt -check
-    terraform validate
-    terraform plan
-    terraform output
-
-Der Plan muss bei unveränderter Infrastruktur
-"No changes" anzeigen.
-
-Ein terraform apply darf nur nach Teamabstimmung erfolgen.
-Bei bereits vorhandener Infrastruktur ist kein erneutes
-Deployment notwendig.
-
-Die angegebenen Schritte sind eine Reproduktionsanleitung.
-Ein unabhängiger Durchlauf durch ein anderes Teammitglied
-innerhalb von etwa 30 Minuten ist noch nicht nachgewiesen.
-
-#### State-Versionen und Wiederherstellung
-
-Die vorhandenen S3-Objektversionen können mit AWS CLI
-ermittelt werden:
-
-    aws s3api list-object-versions --bucket smartaccess-cloudserv4-tfstate --prefix smartaccess/terraform.tfstate --endpoint-url https://s3.private-cloud.informatik.hs-fulda.de
-
-Vor einer Wiederherstellung müssen alle Terraform-Schreibvorgänge
-gestoppt, der aktuelle State gesichert, die richtige Objektversion
-ausgewählt und die OpenStack-Ressourcen abgeglichen werden.
-
-Die Wiederherstellung darf erst nach Teamfreigabe erfolgen.
-Anschließend wird die Übereinstimmung mit terraform plan geprüft.
-
-Ein vollständiger Restore-Test wurde noch nicht durchgeführt.
-
-### SSH-Zugang
-
-Der Control-Plane-Knoten ist über die Floating IP `10.32.6.248` erreichbar:
+Vorhandene State-Versionen anzeigen:
 
 ```bash
-ssh ubuntu@10.32.6.248
+aws s3api list-object-versions --bucket smartaccess-cloudserv4-tfstate --prefix smartaccess/terraform.tfstate --endpoint-url https://s3.private-cloud.informatik.hs-fulda.de --region us-east-1
 ```
 
-Voraussetzungen sind eine aktive Hochschul-VPN-Verbindung, der passende private SSH-Schlüssel und eine Security-Group-Regel für die aktuelle VPN-Quelladresse.
+Bei einer notwendigen Wiederherstellung:
 
-Die VPN-Adresse kann sich ändern. In diesem Fall ist `ssh_allowed_cidr` in der lokalen `terraform.tfvars` anzupassen und die Änderung kontrolliert über Terraform anzuwenden.
+1. Sämtliche Terraform-Vorgänge stoppen.
+2. Aktuellen State geschützt sichern.
+3. Geeignete Objektversion auswählen und mit der tatsächlichen Infrastruktur abgleichen.
+4. State nach Teamfreigabe wiederherstellen.
+5. Übereinstimmung mit `terraform plan` kontrollieren.
 
-### SSH-Zugang zu den Workern
+Ein regulärer Plan mit aktiviertem Locking war erfolgreich. Der konkurrierende Locking-Test und ein vollständiger Restore-Test stehen noch aus. Beide Tests sollen mit einem isolierten Test-State erfolgen.
 
-Beide Worker wurden erfolgreich über die Control Plane als
-SSH-Jump-Host erreicht:
+## 5. SSH und cloud-init
 
-    ssh -J ubuntu@10.32.6.248 ubuntu@10.77.0.208
-    ssh -J ubuntu@10.32.6.248 ubuntu@10.77.0.165
+Aktuelle IP-Adressen ermitteln:
 
-Die IP-Adressen entsprechen dem zuletzt bestätigten Stand.
-Nach einer Neuerstellung können sie sich ändern.
-Aktuelle Adressen liefert `terraform output` im Verzeichnis `infra/`.
+```bash
+terraform output
+```
 
-### Terraform-State und Wiederherstellung
+Zugang zur Control Plane:
 
-Der State liegt im S3-Bucket `smartaccess-cloudserv4-tfstate`
-unter `smartaccess/terraform.tfstate`.
+```bash
+ssh ubuntu@<FLOATING-IP>
+```
 
-Die Bucket-Versionierung ist aktiviert.
-Am 10.12.2026 wurden 22 State-Versionen nachgewiesen.
+Zugang zu den Workern über die Control Plane:
 
-Für eine Wiederherstellung müssen zunächst parallele
-Terraform-Änderungen gestoppt und der aktuelle State
-gesichert werden. Eine frühere Version darf nur nach
-Teamabstimmung und Abgleich mit den tatsächlichen
-OpenStack-Ressourcen wiederhergestellt werden.
+```bash
+ssh -J ubuntu@<FLOATING-IP> ubuntu@<WORKER-IP>
+```
 
-Anschließend ist `terraform plan` auszuführen.
-Ein vollständiger Restore wurde noch nicht praktisch getestet.
+Voraussetzungen sind Hochschul-VPN, ein autorisierter SSH-Schlüssel und eine passende Security-Group-Regel.
+
+### SSH-Schlüsselverwaltung
+
+Neue Team-Schlüssel werden für zukünftige VMs über `team_ssh_public_keys` konfiguriert.
+
+Wegen `ignore_changes = [user_data]` werden Änderungen nicht automatisch auf bestehende VMs übertragen.
+
+Bei Aufnahme oder Entzug eines Teammitglieds müssen autorisierte Administratoren:
+
+- Die öffentlichen Schlüssel in `~ubuntu/.ssh/authorized_keys` auf allen drei VMs aktualisieren.
+- Die lokale Terraform-Konfiguration für zukünftige VMs entsprechend anpassen.
+- Den verbleibenden administrativen Zugang sicherstellen.
+- Den erfolgreichen Zugriff beziehungsweise dessen Entzug überprüfen.
+
+Das Löschen eines OpenStack-Keypairs allein entzieht keinen bestehenden VM-Zugang. Bereits aktive Sitzungen sind bei Bedarf gesondert zu beenden.
 
 ### cloud-init
 
-Cloud-init bereitet das Betriebssystem für die spätere RKE2-Installation vor.
-
-Auf allen drei VMs wurden SSH, Hostname, cloud-init ohne Fehler, IPv4-Forwarding sowie die Kernelmodule `overlay` und `br_netfilter` erfolgreich geprüft.
-
-Die cloud-init-Vorlage wurde nach einer Schema-Warnung korrigiert. Für bestehende VMs werden Änderungen an `user_data` über Terraform nicht automatisch angewendet.
-
-### Wartung und Rückbau
-
-Vor Infrastrukturänderungen:
+Prüfung auf den VMs:
 
 ```bash
-terraform plan
+cloud-init status --long
+hostname
+sysctl net.ipv4.ip_forward
+lsmod
 ```
 
-Die geplanten Änderungen müssen vor dem Anwenden geprüft werden.
+SSH, Hostnamen, cloud-init, IPv4-Forwarding sowie die Kernelmodule `overlay` und `br_netfilter` wurden auf allen drei VMs erfolgreich geprüft.
 
-Ein vollständiger Rückbau erfolgt bei Bedarf über `terraform destroy`. **Dieser Befehl löscht die von Terraform verwalteten Cloud-Ressourcen und darf nur nach Abstimmung mit dem Team ausgeführt werden.**
+## 6. Wartung und Rückbau
 
+Vor Infrastrukturänderungen immer `terraform plan` ausführen und die Auswirkungen kontrollieren.
 
-Für den späteren Cloud-Betrieb sind folgende Technologien vorgesehen:
+`terraform apply` und `terraform destroy` dürfen ausschließlich nach Teamabstimmung ausgeführt werden. Für reguläre Reviews ist kein Neuaufbau erforderlich.
 
-| Bereich | Geplante Lösung |
+Container-Updates werden über Healthchecks, Funktionstests und Sicherheitsprüfungen kontrolliert.
+
+## 7. Monitoring und Datensicherung
+
+| Bereich | Aktueller Stand |
 |---|---|
-| Orchestrierung | RKE2 / Kubernetes |
-| Deployment | Helm und GitHub Actions |
-| Umgebungen | `dev` und `staging` |
-| Monitoring | Prometheus und Grafana |
-| Datensicherung | Automatisierte Backups und Restore-Tests |
-| Betriebssicherheit | Hardening, kontrollierte Updates und Betriebstests |
+| Containerverwaltung | Docker Compose |
+| Healthchecks | midPoint, Keycloak und PostgreSQL |
+| Metriken | Keycloak über Port 9000 |
+| Logging | Docker Compose Logs |
+| Monitoring | Prometheus und Grafana geplant |
+| Anwendungsbackups | Automatisierung und Restore-Tests ausstehend |
 
-Diese Funktionen werden erst nach erfolgreicher Implementierung und Prüfung als umgesetzt dokumentiert.
+Persistente Docker-Volumes ersetzen keine Backups.
 
-## 7. Weiterführende Dokumentation
+## 8. Testnachweise – Phase 5
 
-- [Entwicklung](development.md) – Installation, Start und Fehlerbehebung
-- [Architektur](architecture.md) – Komponenten und Systemaufbau
-- [CI/CD](ci-cd.md) – Automatisierte Tests und Veröffentlichung
-- [Sicherheit](security.md) – Sicherheitsmaßnahmen und Risiken
+| Prüfung | Ergebnis |
+|---|---|
+| Terraform apply und Rückbau | Erfolgreich getestet |
+| SSH und cloud-init | Auf allen drei VMs erfolgreich |
+| S3-Versionierung | 22 Versionen am 10.12.2026 nachgewiesen |
+| Reproduktion macOS ARM64 | Terraform 1.17.2, No changes |
+| Reproduktion Windows | Terraform 1.17.3, No changes |
+| Reproduktionsdauer | Windows: ca. 70 Minuten; Ziel ca. 30 Minuten noch offen |
+| Konkurrierendes Locking | Offen |
+| State-Restore | Offen |
 
-Dieses Dokument wird erweitert, sobald zusätzliche Betriebsfunktionen tatsächlich implementiert und getestet wurden.
+Review und weitere Nachweise: [Pull Request #15](https://github.com/HarrisTane/smartaccess/pull/15).
+
+## 9. Weiterführende Dokumentation
+
+- [Architektur](architecture.md)
+- [Entwicklung](development.md)
+- [Sicherheit](security.md)
+- [CI/CD](ci-cd.md)
+- [Technische Entscheidungen](decisions.md)
