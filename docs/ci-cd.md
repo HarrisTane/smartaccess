@@ -1,53 +1,55 @@
-# SmartAccess - CI/CD
+# SmartAccess – CI/CD
 
-## Überblick
+## 1. Überblick
 
-SmartAccess verwendet **GitHub Actions** für automatisierte Builds, Tests und Sicherheitsprüfungen.
+SmartAccess verwendet GitHub Actions für automatisierte Builds, Tests, Sicherheitsprüfungen und die Veröffentlichung von Container-Images.
 
 Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
 
-## Workflow-Trigger
+## 2. Workflow-Trigger
 
 - Push auf `main`, `feat/**` und `fix/**`
 - Pull Requests nach `main`
 - Manueller Start über `workflow_dispatch`
 
-## CI-Pipeline
+## 3. CI-Pipeline
 
 | Job | Aufgabe |
 |---|---|
-| **Validate** | Docker-Compose-Konfiguration prüfen |
-| **Build** | Keycloak-Image bauen (`linux/amd64`) |
-| **Test** | Keycloak, midPoint und Datenbankverbindung prüfen |
-| **Security** | Trivy-Sicherheitsprüfung |
-| **Publish** | Geprüftes Image nach GHCR veröffentlichen |
+| Validate | Docker-Compose-Konfiguration prüfen |
+| Build | Keycloak-Image für `linux/amd64` bauen |
+| Test | Keycloak, midPoint und Datenbankverbindung prüfen |
+| Security | Trivy-Sicherheitsprüfung |
+| Publish | Geprüftes Image nach GHCR veröffentlichen |
 
-**Ablauf:** Validate → Build → Test und Security parallel → Publish.
+**Ablauf:** Validate → Build → Test und Security → Publish.
 
-Das Image wird einmal gebaut und für die nachfolgenden Jobs wiederverwendet.
+Das Image wird einmal gebaut und in den nachfolgenden Jobs wiederverwendet.
 
-## Automatisierte Prüfungen
+## 4. Automatisierte Prüfungen
 
 - Docker-Compose-Validierung und Image-Build
 - Keycloak Liveness, Readiness und Metrics
 - Keycloak-Datenbankverbindung und midPoint-Healthcheck
-- Trivy-Scan auf HIGH/CRITICAL-Schwachstellen
+- Trivy-Scan auf HIGH- und CRITICAL-Schwachstellen
 
-Für `CVE-2026-91403` besteht eine dokumentierte Ausnahme mit technischer Prüfung des CA-Pakets und Java-Truststores. Details: [Sicherheit](security.md).
+Für `CVE-2026-91403` besteht eine dokumentierte Ausnahme mit technischer Mitigationsprüfung. Details: [Sicherheit](security.md).
 
-## Veröffentlichung
+## 5. Veröffentlichung
 
-Der Publish-Job wird ausschließlich nach einem erfolgreichen Push auf `main` und bestandenen Tests und Sicherheitsprüfungen ausgeführt.
+Der Publish-Job wird nach einem erfolgreichen Push auf `main` und bestandenen Tests und Sicherheitsprüfungen ausgeführt.
 
 Images erhalten einen Commit-SHA-Tag. Nur der Publish-Job besitzt `packages: write`.
 
-**Status:** Alle vier CI-Prüfjobs wurden erfolgreich getestet ([Testlauf](https://github.com/HarrisTane/smartaccess/actions/runs/47536569824)). Die erfolgreiche GHCR-Veröffentlichung steht noch aus.
+**Status:** Alle fünf CI-Jobs einschließlich der GHCR-Veröffentlichung wurden erfolgreich ausgeführt.
 
-## Deployment
+**Nachweis:** [GitHub Actions – Workflow #19](https://github.com/HarrisTane/smartaccess/actions/runs/47643703074).
+
+## 6. Deployment
 
 Automatisierte Deployments nach `dev` und `staging` sind geplant, aber noch nicht implementiert.
 
-## Weiterführende Dokumentation
+## 7. Weiterführende Dokumentation
 
 - [Entwicklung](development.md)
 - [Sicherheit](security.md)
