@@ -1,90 +1,244 @@
 # SmartAccess – Betrieb und Wartung
 
-## 1. Überblick
+## 1. Aktueller Betrieb
 
-Dieses Dokument beschreibt den Betrieb, die Überwachung und die Wartung von SmartAccess.
+midPoint, Keycloak und zwei getrennte PostgreSQL-Datenbanken werden lokal über Docker Compose betrieben.
 
-**Aktueller Stand:** SmartAccess wird lokal mit Docker Compose betrieben. Ein produktiver Cloud-Betrieb ist noch nicht eingerichtet.
+Die OpenStack-Infrastruktur mit drei Ubuntu-24.04-VMs wurde über Terraform und cloud-init bereitgestellt. RKE2, Helm und das Cloud-Deployment sind geplant.
 
-Die konkreten Installations- und Startbefehle befinden sich in der [Entwicklungsanleitung](development.md).
+## 2. Voraussetzungen und Authentifizierung
 
-## 2. Aktueller Betrieb
+- Git, Terraform >= 1.17 und < 2.0
+- OpenStack CLI, AWS CLI und SSH
+- Hochschul-VPN und Zugriff auf CloudServ4
+- Eigene OpenStack- und S3-Zugangsdaten
+- Autorisierter SSH-Schlüssel
 
-Die lokale Umgebung besteht aus Evolveum midPoint, Keycloak und zwei getrennten PostgreSQL-Datenbanken.
+### OpenStack
 
-Folgende Betriebsfunktionen sind eingerichtet:
+In Horizon unter **Identity → Application Credentials** eigene Zugangsdaten erstellen und die OpenRC-Datei herunterladen.
 
-| Funktion | Beschreibung |
+Die Datei lokal geschützt außerhalb des Repositories speichern.
+
+macOS/Linux:
+
+```bash
+source ~/.config/smartaccess/openrc.sh
+export OS_AUTH_URL="https://private-cloud.informatik.hs-fulda.de:5000/v3/"
+openstack token issue -c expires -f value
+```
+
+Windows PowerShell:
+
+```powershell
+$env:OS_AUTH_TYPE="v3applicationcredential"
+$env:OS_AUTH_URL="https://private-cloud.informatik.hs-fulda.de:5000/v3/"
+$env:OS_APPLICATION_CREDENTIAL_ID="<ID>"
+$env:OS_APPLICATION_CREDENTIAL_SECRET="<SECRET>"
+```
+
+**Bekannte Einschränkung:** Der OpenStack Service Catalog liefert interne IP-Endpunkte, bei denen TLS-Zertifikatsfehler auftreten können. Der DNS-Endpunkt funktioniert für die Authentifizierung. Die TLS-Prüfung darf nicht deaktiviert werden.
+
+### S3
+
+Eigene EC2-Credentials mit einer dafür berechtigten OpenStack-Anmeldung verwalten:
+
+```bash
+openstack ec2 credentials list
+```
+
+Falls der Abruf wegen des Service-Catalog-TLS-Problems scheitert, den Cloud-Administrator kontaktieren oder bereits vorhandene eigene S3-Zugangsdaten verwenden.
+
+macOS/Linux:
+
+```bash
+export AWS_ACCESS_KEY_ID="<ACCESS_KEY>"
+export AWS_SECRET_ACCESS_KEY="<SECRET_KEY>"
+```
+
+Windows PowerShell:
+
+```powershell
+$env:AWS_ACCESS_KEY_ID="<ACCESS_KEY>"
+$env:AWS_SECRET_ACCESS_KEY="<SECRET_KEY>"
+```
+
+Umgebungsvariablen gelten für die jeweilige Terminal-Sitzung und müssen bei Bedarf erneut geladen werden.
+
+Zugangsdaten, private Schlüssel und State-Dateien dürfen nicht versioniert werden.
+
+## 3. Terraform und Reproduzierbarkeit
+
+Die Terraform-Konfiguration befindet sich unter `infra/`.
+
+Vor jeder Terraform-Ausführung den Zugriff mit dem Team abstimmen.
+
+Lokale Konfiguration aus `terraform.tfvars.example` erstellen.
+
+| Variable | Ermittlung |
 |---|---|
-| Containerverwaltung | Start, Stopp und Neustart über Docker Compose |
-| Datenhaltung | Getrennte PostgreSQL-Datenbanken mit persistenten Docker-Volumes |
-| Healthchecks | PostgreSQL-Healthchecks sowie Keycloak Liveness und Readiness |
-| Metrics | Keycloak stellt Metriken für eine spätere Monitoring-Integration bereit |
-| Protokollierung | Containerlogs können über Docker Compose eingesehen werden |
-| Initialisierung | Automatische Prüfung und Vorbereitung der midPoint-Datenbank |
+| `project_name` | `smartaccess` |
+| `node_names` | `cp01`, `worker01`, `worker02` |
+| `private_subnet_cidr` | `10.77.0.0/24` |
+| `external_network_id` | `openstack network list --external` |
+| `image_id` | `openstack server show smartaccess-cp01` |
+| `node_flavor_ids` | `openstack server show <VM-NAME>` |
+| `ssh_keypair_name` | `openstack server show smartaccess-cp01` |
+| `dns_nameservers` | `openstack subnet show smartaccess-subnet` |
+| `ssh_allowed_cidr` | `openstack security group rule list smartaccess-nodes --long` |
+| `team_ssh_public_keys` | Abgestimmte öffentliche Team-Schlüssel |
 
-Die Anwendungen sind derzeit ausschließlich für den lokalen Entwicklungsbetrieb konfiguriert.
+Für die Reproduktion dieselben Werte wie bei der bestehenden Infrastruktur verwenden. Bei CLI-Endpunktproblemen können die Ressourcen auch über Horizon eingesehen werden.
 
-## 3. Überwachung und Fehleranalyse
+```bash
+cd infra
+terraform init
+terraform fmt -check
+terraform validate
+terraform plan -detailed-exitcode
+terraform output
+```
 
-Der Zustand der Anwendungen kann über die Containerstatusanzeige, Health-Endpunkte und Logs überprüft werden.
+Exit Codes: 0 = keine Änderungen, 1 = Fehler, 2 = geplante Änderungen.
 
-Wichtige Prüfungen:
+Für Reviews ist kein `terraform apply` notwendig.
 
-- **Keycloak:** `/health/live`, `/health/ready` und `/metrics` über Port 9000
-- **midPoint:** Erreichbarkeit und Health-Endpunkt über Port 8080
-- **PostgreSQL:** Container-Healthchecks und Datenbanklogs
+Die Provider-Lockdatei enthält Prüfsummen für Windows, macOS und Linux.
 
-Bei Fehlern werden zunächst Containerstatus und Logs überprüft. Anschließend können Datenbankverbindung, Konfiguration und Anwendungsbereitschaft untersucht werden.
+## 4. Remote State und Wiederherstellung
 
-Ein zentrales Monitoring mit **Prometheus und Grafana** ist noch geplant.
-
-## 4. Datenhaltung und Wiederherstellung
-
-Die Daten von midPoint und Keycloak werden in getrennten Docker-Volumes gespeichert.
-
-Diese Volumes bleiben bei einem normalen `docker compose down` erhalten. Sie ersetzen jedoch **kein Backup**.
-
-Für den späteren Betrieb sind vorgesehen:
-
-- Regelmäßige, automatisierte Datenbank-Backups
-- Sicherung notwendiger Anwendungskonfigurationen
-- Dokumentierte Aufbewahrungs- und Wiederherstellungsverfahren
-- Regelmäßige Restore-Tests
-
-**Status:** Eine vollständige Backup- und Restore-Strategie wurde noch nicht implementiert und nachgewiesen.
-
-## 5. Wartung und Updates
-
-Änderungen an Container-Images, Datenbanken und Konfigurationen sollen kontrolliert durchgeführt werden.
-
-Vor wichtigen Updates sind die Auswirkungen auf bestehende Daten und Schnittstellen zu prüfen. Nach Änderungen müssen mindestens Containerstatus, Healthchecks und die wichtigsten Anwendungsfunktionen erneut überprüft werden.
-
-Container-Images werden über die CI auf bekannte Sicherheitslücken untersucht.
-
-Eine automatisierte Update- und Rollback-Strategie ist noch nicht umgesetzt.
-
-## 6. Geplanter Cloud-Betrieb
-
-Für den späteren Cloud-Betrieb sind folgende Technologien vorgesehen:
-
-| Bereich | Geplante Lösung |
+| Eigenschaft | Konfiguration |
 |---|---|
-| Infrastruktur | OpenStack, Terraform und cloud-init |
-| Orchestrierung | RKE2 / Kubernetes |
-| Deployment | Helm und GitHub Actions |
-| Umgebungen | `dev` und `staging` |
-| Monitoring | Prometheus und Grafana |
-| Datensicherung | Automatisierte Backups und Restore-Tests |
-| Betriebssicherheit | Hardening, kontrollierte Updates und Betriebstests |
+| Bucket | `smartaccess-cloudserv4-tfstate` |
+| State-Key | `smartaccess/terraform.tfstate` |
+| Region | `us-east-1` |
+| Endpoint | `https://s3.private-cloud.informatik.hs-fulda.de` |
+| Path-Style | Aktiviert |
+| Versionierung | Aktiviert |
+| Locking | Konfiguriert, nicht zuverlässig |
 
-Diese Funktionen werden erst nach erfolgreicher Implementierung und Prüfung als umgesetzt dokumentiert.
+### State-Locking
 
-## 7. Weiterführende Dokumentation
+Am 12.12.2026 schlugen zwei konkurrierende Locking-Tests mit einem isolierten Test-State fehl. Der zweite Terraform-Prozess wurde nicht blockiert. Beim Freigeben der Lockdatei trat HTTP 404 (NoSuchKey) auf.
 
-- [Entwicklung](development.md) – Installation, Start und Fehlerbehebung
-- [Architektur](architecture.md) – Komponenten und Systemaufbau
-- [CI/CD](ci-cd.md) – Automatisierte Tests und Veröffentlichung
-- [Sicherheit](security.md) – Sicherheitsmaßnahmen und Risiken
+Eine fehlerhafte Unterstützung bedingter S3-Schreiboperationen wird vermutet. Die genaue Ursache ist noch ungeklärt. Der Professor wurde informiert.
 
-Dieses Dokument wird erweitert, sobald zusätzliche Betriebsfunktionen tatsächlich implementiert und getestet wurden.
+Bis zur technischen Klärung wird folgender Betriebsprozess vorgeschlagen:
+
+- Terraform-Ausführungen vorher im Team abstimmen.
+- Keine parallelen Terraform- oder State-Operationen.
+- Apply und Destroy nur nach Teamfreigabe.
+- Kein `-lock=false` verwenden.
+- Bei Locking-Fehlern weitere Zugriffe stoppen.
+
+Die Teamfreigabe dieser Übergangslösung steht noch aus. `use_lockfile = true` bleibt unverändert.
+
+### State-Restore
+
+Vorhandene State-Versionen anzeigen:
+
+```bash
+aws s3api list-object-versions --bucket smartaccess-cloudserv4-tfstate --prefix smartaccess/terraform.tfstate --endpoint-url https://s3.private-cloud.informatik.hs-fulda.de --region us-east-1
+```
+
+Wiederherstellungsverfahren:
+
+1. Sämtliche Terraform-Ausführungen stoppen.
+2. Aktuellen State geschützt sichern.
+3. Geeignete frühere S3-Objektversion auswählen.
+4. State und tatsächliche Infrastruktur abgleichen.
+5. Ausgewählte Version nach Teamfreigabe wiederherstellen.
+6. Ergebnis mit Terraform-Plan überprüfen.
+
+Der Restore wurde am 12.12.2026 mit einem isolierten Test-State erfolgreich durchgeführt. Der abschließende Plan ergab `No changes`.
+
+Der Test weist die State-Wiederherstellung nach, nicht die Wiederherstellung tatsächlicher VMs.
+
+## 5. SSH und cloud-init
+
+IP-Adressen ermitteln:
+
+```bash
+terraform output
+```
+
+Control Plane:
+
+```bash
+ssh ubuntu@<FLOATING-IP>
+```
+
+Worker über Jump Host:
+
+```bash
+ssh -J ubuntu@<FLOATING-IP> ubuntu@<WORKER-IP>
+```
+
+Voraussetzungen sind Hochschul-VPN, ein autorisierter Schlüssel und eine passende Security-Group-Regel.
+
+### SSH-Schlüsselverwaltung
+
+Wegen `ignore_changes = [user_data]` werden Änderungen an `team_ssh_public_keys` nicht automatisch auf bestehende VMs übertragen.
+
+Bei Schlüsseländerungen müssen autorisierte Administratoren die `authorized_keys` aller drei VMs und die Terraform-Konfiguration aktualisieren sowie den Zugriff beziehungsweise dessen Entzug prüfen.
+
+Das Löschen eines OpenStack-Keypairs allein entzieht keinen bestehenden VM-Zugang.
+
+### cloud-init prüfen
+
+```bash
+cloud-init status --long
+hostname
+sysctl net.ipv4.ip_forward
+lsmod
+```
+
+SSH, Hostnamen, cloud-init, IPv4-Forwarding sowie `overlay` und `br_netfilter` wurden auf allen drei VMs erfolgreich geprüft.
+
+## 6. Wartung und Rückbau
+
+Vor Infrastrukturänderungen einen Terraform-Plan prüfen.
+
+Apply und Destroy ausschließlich nach Teamfreigabe ausführen. Für reguläre Reviews ist kein Neuaufbau erforderlich.
+
+Container-Updates werden durch Healthchecks, Funktionstests und Sicherheitsprüfungen kontrolliert.
+
+## 7. Monitoring und Datensicherung
+
+| Bereich | Status |
+|---|---|
+| Containerverwaltung | Docker Compose |
+| Healthchecks | midPoint, Keycloak, PostgreSQL |
+| Metriken | Keycloak, Port 9000 |
+| Logging | Docker Compose Logs |
+| Monitoring | Prometheus und Grafana geplant |
+| Anwendungsbackups | Ausstehend |
+
+Persistente Docker-Volumes ersetzen keine Backups.
+
+## 8. Testnachweise – Phase 5
+
+| Prüfung | Ergebnis |
+|---|---|
+| Terraform apply und Rückbau | Bestanden |
+| SSH und cloud-init | Bestanden |
+| S3-Versionierung | Bestanden |
+| Reproduktion macOS und Windows | No changes |
+| Reproduktionsdauer | Windows ca. 70 Minuten; Ziel ca. 30 Minuten offen |
+| CIDR-Validierung | Positiv- und Negativtest bestanden |
+| Plattformübergreifende Lockdatei | Aktualisiert |
+| Konkurrierendes State-Locking | Zweimal fehlgeschlagen |
+| State-Restore | Bestanden, No changes |
+| Isolierte Testressource | Erfolgreich entfernt |
+
+Die reguläre SmartAccess-Infrastruktur wurde bei den zusätzlichen Backend-Tests nicht verändert.
+
+Nachweise: [Pull Request #15](https://github.com/HarrisTane/smartaccess/pull/15).
+
+## 9. Weiterführende Dokumentation
+
+- [Architektur](architecture.md)
+- [Entwicklung](development.md)
+- [Sicherheit](security.md)
+- [CI/CD](ci-cd.md)
+- [Technische Entscheidungen](decisions.md)

@@ -1,23 +1,118 @@
-# Architektur
+# SmartAccess – Architektur
 
-## Überblick
-SmartAccess ist ein IAM-Self-Service-Portal für zeitlich befristete Zugriffsrechte.
+## 1. Überblick
 
-## Bereits implementierte Komponenten
-- Keycloak 26.8.2 als Identity Provider
-- Evolveum midPoint 4.11.0 als IAM-/IGA-System
-- PostgreSQL 16 mit getrennten Datenbanken
-- Docker Compose für den lokalen Betrieb
-- GitHub Actions für automatisierte CI-Prüfungen
+SmartAccess ist ein cloudbasiertes IAM-Self-Service-Portal für zeitlich befristete Zugriffsrechte.
 
-## Geplante Architektur
-- IAM-Datenmodell und Rollen
-- Zugriffsanträge mit einer Genehmigungsstufe
-- Provisionierung und automatische Entziehung
-- OpenStack und Terraform
-- Kubernetes und Helm
+Die Architektur umfasst eine lokale Entwicklungsumgebung und eine über Terraform bereitgestellte OpenStack-Infrastruktur.
 
-## Zusammenspiel
-Die Verbindung zur automatischen Provisionierung zwischen midPoint und Keycloak ist noch nicht implementiert.
+**Stand Phase 5:** Die Cloud-Infrastruktur ist technisch bereitgestellt. RKE2, Helm und die fachlichen IAM-Workflows sind geplant.
 
-Diese Dokumentation wird mit den kommenden Architekturphasen erweitert.
+## 2. IAM-Komponenten
+
+| Komponente | Aufgabe | Status |
+|---|---|---|
+| Keycloak 26.8.2 | Identity Provider | Lokal eingerichtet |
+| Evolveum midPoint 4.11.0 | Identity Governance und Berechtigungsmanagement | Lokal eingerichtet |
+| PostgreSQL 16 | Getrennte Datenbanken | Lokal eingerichtet |
+| Docker Compose | Lokaler Betrieb | Umgesetzt |
+| GitHub Actions | Builds, Tests und Image-Veröffentlichung | Umgesetzt |
+
+Die automatische Provisionierung zwischen midPoint und Keycloak ist noch nicht implementiert.
+
+## 3. OpenStack-Infrastruktur
+
+Die Infrastruktur wurde im Hochschulprojekt **CloudServ4** mithilfe von Terraform bereitgestellt.
+
+| VM | Private IP | vCPU | RAM |
+|---|---|---:|---:|
+| smartaccess-cp01 | 10.77.0.161 | 4 | 8 GiB |
+| smartaccess-worker01 | 10.77.0.208 | 4 | 8 GiB |
+| smartaccess-worker02 | 10.77.0.165 | 2 | 4 GiB |
+| **Gesamt** | | **10** | **20 GiB** |
+
+Alle drei VMs verwenden Ubuntu 24.04 LTS.
+
+### Netzwerkarchitektur
+
+```mermaid
+flowchart TB
+    DEV["Entwickler über Hochschul-VPN"]
+    TF["Terraform"]
+    FIP["Floating IP: 10.32.6.248"]
+    S3["S3 Object Storage – Remote State"]
+
+    subgraph CLOUD["OpenStack CloudServ4"]
+        ROUTER["OpenStack-Router"]
+
+        subgraph NET["Privates Netzwerk: 10.77.0.0/24"]
+            CP["Control Plane – 10.77.0.161"]
+            W1["Worker 01 – 10.77.0.208"]
+            W2["Worker 02 – 10.77.0.165"]
+        end
+
+        ROUTER --- CP
+        ROUTER --- W1
+        ROUTER --- W2
+    end
+
+    DEV --> TF
+    TF -->|"State-Verwaltung"| S3
+    TF -->|"Ressourcenverwaltung"| CLOUD
+    DEV -->|"SSH"| FIP
+    FIP --> CP
+    CP -.- W1
+    CP -.- W2
+```
+
+Die Floating IP ermöglicht den SSH-Zugang zur Control Plane über das Hochschul-VPN. Beide Worker sind über die Control Plane als Jump Host erreichbar.
+
+## 4. Infrastructure as Code
+
+Terraform verwaltet:
+
+- Drei virtuelle Maschinen und Netzwerkports.
+- Privates Netzwerk, Subnetz und Router.
+- Security Group und Firewallregeln.
+- Floating IP der Control Plane.
+
+### Remote Backend
+
+Der Terraform-State liegt in einem S3-kompatiblen Object Storage der Hochschule. Dadurch sind zentrale State-Verwaltung und Versionierung ohne zusätzliche Infrastruktur möglich.
+
+| Funktion | Status |
+|---|---|
+| Remote State | Erfolgreich getestet |
+| S3-Versionierung | Erfolgreich getestet |
+| State-Restore | Erfolgreich mit isoliertem Test-State |
+| State-Locking | Konfiguriert, zwei konkurrierende Tests fehlgeschlagen |
+
+Bis zur technischen Klärung werden ausschließlich koordinierte, sequenzielle Terraform-Ausführungen vorgeschlagen. Die Teamfreigabe steht aus.
+
+Details und Betriebsverfahren: [operations.md](operations.md).
+
+## 5. cloud-init
+
+Cloud-init bereitet die VMs für die spätere RKE2-Installation vor.
+
+SSH, Hostnamen, cloud-init, IPv4-Forwarding sowie die Kernelmodule `overlay` und `br_netfilter` wurden auf allen drei VMs erfolgreich geprüft.
+
+Eine frühere Schema-Warnung aufgrund einer leeren SSH-Schlüsselliste wurde in der Vorlage korrigiert.
+
+## 6. Geplante Architektur
+
+1. RKE2-Kubernetes-Cluster mit einer Control Plane und zwei Workern.
+2. Helm-basierte Bereitstellung der IAM-Komponenten.
+3. IAM-Datenmodell, Rollen und Berechtigungen.
+4. Zugriffsanträge mit einstufiger Genehmigung.
+5. Automatische Provisionierung und Berechtigungsentzug.
+6. Monitoring, Sicherheitsprüfungen und End-to-End-Abnahme.
+
+Diese Funktionen werden erst nach erfolgreicher Implementierung und Prüfung als umgesetzt dokumentiert.
+
+## 7. Weiterführende Dokumentation
+
+- [Betrieb](operations.md)
+- [Sicherheit](security.md)
+- [CI/CD](ci-cd.md)
+- [Technische Entscheidungen](decisions.md)

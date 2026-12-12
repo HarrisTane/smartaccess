@@ -1,0 +1,26 @@
+# Beispielwerte – vor dem Deployment anpassen.
+project_name = "smartaccess"
+node_names   = ["cp01", "worker01", "worker02"]
+
+# Nur die eigene vertrauenswürdige öffentliche IP verwenden.
+ssh_allowed_cidr = "192.0.2.10/32"
+
+# Beispielnetz – vor dem Deployment auf Überschneidungen prüfen.
+private_subnet_cidr = "10.77.0.0/24"
+
+# Tatsächliche Werte aus CloudServ4 ergänzen.
+dns_nameservers    = []
+external_network_id = "EXTERNE-NETZWERK-ID"
+
+# Platzhalter – später mit CloudServ4-Werten ersetzen.
+image_id         = "OPENSTACK-IMAGE-ID"
+ssh_keypair_name = "OPENSTACK-KEYPAIR-NAME"
+
+node_flavor_ids = {
+  cp01     = "CONTROL-PLANE-FLAVOR-ID"
+  worker01 = "WORKER-FLAVOR-ID"
+  worker02 = "WORKER-FLAVOR-ID"
+}
+
+# Zusätzliche öffentliche SSH-Schlüssel der Teammitglieder.
+team_ssh_public_keys = []
