@@ -10,10 +10,18 @@ variable "node_names" {
   default     = ["cp01", "worker01", "worker02"]
 }
 
+
 variable "ssh_allowed_cidr" {
-  description = "Erlaubtes Quellnetz für SSH-Zugriffe."
+  description = "Erlaubtes IPv4-Quellnetz für SSH-Zugriffe."
   type        = string
+  nullable    = false
+
+  validation {
+    condition     = try(cidrnetmask(var.ssh_allowed_cidr) != "0.0.0.0", false)
+    error_message = "Ein gültiges IPv4-CIDR ohne vollständige Netzfreigabe ist erforderlich."
+  }
 }
+
 
 variable "private_subnet_cidr" {
   description = "CIDR des privaten SmartAccess-Subnetzes."
