@@ -58,6 +58,12 @@ Bereitstellung, Rückbau, Neuaufbau und unabhängige Terraform-Pläne unter Wind
 
 Betriebsverfahren, Testergebnisse und bekannte Einschränkungen sind in [operations.md](operations.md) dokumentiert.
 
+### SSH-Korrektur – 15.12.2026
+
+Die bisherige SSH-Freigabe auf eine einzelne VPN-IP wurde durch `10.248.0.0/19` ersetzt. Eine separate Security Group beschränkt den VPN-SSH-Zugang auf cp01. Worker bleiben intern erreichbar.
+
+Die Infrastruktur wurde nach Feststellung fehlender Ressourcen neu bereitgestellt. Terraform meldet `No changes`. Die SSH-Verbindungen des ausführenden Administrators funktionieren. Team-Review, Bestätigung des VPN-Adresspools und Ursachenklärung stehen aus.
+
 ## 3. Beschlossene Umsetzungsreihenfolge
 
 1. Terraform und cloud-init

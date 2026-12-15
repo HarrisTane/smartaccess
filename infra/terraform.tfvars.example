@@ -2,7 +2,7 @@
 project_name = "smartaccess"
 node_names   = ["cp01", "worker01", "worker02"]
 
-# Nur die eigene vertrauenswürdige öffentliche IP verwenden.
+# Ausschließlich das abgestimmte vertrauenswürdige SSH-Quellnetz verwenden.
 ssh_allowed_cidr = "192.0.2.10/32"
 
 # Beispielnetz – vor dem Deployment auf Überschneidungen prüfen.

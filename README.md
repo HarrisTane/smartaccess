@@ -62,11 +62,11 @@ Die Infrastruktur wurde im OpenStack-Projekt `CloudServ4` über Terraform bereit
 
 - **3 Ubuntu-24.04-VMs:** Eine Control Plane und zwei Worker.
 - **Ressourcen:** Insgesamt 10 vCPU und 20 GiB RAM.
-- **Netzwerk:** Privates Subnetz, Router, Security Group und Floating IP für die Control Plane.
+- **Netzwerk:** Privates Subnetz, Router, getrennte Security Groups und Floating IP für die Control Plane.
 - **Automatisierung:** Terraform mit S3-Remote-State und cloud-init.
-- **Nachweise:** Alle VMs sind `ACTIVE`, Terraform meldet `No changes`, SSH, cloud-init und Kernelvorbereitung wurden auf allen drei VMs erfolgreich geprüft.
+- **Nachweise (15.12.2026):** Alle drei VMs wurden neu bereitgestellt, sind `ACTIVE`, Terraform meldet `No changes` und SSH über cp01 funktioniert.
 
-**Noch offen:** Team-Review, konkurrierender State-Locking-Test, Restore-Verfahren und Rückbau-Abnahme.
+**Noch offen:** Team-Abnahme, technisches State-Locking (Issue #17), Ursachenklärung des Infrastrukturverlusts und Bestätigung der Team-SSH-Zugänge. Der isolierte State-Restore wurde erfolgreich getestet.
 
 RKE2 und die IAM-Anwendungen sind noch nicht auf den Cloud-VMs installiert.
 

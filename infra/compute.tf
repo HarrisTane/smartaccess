@@ -7,9 +7,12 @@ resource "openstack_networking_port_v2" "node" {
   network_id = openstack_networking_network_v2.private.id
 
   admin_state_up = true
-  security_group_ids = [
-    openstack_networking_secgroup_v2.nodes.id
-  ]
+  security_group_ids = concat(
+    [openstack_networking_secgroup_v2.nodes.id],
+    each.key == "cp01" ? [
+      openstack_networking_secgroup_v2.vpn_ssh.id
+    ] : []
+  )
 
   fixed_ip {
     subnet_id = openstack_networking_subnet_v2.private.id
