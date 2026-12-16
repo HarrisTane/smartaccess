@@ -26,9 +26,9 @@ Die Infrastruktur wurde im Hochschulprojekt **CloudServ4** mithilfe von Terrafor
 
 | VM | Private IP | vCPU | RAM |
 |---|---|---:|---:|
-| smartaccess-cp01 | 10.77.0.161 | 4 | 8 GiB |
-| smartaccess-worker01 | 10.77.0.208 | 4 | 8 GiB |
-| smartaccess-worker02 | 10.77.0.165 | 2 | 4 GiB |
+| smartaccess-cp01 | 10.77.0.102 | 4 | 8 GiB |
+| smartaccess-worker01 | 10.77.0.242 | 4 | 8 GiB |
+| smartaccess-worker02 | 10.77.0.127 | 2 | 4 GiB |
 | **Gesamt** | | **10** | **20 GiB** |
 
 Alle drei VMs verwenden Ubuntu 24.04 LTS.
@@ -39,16 +39,16 @@ Alle drei VMs verwenden Ubuntu 24.04 LTS.
 flowchart TB
     DEV["Entwickler über Hochschul-VPN"]
     TF["Terraform"]
-    FIP["Floating IP: 10.32.6.248"]
+    FIP["Floating IP: 10.32.6.176"]
     S3["S3 Object Storage – Remote State"]
 
     subgraph CLOUD["OpenStack CloudServ4"]
         ROUTER["OpenStack-Router"]
 
         subgraph NET["Privates Netzwerk: 10.77.0.0/24"]
-            CP["Control Plane – 10.77.0.161"]
-            W1["Worker 01 – 10.77.0.208"]
-            W2["Worker 02 – 10.77.0.165"]
+            CP["Control Plane – 10.77.0.102"]
+            W1["Worker 01 – 10.77.0.242"]
+            W2["Worker 02 – 10.77.0.127"]
         end
 
         ROUTER --- CP
@@ -65,7 +65,7 @@ flowchart TB
     CP -.- W2
 ```
 
-Die Floating IP ermöglicht den SSH-Zugang zur Control Plane über das Hochschul-VPN. Beide Worker sind über die Control Plane als Jump Host erreichbar.
+Die Floating IP ermöglicht den SSH-Zugang zur Control Plane über das konfigurierte VPN-Quellnetz `10.248.0.0/19`. Die Security Group `smartaccess-vpn-ssh` ist ausschließlich cp01 zugeordnet. Beide Worker sind über die Control Plane als Jump Host erreichbar.
 
 ## 4. Infrastructure as Code
 
@@ -73,7 +73,7 @@ Terraform verwaltet:
 
 - Drei virtuelle Maschinen und Netzwerkports.
 - Privates Netzwerk, Subnetz und Router.
-- Security Group und Firewallregeln.
+- Getrennte Security Groups für interne Kommunikation und VPN-SSH.
 - Floating IP der Control Plane.
 
 ### Remote Backend
@@ -95,7 +95,7 @@ Details und Betriebsverfahren: [operations.md](operations.md).
 
 Cloud-init bereitet die VMs für die spätere RKE2-Installation vor.
 
-SSH, Hostnamen, cloud-init, IPv4-Forwarding sowie die Kernelmodule `overlay` und `br_netfilter` wurden auf allen drei VMs erfolgreich geprüft.
+SSH und Hostnamen wurden nach dem Neuaufbau am 15.12.2026 auf allen drei VMs erfolgreich geprüft. Die cloud-init- und Kernelprüfungen waren beim vorherigen Deployment erfolgreich.
 
 Eine frühere Schema-Warnung aufgrund einer leeren SSH-Schlüsselliste wurde in der Vorlage korrigiert.
 
