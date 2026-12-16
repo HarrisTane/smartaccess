@@ -26,9 +26,7 @@ Die Worker werden per SSH über `cp01` erreicht.
    installieren. Für jeden Worker auf `cp01` einen eigenen Bootstrap-Token
    mit `rke2 token create` erstellen und ihn über SSH-stdin in
    `/etc/rancher/rke2/join-token` auf dem jeweiligen Worker speichern
-   (`root:root`, `0600`). Für die getesteten Worker wurde `--ttl 0`
-   verwendet. Die Tokens laufen nicht automatisch ab und sind einzeln
-   widerrufbar. Danach `rke2-agent.service` aktivieren und starten.
+   (`root:root`, `0600`). Danach `rke2-agent.service` aktivieren und starten. Die Tokens sind kurzlebig zu wählen (zum Beispiel `--ttl 1h`) und nach dem Beitritt mit `rke2 token delete` zu löschen. Ein beigetretener Worker bleibt auch ohne Token im Cluster und startet nach einem Neustart von `rke2-agent` wieder (getestet am 17.12.2026, Tokens beider Worker gelöscht).
 3. Für administratives `kubectl` vom Mac einen SSH-Tunnel über das VPN
    zur Loopback-Adresse des API-Servers auf `cp01` verwenden.
    Die RKE2-kubeconfig bei Bedarf temporär lokal mit Modus `0600`
