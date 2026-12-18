@@ -23,4 +23,4 @@ OpenStack Cinder (CSI): Das Projekt CloudServ4 hat Kontingent für 20 Datenträg
 ## Noch zu klären
 
 - Version von `local-path-provisioner` bei der Installation festlegen.
-- Abstimmung im Team (Frage an Harris und Hassan gestellt).
+- Entscheidung: Sara (Umsetzung Phase 6). Harris hat die Wahl der Lösung an die Umsetzung übertragen (WhatsApp, 18.12.2026). Rückmeldungen von Harris und Hassan sind willkommen.
