@@ -97,3 +97,53 @@ RKE2 hat zusätzlich zu Canal und CoreDNS weitere Komponenten im Namespace `kube
 - `cloud-controller-manager`, `kube-proxy`: Standardkomponenten.
 
 Diese Komponenten belegen Arbeitsspeicher, vor allem auf `worker02`. Zu prüfen: welche Ports Traefik auf den Nodes belegt und ob er für SmartAccess gebraucht wird oder abgeschaltet werden kann.
+## Worker neu installieren (getestet am 18.12.2026 mit worker02)
+
+Diese Schritte wurden von vorne bis hinten auf `worker02` ausgeführt. Danach war der Node nach etwa 2,5 Minuten wieder `Ready`. Nicht getestet ist die Neuinstallation der Control Plane (`install.sh server`), sie würde den Cluster und etcd zerstören.
+
+1. Node aus dem Cluster nehmen (auf `cp01`):
+
+   ```bash
+   sudo /var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml drain smartaccess-worker02 --ignore-daemonsets --delete-emptydir-data
+   sudo /var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml delete node smartaccess-worker02
+   ```
+
+2. RKE2 auf dem Worker deinstallieren. Das Skript löscht auch `/etc/rancher/rke2`, also `config.yaml` und `join-token`:
+
+   ```bash
+   sudo /usr/local/bin/rke2-uninstall.sh
+   ```
+
+3. Installationsskript und Konfiguration holen und RKE2 installieren (nach dem Merge den Branchnamen `feat/phase-6-rke2-cluster` in der Adresse durch `main` ersetzen):
+
+   ```bash
+   curl -fsSL -o install.sh https://raw.githubusercontent.com/HarrisTane/smartaccess/feat/phase-6-rke2-cluster/k8s/rke2/install.sh
+   curl -fsSL -o agent.yaml https://raw.githubusercontent.com/HarrisTane/smartaccess/feat/phase-6-rke2-cluster/k8s/rke2/agent.yaml
+   bash install.sh agent
+   ```
+
+4. Konfiguration ablegen (auf dem Worker):
+
+   ```bash
+   sudo mkdir -p /etc/rancher/rke2
+   sudo install -m 0600 -o root -g root agent.yaml /etc/rancher/rke2/config.yaml
+   ```
+
+5. Kurzlebiges Token auf `cp01` erzeugen und ohne Anzeige per SSH auf den Worker legen (vom Admin-Rechner aus, das Token wird nie ausgegeben):
+
+   ```bash
+   ssh ubuntu@10.32.6.176 "sudo rke2 token create --ttl 1h --description smartaccess-worker02" | ssh -J ubuntu@10.32.6.176 ubuntu@10.77.0.127 "sudo tee /etc/rancher/rke2/join-token > /dev/null && sudo chmod 0600 /etc/rancher/rke2/join-token && sudo chown root:root /etc/rancher/rke2/join-token"
+   ```
+
+6. Dienst starten (auf dem Worker) und nach etwa zwei Minuten auf `cp01` prüfen:
+
+   ```bash
+   sudo systemctl enable --now rke2-agent.service
+   sudo /var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml get nodes
+   ```
+
+7. Token löschen (auf `cp01`). Die Kennung, die ersten sechs Zeichen der ersten Spalte, steht in der Ausgabe von `sudo rke2 token list`:
+
+   ```bash
+   sudo rke2 token delete KENNUNG
+   ```
