@@ -85,3 +85,15 @@ Helm-Bereitstellung muss das Team die Ressourcenanforderungen der Workloads
 prüfen und ein persistentes Storage-Konzept für PostgreSQL festlegen.
 Die freie Kapazität der Root-Dateisysteme belegt noch keine verfügbare
 StorageClass. Registry-Zugriff und Cluster-Netzwerk wurden nachgewiesen.
+
+## Mitinstallierte Komponenten
+
+RKE2 hat zusätzlich zu Canal und CoreDNS weitere Komponenten im Namespace `kube-system` installiert (Stand 17.12.2026, `kubectl get pods -n kube-system`):
+
+- `rke2-traefik`: Ingress-Controller, läuft als Pod auf allen drei Nodes.
+- `rke2-metrics-server`: liefert die Werte für `kubectl top nodes`.
+- `rke2-snapshot-controller`: Grundlage für Volume-Snapshots.
+- `rke2-coredns-rke2-coredns-autoscaler`: passt die Anzahl der CoreDNS-Pods an.
+- `cloud-controller-manager`, `kube-proxy`: Standardkomponenten.
+
+Diese Komponenten belegen Arbeitsspeicher, vor allem auf `worker02`. Zu prüfen: welche Ports Traefik auf den Nodes belegt und ob er für SmartAccess gebraucht wird oder abgeschaltet werden kann.
