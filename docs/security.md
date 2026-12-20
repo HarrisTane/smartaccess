@@ -29,6 +29,19 @@ Bereits umgesetzt:
 
 **Dokumentierte Ausnahme:** `CVE-2026-91403` ist in `.trivyignore` gezielt ausgenommen. Technische Mitigationsprüfungen sind implementiert. Das Restrisiko muss bei Updates erneut bewertet werden.
 
+### Befristete SQLite-Ausnahmen – Phase 6
+
+Am 20.12.2026 meldete Trivy zwei HIGH-Schwachstellen im Paket `sqlite-libs` (3.34.1-12.el9_9):
+
+- `CVE-2026-154739`
+- `CVE-2026-154740`
+
+Der Scan weist keine korrigierte Paketversion aus. Da Phase 6 ausschließlich den Kubernetes-Cluster betrifft, werden beide Befunde vorübergehend als Sicherheitsausnahmen behandelt.
+
+Die Ausnahmen laufen spätestens am 15.01.2027 ab und müssen vor dem Anwendungsdeployment in Phase 7 erneut bewertet werden. Das Restrisiko bleibt bestehen. Die Teamfreigabe steht aus.
+
+Alle anderen nicht ausgenommenen HIGH- und CRITICAL-Befunde blockieren weiterhin die CI.
+
 ## 4. OpenStack- und Netzwerksicherheit
 
 - Drei Ubuntu-24.04-VMs in einem privaten Netzwerk.

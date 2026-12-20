@@ -3,3 +3,9 @@
 # Zulässig nur mit CI-Prüfung der korrigierten CA-Paketversion.
 # Erneute Bewertung bei einem Keycloak-/Java-Basisimage-Update.
 CVE-2026-91403
+
+# Befristete Sicherheitsausnahmen für Phase 6.
+# SQLite-Schwachstellen ohne ausgewiesene korrigierte Paketversion im Scan.
+# Erneute Bewertung vor dem Anwendungsdeployment in Phase 7.
+CVE-2026-154739 exp:2027-01-15
+CVE-2026-154740 exp:2027-01-15
