@@ -10,7 +10,7 @@
 | Containerisierung | Docker Compose, Keycloak Multi-Stage-Image | Reproduzierbare Umgebung | Umgesetzt |
 | CI und Sicherheit | GitHub Actions, Trivy | Automatisierte Builds, Tests und Sicherheitsprüfungen | Umgesetzt |
 | Cloud-Infrastruktur | OpenStack, Terraform, cloud-init | Reproduzierbare Bereitstellung | Technisch umgesetzt, Abnahme offen |
-| Orchestrierung | RKE2 / Kubernetes | Containerorchestrierung | Geplant |
+| Orchestrierung | RKE2 / Kubernetes | Containerorchestrierung | Umgesetzt und getestet |
 | Deployment | Helm | Standardisierte Bereitstellung | Geplant |
 | Monitoring | Prometheus, Grafana | Überwachung und Fehleranalyse | Geplant |
 
@@ -62,9 +62,42 @@ Betriebsverfahren, Testergebnisse und bekannte Einschränkungen sind in [operati
 
 Die bisherige SSH-Freigabe auf eine einzelne VPN-IP wurde durch `10.248.0.0/19` ersetzt. Eine separate Security Group beschränkt den VPN-SSH-Zugang auf cp01. Worker bleiben intern erreichbar.
 
-Die Infrastruktur wurde nach Feststellung fehlender Ressourcen neu bereitgestellt. Terraform meldet `No changes`. Die SSH-Verbindungen des ausführenden Administrators funktionieren. Team-Review, Bestätigung des VPN-Adresspools und Ursachenklärung stehen aus.
+Die Infrastruktur wurde nach Feststellung fehlender Ressourcen neu bereitgestellt. Terraform meldet `No changes`. Die SSH-Zugänge aller Teammitglieder wurden bestätigt. PR #19 wurde gemergt. Die offizielle Bestätigung des VPN-Adresspools und die Ursachenklärung stehen aus.
 
-## 3. Beschlossene Umsetzungsreihenfolge
+## 3. Kubernetes-Entscheidungen – Phase 6
+
+| Entscheidung | Begründung |
+|---|---|
+| RKE2 v1.37.3+rke2r1 | Einheitliche und reproduzierbare Installation |
+| Eine Control Plane mit embedded etcd | Begrenzte Infrastrukturressourcen, keine Hochverfügbarkeit |
+| Canal als CNI | Internes Kubernetes-Netzwerk |
+| CoreDNS | Interne Namensauflösung |
+| kubectl über SSH-Tunnel und VPN | Keine zusätzliche externe API-Freigabe |
+| Kurzlebige Bootstrap-Tokens | Begrenzung der Gültigkeit von Beitrittszugängen |
+| Lokale etcd-Snapshots | Sicherung des Cluster-Zustands |
+| Traefik vorerst beibehalten | Entscheidung über die weitere Verwendung in Phase 7 |
+
+### Storage-Entscheidung
+
+Für Phase 7 wurde der Local Path Provisioner ausgewählt.
+
+PostgreSQL soll auf worker01 mit einer eigenen StorageClass und der Reclaim-Policy `Retain` betrieben werden. Regelmäßige Datenbank-Backups sind erforderlich, da die Daten an den jeweiligen Node gebunden bleiben.
+
+OpenStack Cinder CSI bleibt eine mögliche Ausbaustufe. Die Funktionsfähigkeit wurde noch nicht getestet. Das verfügbare Kontingent beträgt 20 Datenträger und 500 GB.
+
+Die StorageClass und der Provisioner sind noch nicht installiert. Die Umsetzung und Prüfung erfolgen in Phase 7.
+
+### Bekannte Einschränkungen
+
+- Keine Hochverfügbarkeit der Control Plane.
+- Neuinstallation der Control Plane nicht praktisch getestet.
+- etcd-Restore noch nicht praktisch getestet.
+- Lokale Snapshots schützen nicht vor einem Verlust der VM-Systemplatte.
+- Ressourcenbedarf der IAM-Anwendungen noch zu prüfen.
+
+Architektur und Betriebsverfahren sind in [architecture.md](architecture.md) und [operations.md](operations.md) dokumentiert.
+
+## 4. Beschlossene Umsetzungsreihenfolge
 
 1. Terraform und cloud-init
 2. RKE2-Kubernetes-Cluster
@@ -75,7 +108,7 @@ Die Infrastruktur wurde nach Feststellung fehlender Ressourcen neu bereitgestell
 
 Anschließend folgen CI/CD-Erweiterungen, Monitoring, Sicherheitsprüfungen und End-to-End-Abnahme.
 
-## 4. Offene Architekturentscheidungen
+## 5. Offene Architekturentscheidungen
 
 - Technische Behebung des State-Locking-Problems
 - Integration zwischen midPoint und Keycloak
@@ -83,7 +116,7 @@ Anschließend folgen CI/CD-Erweiterungen, Monitoring, Sicherheitsprüfungen und 
 - Secret-Verwaltung im Kubernetes-Cluster
 - Anwendungsbackup- und Wiederherstellungsstrategie
 
-## 5. Weiterführende Dokumentation
+## 6. Weiterführende Dokumentation
 
 - [Architektur](architecture.md)
 - [Betrieb](operations.md)
