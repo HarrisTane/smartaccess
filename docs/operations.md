@@ -85,7 +85,7 @@ Lokale Konfiguration aus `terraform.tfvars.example` erstellen.
 | `node_flavor_ids` | `openstack server show <VM-NAME>` |
 | `ssh_keypair_name` | `openstack server show smartaccess-cp01` |
 | `dns_nameservers` | `openstack subnet show smartaccess-subnet` |
-| `ssh_allowed_cidr` | `openstack security group rule list smartaccess-nodes --long` |
+| `ssh_allowed_cidr` | `openstack security group rule list smartaccess-vpn-ssh --long` |
 | `team_ssh_public_keys` | Abgestimmte öffentliche Team-Schlüssel |
 
 Für die Reproduktion dieselben Werte wie bei der bestehenden Infrastruktur verwenden. Bei CLI-Endpunktproblemen können die Ressourcen auch über Horizon eingesehen werden.
@@ -176,6 +176,10 @@ ssh -J ubuntu@<FLOATING-IP> ubuntu@<WORKER-IP>
 
 Voraussetzungen sind Hochschul-VPN, ein autorisierter Schlüssel und eine passende Security-Group-Regel.
 
+### VPN-Zugang
+
+Die externe SSH-Freigabe erfolgt ausschließlich über die Security Group `smartaccess-vpn-ssh` an cp01. Das konfigurierte Quellnetz ist `10.248.0.0/19`. Worker werden über den Jump Host erreicht.
+
 ### SSH-Schlüsselverwaltung
 
 Wegen `ignore_changes = [user_data]` werden Änderungen an `team_ssh_public_keys` nicht automatisch auf bestehende VMs übertragen.
@@ -234,6 +238,21 @@ Persistente Docker-Volumes ersetzen keine Backups.
 Die reguläre SmartAccess-Infrastruktur wurde bei den zusätzlichen Backend-Tests nicht verändert.
 
 Nachweise: [Pull Request #15](https://github.com/HarrisTane/smartaccess/pull/15).
+
+### Infrastruktur-Neuaufbau – 15.12.2026
+
+Bei der Untersuchung eines SSH-Problems wurden ein leerer Remote State und fehlende SmartAccess-Ressourcen in CloudServ4 festgestellt. Die Ursache ist ungeklärt.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Terraform Apply | 20 Ressourcen erstellt |
+| OpenStack-VMs | Alle drei ACTIVE |
+| Terraform Plan | No changes |
+| SSH cp01 | Bestanden |
+| SSH Worker über Jump Host | Bestanden |
+| SSH Teammitglieder | Bestätigung ausstehend |
+
+Historische State-Versionen wurden untersucht, aber nicht wiederhergestellt. Das State-Locking-Problem aus Issue #17 bleibt offen.
 
 ## 9. Weiterführende Dokumentation
 

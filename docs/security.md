@@ -35,11 +35,15 @@ Bereits umgesetzt:
 - Floating IP ausschließlich für die Control Plane.
 - SSH über Hochschul-VPN und SSH-Schlüssel.
 - Passwortbasierte SSH-Anmeldung deaktiviert.
-- Externe SSH-Freigabe auf das konfigurierte Quellnetz beschränkt.
+- VPN-SSH ausschließlich über `smartaccess-vpn-ssh` an cp01.
+- Konfiguriertes Quellnetz: `10.248.0.0/19`, abgeleitet aus der VPN-Routing-Tabelle.
+- Worker-Zugriff über cp01 als Jump Host.
+- Individuelle SSH-Schlüssel bei gemeinsamem Linux-Konto `ubuntu`.
+- Die ausschließliche Zuordnung des CIDR zum VPN-Adresspool ist noch nicht offiziell bestätigt.
 - CIDR-Validierung verhindert ungültige IPv4-Netze und vollständige IPv4-Freigaben.
 - Interne SSH- und RKE2-Kommunikation über Security-Group-Regeln.
 
-SSH, cloud-init und CIDR-Validierung wurden erfolgreich getestet.
+SSH wurde nach dem Neuaufbau am 15.12.2026 erfolgreich getestet. Cloud-init und CIDR-Validierung wurden beim vorherigen Deployment geprüft.
 
 Die SSH-Schlüsselverwaltung ist in [operations.md](operations.md) dokumentiert.
 

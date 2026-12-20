@@ -4,7 +4,14 @@ resource "openstack_networking_secgroup_v2" "nodes" {
   delete_default_rules = true
 }
 
-# SSH nur aus dem ausdrücklich erlaubten Netz
+# Separate Security Group für den VPN-Zugang
+resource "openstack_networking_secgroup_v2" "vpn_ssh" {
+  name                 = "${var.project_name}-vpn-ssh"
+  description          = "SSH access from university VPN"
+  delete_default_rules = true
+}
+
+# SSH aus dem Hochschul-VPN
 resource "openstack_networking_secgroup_rule_v2" "ssh" {
   direction         = "ingress"
   ethertype         = "IPv4"
@@ -12,7 +19,7 @@ resource "openstack_networking_secgroup_rule_v2" "ssh" {
   port_range_min    = 22
   port_range_max    = 22
   remote_ip_prefix  = var.ssh_allowed_cidr
-  security_group_id = openstack_networking_secgroup_v2.nodes.id
+  security_group_id = openstack_networking_secgroup_v2.vpn_ssh.id
 }
 
 # Interne RKE2-TCP-Kommunikation
