@@ -4,7 +4,7 @@
 
 midPoint, Keycloak und zwei getrennte PostgreSQL-Datenbanken werden lokal über Docker Compose betrieben.
 
-Die OpenStack-Infrastruktur mit drei Ubuntu-24.04-VMs wurde über Terraform und cloud-init bereitgestellt. RKE2, Helm und das Cloud-Deployment sind geplant.
+Die OpenStack-Infrastruktur mit drei Ubuntu-24.04-VMs wurde über Terraform und cloud-init bereitgestellt. Der RKE2-Kubernetes-Cluster ist eingerichtet und getestet. Helm und das Cloud-Deployment der IAM-Anwendungen sind geplant.
 
 ## 2. Voraussetzungen und Authentifizierung
 
@@ -85,7 +85,7 @@ Lokale Konfiguration aus `terraform.tfvars.example` erstellen.
 | `node_flavor_ids` | `openstack server show <VM-NAME>` |
 | `ssh_keypair_name` | `openstack server show smartaccess-cp01` |
 | `dns_nameservers` | `openstack subnet show smartaccess-subnet` |
-| `ssh_allowed_cidr` | `openstack security group rule list smartaccess-vpn-ssh --long` |
+| `ssh_allowed_cidr` | `openstack security group rule list smartaccess-vpn-ssh` |
 | `team_ssh_public_keys` | Abgestimmte öffentliche Team-Schlüssel |
 
 Für die Reproduktion dieselben Werte wie bei der bestehenden Infrastruktur verwenden. Bei CLI-Endpunktproblemen können die Ressourcen auch über Horizon eingesehen werden.
@@ -197,7 +197,7 @@ sysctl net.ipv4.ip_forward
 lsmod
 ```
 
-SSH, Hostnamen, cloud-init, IPv4-Forwarding sowie `overlay` und `br_netfilter` wurden auf allen drei VMs erfolgreich geprüft.
+SSH und Hostnamen wurden nach dem Neuaufbau erfolgreich geprüft. Cloud-init, IPv4-Forwarding sowie `overlay` und `br_netfilter` wurden beim vorherigen Deployment geprüft.
 
 ## 6. Wartung und Rückbau
 
@@ -211,11 +211,12 @@ Container-Updates werden durch Healthchecks, Funktionstests und Sicherheitsprüf
 
 | Bereich | Status |
 |---|---|
-| Containerverwaltung | Docker Compose |
+| Containerverwaltung | Docker Compose lokal, RKE2 in der Cloud |
 | Healthchecks | midPoint, Keycloak, PostgreSQL |
 | Metriken | Keycloak, Port 9000 |
 | Logging | Docker Compose Logs |
-| Monitoring | Prometheus und Grafana geplant |
+| Monitoring | Kubernetes Metrics Server aktiv; Prometheus und Grafana geplant |
+| Cluster-Backups | Lokale etcd-Snapshots aktiv |
 | Anwendungsbackups | Ausstehend |
 
 Persistente Docker-Volumes ersetzen keine Backups.
@@ -235,7 +236,7 @@ Persistente Docker-Volumes ersetzen keine Backups.
 | State-Restore | Bestanden, No changes |
 | Isolierte Testressource | Erfolgreich entfernt |
 
-Die reguläre SmartAccess-Infrastruktur wurde bei den zusätzlichen Backend-Tests nicht verändert.
+Die Backend-Tests waren für einen isolierten Test-State vorgesehen. Ein Zusammenhang mit dem später festgestellten Infrastrukturverlust ist weder bestätigt noch ausgeschlossen.
 
 Nachweise: [Pull Request #15](https://github.com/HarrisTane/smartaccess/pull/15).
 
@@ -250,11 +251,194 @@ Bei der Untersuchung eines SSH-Problems wurden ein leerer Remote State und fehle
 | Terraform Plan | No changes |
 | SSH cp01 | Bestanden |
 | SSH Worker über Jump Host | Bestanden |
-| SSH Teammitglieder | Bestätigung ausstehend |
+| SSH Teammitglieder | Bestanden |
 
 Historische State-Versionen wurden untersucht, aber nicht wiederhergestellt. Das State-Locking-Problem aus Issue #17 bleibt offen.
 
-## 9. Weiterführende Dokumentation
+## 9. Kubernetes-Betrieb – Phase 6
+
+### Installation
+
+Voraussetzungen sind Hochschul-VPN, SSH-Zugang, sudo und Zugriff auf die benötigten Container-Registries.
+
+Die versionierten Dateien befinden sich unter `k8s/rke2/`:
+
+- `install.sh`: Installation der RKE2-Version `v1.37.3+rke2r1`.
+- `server.yaml`: Konfiguration der Control Plane.
+- `agent.yaml`: Konfiguration der Worker.
+
+Die Dateien aus einem aktuellen Checkout geschützt auf die jeweiligen VMs übertragen.
+
+Auf cp01:
+
+```bash
+bash install.sh server
+sudo mkdir -p /etc/rancher/rke2
+sudo install -m 0600 -o root -g root server.yaml /etc/rancher/rke2/config.yaml
+sudo systemctl enable --now rke2-server.service
+```
+
+Auf jedem Worker:
+
+```bash
+bash install.sh agent
+sudo mkdir -p /etc/rancher/rke2
+sudo install -m 0600 -o root -g root agent.yaml /etc/rancher/rke2/config.yaml
+```
+
+Für jeden Worker einen eigenen kurzlebigen Bootstrap-Token auf cp01 erzeugen und geschützt in `/etc/rancher/rke2/join-token` auf dem jeweiligen Worker ablegen (`0600`, `root:root`). Tokens nicht in Protokollen ausgeben.
+
+Anschließend auf dem Worker:
+
+```bash
+sudo systemctl enable --now rke2-agent.service
+```
+
+Token-Verwaltung auf cp01:
+
+```bash
+sudo rke2 token create --ttl 1h --description <WORKER-NAME>
+sudo rke2 token list
+sudo rke2 token delete <TOKEN-ID>
+```
+
+Token-Ausgaben vertraulich behandeln und nicht in Testprotokolle übernehmen. Nach erfolgreichem Beitritt den jeweiligen Bootstrap-Token löschen.
+
+### Cluster-Zugriff
+
+Der administrative Zugriff erfolgt über Hochschul-VPN und SSH-Tunnel mit aktiver TLS-Zertifikatsprüfung.
+
+Voraussetzung ist ein lokal installiertes `kubectl`.
+
+macOS/Linux:
+
+```bash
+mkdir -p ~/.kube
+umask 077
+ssh ubuntu@10.32.6.176 "sudo cat /etc/rancher/rke2/rke2.yaml" > ~/.kube/smartaccess-rke2.yaml
+chmod 600 ~/.kube/smartaccess-rke2.yaml
+ssh -N -L 6443:127.0.0.1:6443 ubuntu@10.32.6.176
+```
+
+In einem zweiten Terminal:
+
+```bash
+export KUBECONFIG="$HOME/.kube/smartaccess-rke2.yaml"
+kubectl get nodes
+```
+
+Windows PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force $HOME\.kube | Out-Null
+ssh ubuntu@10.32.6.176 "sudo cat /etc/rancher/rke2/rke2.yaml" | Out-File -Encoding ascii $HOME\.kube\smartaccess-rke2.yaml
+ssh -N -L 6443:127.0.0.1:6443 ubuntu@10.32.6.176
+```
+
+In einem zweiten PowerShell-Fenster:
+
+```powershell
+$env:KUBECONFIG = "$HOME\.kube\smartaccess-rke2.yaml"
+kubectl get nodes
+```
+
+Die lokale kubeconfig enthält administrative Zugangsdaten. Sie muss außerhalb des Repositories und vor fremden Zugriffen geschützt gespeichert werden. Unter Windows sind die Dateiberechtigungen entsprechend einzuschränken.
+
+Nach der Administration den Tunnel beenden und die temporäre kubeconfig entfernen, sofern sie nicht weiterhin benötigt wird.
+
+### Cluster-Prüfung
+
+Auf cp01:
+
+```bash
+sudo /var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml get nodes
+sudo /var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml get pods -n kube-system
+```
+
+Bei Startproblemen den jeweiligen RKE2-Dienst und dessen Logs mit `systemctl` und `journalctl` prüfen. Bei Netzwerkproblemen Canal, CoreDNS, Pods und Service-Endpunkte kontrollieren.
+
+### Worker-Wiederherstellung
+
+Die Neuinstallation von worker02 wurde am 18.12.2026 erfolgreich getestet.
+
+Vorgehen ausschließlich im abgestimmten Wartungsfenster:
+
+1. Betroffenen Worker kontrolliert aus dem Cluster nehmen.
+2. RKE2 auf dem Worker deinstallieren.
+3. Versionierte Installationsdateien erneut bereitstellen.
+4. RKE2-Agent und Konfiguration wie oben installieren.
+5. Kurzlebigen Bootstrap-Token bereitstellen und Agent starten.
+6. Status `Ready` prüfen und Bootstrap-Token löschen.
+
+Für das kontrollierte Entfernen eines Workers stehen `kubectl drain` und `kubectl delete node` zur Verfügung. Die Deinstallation erfolgt über `/usr/local/bin/rke2-uninstall.sh`.
+
+Das Deinstallationsskript entfernt auch die lokale RKE2-Konfiguration. Vor einer Neuinstallation müssen vorhandene Anwendungsdaten und persistente Volumes berücksichtigt werden.
+
+worker02 war nach etwa 2,5 Minuten wieder `Ready`. Die Neuinstallation der Control Plane wurde wegen des Risikos eines Datenverlusts nicht getestet.
+
+### etcd-Backup und Wiederherstellung
+
+Manuelle Snapshots können auf cp01 erstellt werden:
+
+```bash
+sudo rke2 etcd-snapshot save
+```
+
+Speicherort: `/var/lib/rancher/rke2/server/db/snapshots/`.
+
+Die Snapshot-Dateien gehören `root:root` und besitzen den Modus `0600`.
+
+Am 20.12.2026 wurden fünf regelmäßige Snapshots und ein manueller Abnahme-Snapshot festgestellt.
+
+Für eine Wiederherstellung sind der passende Snapshot und der zugehörige Server-Token erforderlich. Die Wiederherstellung erfolgt im abgestimmten Wartungsfenster nach der offiziellen RKE2-Anleitung. Anschließend API, etcd und Nodes prüfen.
+
+Ein tatsächlicher Restore wurde nicht durchgeführt. Lokale Snapshots schützen nicht vor dem Verlust des VM-Datenträgers.
+
+Referenz: [RKE2 Backup und Restore](https://docs.rke2.io/datastore/backup_restore).
+
+## 10. Testnachweise – Phase 6
+
+Die Live-Tests wurden auf der am 15.12.2026 neu bereitgestellten Infrastruktur durchgeführt. Der zugehörige SSH-Fix wurde mit PR #19 in `main` integriert (`f0dda23`). Der Phase-6-Branch basierte ursprünglich auf `9bfe080`.
+
+| Prüfung | Ergebnis | Datum |
+|---|---|---|
+| RKE2-Installation | Drei Nodes Ready | 16.12.2026 |
+| Pod-Kommunikation, DNS und ClusterIP | Bestanden | 16.12.2026 |
+| Automatischer Wiederanlauf nach VM-Neustart | Bestanden | 16.12.2026 |
+| kubectl über VPN und TLS | macOS und Windows bestanden | 16.12.2026 |
+| GHCR-Image-Abruf | Bestanden | 16.12.2026 |
+| Manueller etcd-Snapshot | Bestanden | 16.12.2026 |
+| Kurzlebige Bootstrap-Tokens | Bestanden | 17.12.2026 |
+| Worker-Neuinstallation | Bestanden | 18.12.2026 |
+| Unabhängige Cluster-Prüfung | Drei Nodes Ready, API und etcd gesund | 20.12.2026 |
+| Canal und CoreDNS | Drei Canal-Pods, zwei CoreDNS-Pods betriebsbereit | 20.12.2026 |
+| Security Groups | Vorgesehene Zugriffsregeln bestätigt | 20.12.2026 |
+| kubeconfig | TLS-Prüfung nicht deaktiviert, Rechte 0600 | 20.12.2026 |
+| Traefik | HostPorts 80/443, keine entsprechende externe Security-Group-Freigabe | 20.12.2026 |
+| StorageClass | Noch nicht eingerichtet, vorgesehen für Phase 7 | 20.12.2026 |
+
+### Ressourcenmessung vom 20.12.2026
+
+| Node | CPU-Auslastung | RAM belegt | RAM-Auslastung |
+|---|---:|---:|---:|
+| cp01 | 8 % | 2640 MiB | 33 % |
+| worker01 | 2 % | 1199 MiB | 15 % |
+| worker02 | 4 % | 576 MiB | 14 % |
+
+Freier Speicherplatz auf den Root-Dateisystemen laut Prüfung vom 16.12.2026: cp01 70 GB, worker01 71 GB und worker02 32 GB.
+
+Die Messung erfolgte ohne IAM-Anwendungen. Der tatsächliche Ressourcenbedarf der Anwendungen ist in Phase 7 zu prüfen.
+
+Die CI-Ausführungen für Commit `39a50bb` waren erfolgreich.
+
+Nachweise:
+
+- [Issue #18](https://github.com/HarrisTane/smartaccess/issues/18)
+- [Pull Request #20](https://github.com/HarrisTane/smartaccess/pull/20)
+- [CI Pull Request](https://github.com/HarrisTane/smartaccess/actions/runs/50388349433)
+- [CI Push](https://github.com/HarrisTane/smartaccess/actions/runs/50388339597)
+
+## 11. Weiterführende Dokumentation
 
 - [Architektur](architecture.md)
 - [Entwicklung](development.md)

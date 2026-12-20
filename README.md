@@ -30,7 +30,7 @@ Das geplante Zielsystem umfasst:
 | CI und Image-Sicherheit | GitHub Actions, Trivy                     | Umgesetzt und getestet        |
 | Container Registry      | GitHub Container Registry (GHCR)          | Veröffentlichung nachgewiesen |
 | Cloud-Infrastruktur     | OpenStack, Terraform, cloud-init          | Technisch umgesetzt           |
-| Orchestrierung          | RKE2 / Kubernetes                         | Geplant                       |
+| Orchestrierung          | RKE2 / Kubernetes                         | Umgesetzt und getestet                       |
 | Deployment              | Helm                                      | Geplant                       |
 | Monitoring              | Prometheus, Grafana                       | Geplant                       |
 
@@ -45,9 +45,9 @@ SmartAccess wird in **15 Phasen** entwickelt.
 | 03    | Keycloak Multi-Stage-Image          | Abgeschlossen |
 | 04    | GitHub Actions und Trivy            | Abgeschlossen |
 | 05    | Terraform und cloud-init            | Technisch umgesetzt, Abnahme offen |
-| 06    | RKE2-Kubernetes-Cluster             | Geplant       |
+| 06    | RKE2-Kubernetes-Cluster             | Technisch umgesetzt, Abnahme offen       |
 | 07    | Helm und Cloud-Deployment           | Geplant       |
-| 08    | IAM-Datenmodell und Rollen          | Geplant       |
+| 08    | IAM-Datenmodell und Rollen          | In Bearbeitung       |
 | 09    | Zugriffsanträge und Genehmigungen   | Geplant       |
 | 10    | Keycloak-Provisionierung und Ablauf | Geplant       |
 | 11    | CI/CD für dev und staging           | Geplant       |
@@ -64,11 +64,20 @@ Die Infrastruktur wurde im OpenStack-Projekt `CloudServ4` über Terraform bereit
 - **Ressourcen:** Insgesamt 10 vCPU und 20 GiB RAM.
 - **Netzwerk:** Privates Subnetz, Router, getrennte Security Groups und Floating IP für die Control Plane.
 - **Automatisierung:** Terraform mit S3-Remote-State und cloud-init.
-- **Nachweise (15.12.2026):** Alle drei VMs wurden neu bereitgestellt, sind `ACTIVE`, Terraform meldet `No changes` und SSH über cp01 funktioniert.
+- **Nachweise (15.12.2026):** Alle drei VMs wurden neu bereitgestellt, sind `ACTIVE`, Terraform meldet `No changes` und die SSH-Zugänge des Teams wurden bestätigt.
 
-**Noch offen:** Team-Abnahme, technisches State-Locking (Issue #17), Ursachenklärung des Infrastrukturverlusts und Bestätigung der Team-SSH-Zugänge. Der isolierte State-Restore wurde erfolgreich getestet.
+**Noch offen:** Team-Abnahme, technisches State-Locking (Issue #17), Ursachenklärung des Infrastrukturverlusts. Der isolierte State-Restore wurde erfolgreich getestet.
 
-RKE2 und die IAM-Anwendungen sind noch nicht auf den Cloud-VMs installiert.
+### Kubernetes-Cluster – Phase 6
+
+- **RKE2-Version:** `v1.37.3+rke2r1`.
+- **Cluster:** Eine Control Plane und zwei Worker, alle `Ready`.
+- **Netzwerk:** Canal und CoreDNS.
+- **Administration:** kubectl über Hochschul-VPN und SSH-Tunnel mit TLS-Prüfung.
+- **Datensicherung:** Lokale etcd-Snapshots.
+- **Nachweise:** Cluster-Funktion, Netzwerk, Neustartverhalten, GHCR-Zugriff und Worker-Neuinstallation erfolgreich getestet.
+
+Die unabhängige Cluster-Prüfung vom 20.12.2026 war erfolgreich. Die IAM-Anwendungen werden in Phase 7 über Helm bereitgestellt.
 
 ## 4. Lokale Entwicklungsumgebung
 
@@ -112,7 +121,7 @@ smartaccess/
 ├── .github/       # CI/CD und Zusammenarbeit
 ├── app/           # Keycloak, midPoint und Docker Compose
 ├── infra/         # Terraform und cloud-init
-├── k8s/           # Kubernetes und Helm (geplant)
+├── k8s/           # RKE2-Konfiguration und später Helm
 ├── docs/          # Zentrale technische Dokumentation
 └── README.md      # Projektübersicht
 ```
@@ -127,7 +136,7 @@ Die technische Dokumentation wird zentral unter `docs/` gepflegt.
 | [Architektur](docs/architecture.md)       | Komponenten und Cloud-Architektur      |
 | [Entwicklung](docs/development.md)        | Lokale Umgebung und Tests              |
 | [CI/CD](docs/ci-cd.md)                    | GitHub Actions und Image-Sicherheit    |
-| [Betrieb](docs/operations.md)             | Terraform, SSH, Wartung und Monitoring |
+| [Betrieb](docs/operations.md)             | Terraform, SSH, Kubernetes, Wartung und Monitoring |
 | [Sicherheit](docs/security.md)            | IAM-, Container- und Cloud-Sicherheit  |
 | [Entscheidungen](docs/decisions.md)       | Technische Entscheidungen              |
 | [Team](docs/team.md)                      | Aufgabenverteilung und Zusammenarbeit  |

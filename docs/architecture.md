@@ -6,7 +6,7 @@ SmartAccess ist ein cloudbasiertes IAM-Self-Service-Portal für zeitlich befrist
 
 Die Architektur umfasst eine lokale Entwicklungsumgebung und eine über Terraform bereitgestellte OpenStack-Infrastruktur.
 
-**Stand Phase 5:** Die Cloud-Infrastruktur ist technisch bereitgestellt. RKE2, Helm und die fachlichen IAM-Workflows sind geplant.
+**Stand Phase 6:** Die Cloud-Infrastruktur und der RKE2-Kubernetes-Cluster sind technisch umgesetzt und getestet. Helm und die fachlichen IAM-Workflows sind noch nicht umgesetzt.
 
 ## 2. IAM-Komponenten
 
@@ -93,24 +93,57 @@ Details und Betriebsverfahren: [operations.md](operations.md).
 
 ## 5. cloud-init
 
-Cloud-init bereitet die VMs für die spätere RKE2-Installation vor.
+Cloud-init bereitet die VMs für die RKE2-Installation vor.
 
 SSH und Hostnamen wurden nach dem Neuaufbau am 15.12.2026 auf allen drei VMs erfolgreich geprüft. Die cloud-init- und Kernelprüfungen waren beim vorherigen Deployment erfolgreich.
 
 Eine frühere Schema-Warnung aufgrund einer leeren SSH-Schlüsselliste wurde in der Vorlage korrigiert.
 
-## 6. Geplante Architektur
+## 6. Kubernetes-Architektur
 
-1. RKE2-Kubernetes-Cluster mit einer Control Plane und zwei Workern.
-2. Helm-basierte Bereitstellung der IAM-Komponenten.
-3. IAM-Datenmodell, Rollen und Berechtigungen.
-4. Zugriffsanträge mit einstufiger Genehmigung.
-5. Automatische Provisionierung und Berechtigungsentzug.
-6. Monitoring, Sicherheitsprüfungen und End-to-End-Abnahme.
+Der RKE2-Cluster besteht aus einer Control Plane und zwei Workern.
+
+| Komponente | Konfiguration |
+|---|---|
+| RKE2 | v1.37.3+rke2r1 |
+| Control Plane | cp01 mit embedded etcd |
+| Worker | worker01, worker02 |
+| CNI | Canal |
+| DNS | CoreDNS |
+| Pod-CIDR | 10.42.0.0/16 |
+| Service-CIDR | 10.43.0.0/16 |
+| Container-Runtime | containerd |
+| Ingress-Controller | Traefik |
+| Ressourcenmetriken | Metrics Server |
+
+Die drei Nodes sind betriebsbereit. Die einzelne Control Plane bietet keine Hochverfügbarkeit.
+
+Der administrative Zugriff erfolgt über Hochschul-VPN und SSH-Tunnel zur Kubernetes-API mit aktiver TLS-Prüfung.
+
+Die versionierten Installationsdateien befinden sich unter `k8s/rke2/`.
+
+### Persistente Datenhaltung
+
+Für Phase 7 ist der Local Path Provisioner vorgesehen. PostgreSQL soll auf worker01 betrieben werden.
+
+- Eigene StorageClass mit Reclaim-Policy `Retain`.
+- Lokale Datenspeicherung unter `/opt/local-path-provisioner`.
+- Regelmäßige Datenbank-Backups erforderlich.
+- OpenStack Cinder CSI bleibt eine mögliche, noch nicht getestete Ausbaustufe.
+
+Die StorageClass ist noch nicht eingerichtet. Die Daten bleiben bei lokaler Speicherung an den jeweiligen Node gebunden.
+
+## 7. Geplante Architektur
+
+1. Helm-basierte Bereitstellung der IAM-Komponenten.
+2. IAM-Datenmodell, Rollen und Berechtigungen.
+3. Zugriffsanträge mit einstufiger Genehmigung.
+4. Automatische Provisionierung und Berechtigungsentzug.
+5. Monitoring, Sicherheitsprüfungen und End-to-End-Abnahme.
 
 Diese Funktionen werden erst nach erfolgreicher Implementierung und Prüfung als umgesetzt dokumentiert.
 
-## 7. Weiterführende Dokumentation
+## 8. Weiterführende Dokumentation
 
 - [Betrieb](operations.md)
 - [Sicherheit](security.md)
