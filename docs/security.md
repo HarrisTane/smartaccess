@@ -19,28 +19,26 @@ Diese fachlichen Sicherheitsfunktionen sind geplant.
 
 ## 3. Container- und CI-Sicherheit
 
-Bereits umgesetzt:
+Lokal umgesetzt:
 
-- Keycloak-Multi-Stage-Image und getrennte PostgreSQL-Datenbanken.
-- GitHub Actions für Builds, Tests und Sicherheitsprüfungen.
-- Trivy-Scan mit blockierenden HIGH- und CRITICAL-Befunden, soweit keine dokumentierte Ausnahme besteht.
-- Minimale Workflow-Berechtigungen.
+- Keycloak 26.8.4 als Multi-Stage-Image mit Eclipse Temurin 21 Alpine.
+- Basisimages mit festen SHA-256-Digests.
+- Aktualisierung der Betriebssystempakete beim Image-Build.
+- Non-Root-Ausführung mit UID und GID 1000.
+- Getrennte PostgreSQL-Datenbanken.
+- Funktionsfähiger, lesbarer Java-Truststore.
 - Lokale Anwendungsports auf `127.0.0.1` beschränkt.
 
-**Dokumentierte Ausnahme:** `CVE-2026-91403` ist in `.trivyignore` gezielt ausgenommen. Technische Mitigationsprüfungen sind implementiert. Das Restrisiko muss bei Updates erneut bewertet werden.
+Automatisierte Sicherheitsprüfungen:
 
-### Befristete SQLite-Ausnahmen – Phase 6
+- Prüfung der Benutzerrechte und des Java-Truststores.
+- Trivy-Scan der Betriebssystempakete und Java-Bibliotheken.
+- Blockierung aller HIGH- und CRITICAL-Befunde ohne Sicherheitsausnahmen.
+- Minimale Workflow-Berechtigungen.
 
-Am 20.12.2026 meldete Trivy zwei HIGH-Schwachstellen im Paket `sqlite-libs` (3.34.1-12.el9_9):
+Der lokale Scan des vollständigen Keycloak-Images meldet 0 HIGH- und 0 CRITICAL-Befunde.
 
-- `CVE-2026-154739`
-- `CVE-2026-154740`
-
-Der Scan weist keine korrigierte Paketversion aus. Da Phase 6 ausschließlich den Kubernetes-Cluster betrifft, werden beide Befunde vorübergehend als Sicherheitsausnahmen behandelt.
-
-Die Ausnahmen laufen spätestens am 15.01.2027 ab und müssen vor dem Anwendungsdeployment in Phase 7 erneut bewertet werden. Das Restrisiko bleibt bestehen. Die Teamfreigabe steht aus.
-
-Alle anderen nicht ausgenommenen HIGH- und CRITICAL-Befunde blockieren weiterhin die CI.
+Die angepasste GitHub-Pipeline wurde auf dem Phase-7-Branch erfolgreich ausgeführt.
 
 ## 4. OpenStack- und Netzwerksicherheit
 
@@ -62,24 +60,19 @@ Die SSH-Schlüsselverwaltung ist in [operations.md](operations.md) dokumentiert.
 
 ## 5. Zugangsdaten und Terraform-State
 
-- Eigene OpenStack Application Credentials und S3-Zugangsdaten.
-- Aktivierte TLS-Zertifikatsprüfung.
-- Geschützter S3-Remote-State mit aktivierter Versionierung.
-- Keine Zugangsdaten, privaten Schlüssel, lokalen `.env`-Dateien, `terraform.tfvars`, State-Dateien oder gespeicherten Terraform-Pläne im Repository.
+- Individuelle OpenStack- und temporäre AWS-Zugangsdaten.
+- Aktive TLS-Zertifikatsprüfung.
+- AWS-S3-Backend mit Versionierung und SSE-S3-Verschlüsselung.
+- Öffentlicher Bucket-Zugriff vollständig blockiert.
+- Technisch geprüftes State-Locking mit `use_lockfile = true`.
+- Geschützte State-Backups außerhalb des Repositories.
+- Keine Zugangsdaten, privaten Schlüssel, `.env`-Dateien, `terraform.tfvars`, States oder gespeicherten Terraform-Pläne im Repository.
 
-Der State-Restore wurde am 12.12.2026 mit einem isolierten Test-State erfolgreich nachgewiesen.
+Konkurrierende Terraform-Ausführungen wurden erfolgreich blockiert. State-Versionierung und isolierter Restore wurden nachgewiesen.
 
-### Bekanntes Locking-Risiko
+Der gemeinsame AWS-Teamzugriff und die langfristige Verfügbarkeit des Learner Labs stehen noch aus.
 
-Trotz `use_lockfile = true` wurden konkurrierende Terraform-Ausführungen bei zwei Tests nicht blockiert.
-
-Dadurch besteht das Risiko inkonsistenter State-Daten bei parallelen Zugriffen. Die genaue technische Ursache ist noch ungeklärt. Der Professor wurde informiert.
-
-**Kompensierende Maßnahme:** Ausschließlich abgestimmte, sequenzielle Terraform-Ausführungen und Teamfreigabe für Apply und Destroy.
-
-Die abschließende Teamfreigabe steht aus. Die organisatorische Maßnahme ersetzt kein technisches Locking.
-
-Betriebsverfahren und Testnachweise: [operations.md](operations.md).
+Betriebsverfahren: [operations.md](operations.md).
 
 ## 6. Kubernetes-Sicherheit
 
@@ -132,7 +125,7 @@ Installations-, Zugriffs- und Wiederherstellungsverfahren sind in [operations.md
 
 ## 7. Offene Sicherheitsmaßnahmen
 
-- Technische Behebung des State-Locking-Problems.
+- Gemeinsamen AWS-Teamzugriff und langfristige Backend-Verfügbarkeit sicherstellen.
 - Weiteres Betriebssystem-Hardening und kontrollierte Updates.
 - Sichere Secret-Verwaltung im Kubernetes-Cluster.
 - Verschlüsselte Kommunikation und Zugriffskontrollen für Cloud-Anwendungen.

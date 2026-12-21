@@ -23,7 +23,7 @@ Das geplante Zielsystem umfasst:
 
 | Bereich                 | Technologien                              | Status                        |
 | ----------------------- | ----------------------------------------- | ----------------------------- |
-| Identity Provider       | Keycloak 26.8.2                           | Lokal eingerichtet            |
+| Identity Provider       | Keycloak 26.8.4                           | Lokal eingerichtet            |
 | Identity Governance     | Evolveum midPoint 4.11.0                  | Lokal eingerichtet            |
 | Datenbanken             | PostgreSQL 16                             | Lokal eingerichtet            |
 | Containerisierung       | Docker, Docker Compose, Multi-Stage-Image | Umgesetzt                     |
@@ -44,9 +44,9 @@ SmartAccess wird in **15 Phasen** entwickelt.
 | 02    | midPoint und Docker Compose         | Abgeschlossen |
 | 03    | Keycloak Multi-Stage-Image          | Abgeschlossen |
 | 04    | GitHub Actions und Trivy            | Abgeschlossen |
-| 05    | Terraform und cloud-init            | Technisch umgesetzt, Abnahme offen |
-| 06    | RKE2-Kubernetes-Cluster             | Technisch umgesetzt, Abnahme offen       |
-| 07    | Helm und Cloud-Deployment           | Geplant       |
+| 05    | Terraform und cloud-init            | Abgeschlossen |
+| 06    | RKE2-Kubernetes-Cluster             | Abgeschlossen |
+| 07    | Helm und Cloud-Deployment           | In Bearbeitung |
 | 08    | IAM-Datenmodell und Rollen          | In Bearbeitung       |
 | 09    | Zugriffsanträge und Genehmigungen   | Geplant       |
 | 10    | Keycloak-Provisionierung und Ablauf | Geplant       |
@@ -63,10 +63,10 @@ Die Infrastruktur wurde im OpenStack-Projekt `CloudServ4` über Terraform bereit
 - **3 Ubuntu-24.04-VMs:** Eine Control Plane und zwei Worker.
 - **Ressourcen:** Insgesamt 10 vCPU und 20 GiB RAM.
 - **Netzwerk:** Privates Subnetz, Router, getrennte Security Groups und Floating IP für die Control Plane.
-- **Automatisierung:** Terraform mit S3-Remote-State und cloud-init.
+- **Automatisierung:** Terraform mit AWS-S3-Remote-State und cloud-init.
 - **Nachweise (15.12.2026):** Alle drei VMs wurden neu bereitgestellt, sind `ACTIVE`, Terraform meldet `No changes` und die SSH-Zugänge des Teams wurden bestätigt.
 
-**Noch offen:** Team-Abnahme, technisches State-Locking (Issue #17), Ursachenklärung des Infrastrukturverlusts. Der isolierte State-Restore wurde erfolgreich getestet.
+**Terraform-Backend:** AWS S3 mit Versionierung und nativem State-Locking. Migration und anschließender Plan ohne Änderungen erfolgreich. Teamzugriff und langfristige AWS-Verfügbarkeit noch zu bestätigen.
 
 ### Kubernetes-Cluster – Phase 6
 

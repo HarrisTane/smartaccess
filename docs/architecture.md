@@ -12,7 +12,8 @@ Die Architektur umfasst eine lokale Entwicklungsumgebung und eine über Terrafor
 
 | Komponente | Aufgabe | Status |
 |---|---|---|
-| Keycloak 26.8.2 | Identity Provider | Lokal eingerichtet |
+| Keycloak 26.8.4 | Identity Provider | Lokal eingerichtet |
+| Eclipse Temurin 21 Alpine | Keycloak-Runtime | Lokal getestet |
 | Evolveum midPoint 4.11.0 | Identity Governance und Berechtigungsmanagement | Lokal eingerichtet |
 | PostgreSQL 16 | Getrennte Datenbanken | Lokal eingerichtet |
 | Docker Compose | Lokaler Betrieb | Umgesetzt |
@@ -40,7 +41,7 @@ flowchart TB
     DEV["Entwickler über Hochschul-VPN"]
     TF["Terraform"]
     FIP["Floating IP: 10.32.6.176"]
-    S3["S3 Object Storage – Remote State"]
+    S3["AWS S3 – Remote State"]
 
     subgraph CLOUD["OpenStack CloudServ4"]
         ROUTER["OpenStack-Router"]
@@ -78,18 +79,19 @@ Terraform verwaltet:
 
 ### Remote Backend
 
-Der Terraform-State liegt in einem S3-kompatiblen Object Storage der Hochschule. Dadurch sind zentrale State-Verwaltung und Versionierung ohne zusätzliche Infrastruktur möglich.
+Der Terraform-State liegt in AWS S3. Die verwalteten Ressourcen verbleiben in OpenStack.
 
 | Funktion | Status |
 |---|---|
-| Remote State | Erfolgreich getestet |
-| S3-Versionierung | Erfolgreich getestet |
-| State-Restore | Erfolgreich mit isoliertem Test-State |
-| State-Locking | Konfiguriert, zwei konkurrierende Tests fehlgeschlagen |
+| Remote State | Migriert und geprüft |
+| S3-Versionierung | Aktiviert und getestet |
+| State-Locking | Konkurrierender Zugriff erfolgreich blockiert |
+| State-Restore | Mit isoliertem Test-State erfolgreich |
+| Terraform-Plan | No changes |
 
-Bis zur technischen Klärung werden ausschließlich koordinierte, sequenzielle Terraform-Ausführungen vorgeschlagen. Die Teamfreigabe steht aus.
+Der gemeinsame Teamzugriff und die langfristige Verfügbarkeit des AWS-Learner-Labs sind noch zu bestätigen.
 
-Details und Betriebsverfahren: [operations.md](operations.md).
+Details: [operations.md](operations.md).
 
 ## 5. cloud-init
 
