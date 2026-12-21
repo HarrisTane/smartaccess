@@ -137,16 +137,20 @@ jobs:
       - name: Load image
         run: docker load -i keycloak-image.tar
 
-      - name: Verify Java truststore
+      - name: Verify runtime and Java truststore
         run: |
           docker run --rm --entrypoint /bin/sh \
             smartaccess-keycloak:local -ec '
-              test "$(readlink /etc/pki/java/cacerts)" = \
-                "/etc/pki/ca-trust/extracted/java/cacerts"
-              test -s /etc/pki/ca-trust/extracted/java/cacerts
+              test "$(id -u)" -eq 1000
+              test "$(id -g)" -eq 1000
+              java -version
+              apk info -e ca-certificates
+              test -s "$JAVA_HOME/lib/security/cacerts"
+              keytool -list -cacerts -storepass changeit > /tmp/cacerts-check.txt
+              grep -q trustedCertEntry /tmp/cacerts-check.txt
             '
 
-      - name: Scan image and verify CA update
+      - name: Scan image
         shell: bash
         run: |
           set -euo pipefail
@@ -159,21 +163,12 @@ jobs:
             --scanners vuln --format json \
             --output /scan/trivy-packages.json --timeout 10m
 
-          # Ausnahme nur mit nachgewiesener CA-Paketversion
-          jq -e '
-            any(.Results[].Packages[]?;
-              .Name == "ca-certificates" and
-              .Version == "2026.2.92_v9.0.319" and
-              .Release == "90.3.el9_8"
-            )
-          ' trivy-packages.json
-
-          # Alle anderen HIGH/CRITICAL-Funde blockieren
+          # Alle HIGH/CRITICAL-Funde blockieren, ohne Ausnahmen
           docker run --rm \
             -v "$PWD:/scan:ro" "$TRIVY" \
             image --input /scan/keycloak-image.tar \
             --scanners vuln --severity HIGH,CRITICAL \
-            --ignorefile /scan/.trivyignore \
+            --ignorefile /dev/null \
             --exit-code 1 --timeout 10m \
             2>&1 | tee trivy-report.txt
 

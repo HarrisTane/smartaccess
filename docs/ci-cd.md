@@ -28,12 +28,13 @@ Das Image wird einmal gebaut und in den nachfolgenden Jobs wiederverwendet.
 
 ## 4. Automatisierte Prüfungen
 
-- Docker-Compose-Validierung und Image-Build
-- Keycloak Liveness, Readiness und Metrics
-- Keycloak-Datenbankverbindung und midPoint-Healthcheck
-- Trivy-Scan auf HIGH- und CRITICAL-Schwachstellen
+- Docker-Compose-Validierung und Image-Build.
+- Keycloak Liveness, Readiness und Metrics.
+- Keycloak-Datenbankverbindung und midPoint-Healthcheck.
+- Non-Root-Ausführung und Java-Truststore.
+- Trivy-Scan der Betriebssystempakete und Java-Bibliotheken.
 
-Für `CVE-2026-91403` besteht eine dokumentierte Ausnahme mit technischer Mitigationsprüfung. Details: [Sicherheit](security.md).
+HIGH- und CRITICAL-Befunde blockieren die CI ohne Sicherheitsausnahmen.
 
 ## 5. Veröffentlichung
 
@@ -41,9 +42,7 @@ Der Publish-Job wird nach einem erfolgreichen Push auf `main` und bestandenen Te
 
 Images erhalten einen Commit-SHA-Tag. Nur der Publish-Job besitzt `packages: write`.
 
-**Status:** Alle fünf CI-Jobs einschließlich der GHCR-Veröffentlichung wurden erfolgreich ausgeführt.
-
-**Nachweis:** [GitHub Actions – Workflow #19](https://github.com/HarrisTane/smartaccess/actions/runs/47643703074).
+**Status:** Die CI/CD-Pipeline ist eingerichtet. Die an die neue Keycloak-Runtime angepasste Pipeline muss noch auf GitHub erfolgreich ausgeführt werden.
 
 ## 6. Deployment
 

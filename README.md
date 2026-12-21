@@ -23,7 +23,7 @@ Das geplante Zielsystem umfasst:
 
 | Bereich                 | Technologien                              | Status                        |
 | ----------------------- | ----------------------------------------- | ----------------------------- |
-| Identity Provider       | Keycloak 26.8.2                           | Lokal eingerichtet            |
+| Identity Provider       | Keycloak 26.8.4                           | Lokal eingerichtet            |
 | Identity Governance     | Evolveum midPoint 4.11.0                  | Lokal eingerichtet            |
 | Datenbanken             | PostgreSQL 16                             | Lokal eingerichtet            |
 | Containerisierung       | Docker, Docker Compose, Multi-Stage-Image | Umgesetzt                     |

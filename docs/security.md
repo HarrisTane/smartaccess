@@ -19,28 +19,26 @@ Diese fachlichen Sicherheitsfunktionen sind geplant.
 
 ## 3. Container- und CI-Sicherheit
 
-Bereits umgesetzt:
+Lokal umgesetzt:
 
-- Keycloak-Multi-Stage-Image und getrennte PostgreSQL-Datenbanken.
-- GitHub Actions für Builds, Tests und Sicherheitsprüfungen.
-- Trivy-Scan mit blockierenden HIGH- und CRITICAL-Befunden, soweit keine dokumentierte Ausnahme besteht.
-- Minimale Workflow-Berechtigungen.
+- Keycloak 26.8.4 als Multi-Stage-Image mit Eclipse Temurin 21 Alpine.
+- Basisimages mit festen SHA-256-Digests.
+- Aktualisierung der Betriebssystempakete beim Image-Build.
+- Non-Root-Ausführung mit UID und GID 1000.
+- Getrennte PostgreSQL-Datenbanken.
+- Funktionsfähiger, lesbarer Java-Truststore.
 - Lokale Anwendungsports auf `127.0.0.1` beschränkt.
 
-**Dokumentierte Ausnahme:** `CVE-2026-91403` ist in `.trivyignore` gezielt ausgenommen. Technische Mitigationsprüfungen sind implementiert. Das Restrisiko muss bei Updates erneut bewertet werden.
+Automatisierte Sicherheitsprüfungen:
 
-### Befristete SQLite-Ausnahmen – Phase 6
+- Prüfung der Benutzerrechte und des Java-Truststores.
+- Trivy-Scan der Betriebssystempakete und Java-Bibliotheken.
+- Blockierung aller HIGH- und CRITICAL-Befunde ohne Sicherheitsausnahmen.
+- Minimale Workflow-Berechtigungen.
 
-Am 20.12.2026 meldete Trivy zwei HIGH-Schwachstellen im Paket `sqlite-libs` (3.34.1-12.el9_9):
+Der lokale Scan des vollständigen Keycloak-Images meldet 0 HIGH- und 0 CRITICAL-Befunde.
 
-- `CVE-2026-154739`
-- `CVE-2026-154740`
-
-Der Scan weist keine korrigierte Paketversion aus. Da Phase 6 ausschließlich den Kubernetes-Cluster betrifft, werden beide Befunde vorübergehend als Sicherheitsausnahmen behandelt.
-
-Die Ausnahmen laufen spätestens am 15.01.2027 ab und müssen vor dem Anwendungsdeployment in Phase 7 erneut bewertet werden. Das Restrisiko bleibt bestehen. Die Teamfreigabe steht aus.
-
-Alle anderen nicht ausgenommenen HIGH- und CRITICAL-Befunde blockieren weiterhin die CI.
+Die angepasste GitHub-Pipeline muss noch erfolgreich ausgeführt werden.
 
 ## 4. OpenStack- und Netzwerksicherheit
 

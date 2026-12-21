@@ -4,7 +4,8 @@
 
 | Bereich | Entscheidung | Begründung | Status |
 |---|---|---|---|
-| Identity Provider | Keycloak 26.8.2 statt Entra ID | Selbst hostbar und flexibel integrierbar | Lokal umgesetzt |
+| Identity Provider | Keycloak 26.8.4 statt Entra ID | Selbst hostbar und flexibel integrierbar | Lokal umgesetzt |
+| Keycloak-Runtime | Eclipse Temurin 21 Alpine | Schlanke Runtime und aktualisierbare Betriebssystempakete | Lokal umgesetzt und getestet |
 | IAM / IGA | Evolveum midPoint 4.11.0 | Identitäts- und Berechtigungsmanagement | Lokal eingerichtet |
 | Datenbanken | PostgreSQL 16, getrennte Datenbanken | Unabhängige und persistente Datenhaltung | Lokal umgesetzt |
 | Containerisierung | Docker Compose, Keycloak Multi-Stage-Image | Reproduzierbare Umgebung | Umgesetzt |

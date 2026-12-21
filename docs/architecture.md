@@ -12,7 +12,8 @@ Die Architektur umfasst eine lokale Entwicklungsumgebung und eine über Terrafor
 
 | Komponente | Aufgabe | Status |
 |---|---|---|
-| Keycloak 26.8.2 | Identity Provider | Lokal eingerichtet |
+| Keycloak 26.8.4 | Identity Provider | Lokal eingerichtet |
+| Eclipse Temurin 21 Alpine | Keycloak-Runtime | Lokal getestet |
 | Evolveum midPoint 4.11.0 | Identity Governance und Berechtigungsmanagement | Lokal eingerichtet |
 | PostgreSQL 16 | Getrennte Datenbanken | Lokal eingerichtet |
 | Docker Compose | Lokaler Betrieb | Umgesetzt |
