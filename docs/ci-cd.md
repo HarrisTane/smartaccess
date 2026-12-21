@@ -42,7 +42,7 @@ Der Publish-Job wird nach einem erfolgreichen Push auf `main` und bestandenen Te
 
 Images erhalten einen Commit-SHA-Tag. Nur der Publish-Job besitzt `packages: write`.
 
-**Status:** Die CI/CD-Pipeline ist eingerichtet. Die an die neue Keycloak-Runtime angepasste Pipeline muss noch auf GitHub erfolgreich ausgeführt werden.
+**Status:** Builds, Tests und Sicherheitsprüfungen erfolgreich. Die Veröffentlichung des aktuellen Images erfolgt nach Integration in `main`.
 
 ## 6. Deployment
 

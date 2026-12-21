@@ -38,7 +38,7 @@ Automatisierte Sicherheitsprüfungen:
 
 Der lokale Scan des vollständigen Keycloak-Images meldet 0 HIGH- und 0 CRITICAL-Befunde.
 
-Die angepasste GitHub-Pipeline muss noch erfolgreich ausgeführt werden.
+Die angepasste GitHub-Pipeline wurde auf dem Phase-7-Branch erfolgreich ausgeführt.
 
 ## 4. OpenStack- und Netzwerksicherheit
 
@@ -60,24 +60,19 @@ Die SSH-Schlüsselverwaltung ist in [operations.md](operations.md) dokumentiert.
 
 ## 5. Zugangsdaten und Terraform-State
 
-- Eigene OpenStack Application Credentials und S3-Zugangsdaten.
-- Aktivierte TLS-Zertifikatsprüfung.
-- Geschützter S3-Remote-State mit aktivierter Versionierung.
-- Keine Zugangsdaten, privaten Schlüssel, lokalen `.env`-Dateien, `terraform.tfvars`, State-Dateien oder gespeicherten Terraform-Pläne im Repository.
+- Individuelle OpenStack- und temporäre AWS-Zugangsdaten.
+- Aktive TLS-Zertifikatsprüfung.
+- AWS-S3-Backend mit Versionierung und SSE-S3-Verschlüsselung.
+- Öffentlicher Bucket-Zugriff vollständig blockiert.
+- Technisch geprüftes State-Locking mit `use_lockfile = true`.
+- Geschützte State-Backups außerhalb des Repositories.
+- Keine Zugangsdaten, privaten Schlüssel, `.env`-Dateien, `terraform.tfvars`, States oder gespeicherten Terraform-Pläne im Repository.
 
-Der State-Restore wurde am 12.12.2026 mit einem isolierten Test-State erfolgreich nachgewiesen.
+Konkurrierende Terraform-Ausführungen wurden erfolgreich blockiert. State-Versionierung und isolierter Restore wurden nachgewiesen.
 
-### Bekanntes Locking-Risiko
+Der gemeinsame AWS-Teamzugriff und die langfristige Verfügbarkeit des Learner Labs stehen noch aus.
 
-Trotz `use_lockfile = true` wurden konkurrierende Terraform-Ausführungen bei zwei Tests nicht blockiert.
-
-Dadurch besteht das Risiko inkonsistenter State-Daten bei parallelen Zugriffen. Die genaue technische Ursache ist noch ungeklärt. Der Professor wurde informiert.
-
-**Kompensierende Maßnahme:** Ausschließlich abgestimmte, sequenzielle Terraform-Ausführungen und Teamfreigabe für Apply und Destroy.
-
-Die abschließende Teamfreigabe steht aus. Die organisatorische Maßnahme ersetzt kein technisches Locking.
-
-Betriebsverfahren und Testnachweise: [operations.md](operations.md).
+Betriebsverfahren: [operations.md](operations.md).
 
 ## 6. Kubernetes-Sicherheit
 
@@ -130,7 +125,7 @@ Installations-, Zugriffs- und Wiederherstellungsverfahren sind in [operations.md
 
 ## 7. Offene Sicherheitsmaßnahmen
 
-- Technische Behebung des State-Locking-Problems.
+- Gemeinsamen AWS-Teamzugriff und langfristige Backend-Verfügbarkeit sicherstellen.
 - Weiteres Betriebssystem-Hardening und kontrollierte Updates.
 - Sichere Secret-Verwaltung im Kubernetes-Cluster.
 - Verschlüsselte Kommunikation und Zugriffskontrollen für Cloud-Anwendungen.

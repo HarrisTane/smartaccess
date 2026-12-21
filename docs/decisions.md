@@ -10,7 +10,7 @@
 | Datenbanken | PostgreSQL 16, getrennte Datenbanken | Unabhängige und persistente Datenhaltung | Lokal umgesetzt |
 | Containerisierung | Docker Compose, Keycloak Multi-Stage-Image | Reproduzierbare Umgebung | Umgesetzt |
 | CI und Sicherheit | GitHub Actions, Trivy | Automatisierte Builds, Tests und Sicherheitsprüfungen | Umgesetzt |
-| Cloud-Infrastruktur | OpenStack, Terraform, cloud-init | Reproduzierbare Bereitstellung | Technisch umgesetzt, Abnahme offen |
+| Cloud-Infrastruktur | OpenStack, Terraform, cloud-init | Reproduzierbare Bereitstellung | Umgesetzt |
 | Orchestrierung | RKE2 / Kubernetes | Containerorchestrierung | Umgesetzt und getestet |
 | Deployment | Helm | Standardisierte Bereitstellung | Geplant |
 | Monitoring | Prometheus, Grafana | Überwachung und Fehleranalyse | Geplant |
@@ -23,35 +23,19 @@
 | 10 vCPU und 20 GiB RAM | Ressourcennutzung innerhalb der CloudServ4-Quotas |
 | Privates Netzwerk, Floating IP für cp01 | Trennung interner Kommunikation und administrativen Zugangs |
 | SSH über Hochschul-VPN | Beschränkung administrativer Zugriffe |
-| S3-Remote-State mit Versionierung | Zentrale State-Verwaltung ohne zusätzliche Infrastruktur |
+| AWS S3 mit Versionierung und State-Locking | Zentraler State mit technisch geprüftem Sperrmechanismus |
 | `ignore_changes = [user_data]` | Vermeidung unbeabsichtigter VM-Neuerstellung |
 | Zentrale Dokumentation unter `docs/` | Vermeidung redundanter Dokumentation |
 
-### Umgang mit früherer Infrastruktur
-
-Laut Hassans Review vom 11.12.2026 stammten die früheren OpenStack-Ressourcen aus seinem Proof of Concept und wurden entfernt.
-
-Unter dem früheren S3-Pfad `smartaccess-poc-backup/terraform/smartaccess-infra.tfstate` wurden keine State-Versionen oder Delete Marker gefunden. Eine frühere Archivierung oder Löschung ist dadurch nicht nachgewiesen.
-
-SmartAccess verwendet einen separaten Remote State:
-
-- Bucket: `smartaccess-cloudserv4-tfstate`
-- State-Key: `smartaccess/terraform.tfstate`
-- Versionierung: aktiviert
-
-Eine Übernahme des früheren States ist nicht vorgesehen. Die abschließende Team-Abstimmung steht aus.
-
-**Nachweis:** [Review – Pull Request #15](https://github.com/HarrisTane/smartaccess/pull/15#pullrequestreview-6308529737).
-
 ### Remote Backend und State-Locking
 
-Am 12.12.2026 wurde der State-Restore mit einem isolierten Test-State erfolgreich nachgewiesen. Zwei konkurrierende Locking-Tests schlugen hingegen fehl.
+AWS S3 wird als Terraform-Backend verwendet. Ausschlaggebend sind das zuverlässig getestete native State-Locking und die unterstützte Versionierung.
 
-Das bestehende S3-Backend bleibt vorerst unverändert, da die zentrale State-Verwaltung und Versionierung funktionieren und ein Backend-Wechsel zusätzliche Komplexität verursachen würde.
+Die State-Migration wurde ohne Änderungen an der OpenStack-Infrastruktur durchgeführt.
 
-Als Übergangslösung werden koordinierte, sequenzielle Terraform-Ausführungen vorgeschlagen. Die Teamfreigabe und die technische Rückmeldung des Professors stehen aus.
+Der gemeinsame Teamzugriff und die langfristige AWS-Verfügbarkeit stehen noch aus.
 
-**Nachweis:** [Backend-Tests und Lösungsvorschlag](https://github.com/HarrisTane/smartaccess/pull/15#issuecomment-7657473160).
+Details: [operations.md](operations.md).
 
 ### Umsetzungsstatus
 
@@ -111,7 +95,7 @@ Anschließend folgen CI/CD-Erweiterungen, Monitoring, Sicherheitsprüfungen und 
 
 ## 5. Offene Architekturentscheidungen
 
-- Technische Behebung des State-Locking-Problems
+- Gemeinsamer AWS-Zugriff und langfristige Backend-Verfügbarkeit
 - Integration zwischen midPoint und Keycloak
 - Genehmigungs- und Provisionierungsprozesse
 - Secret-Verwaltung im Kubernetes-Cluster

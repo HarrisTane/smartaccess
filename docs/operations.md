@@ -11,7 +11,7 @@ Die OpenStack-Infrastruktur mit drei Ubuntu-24.04-VMs wurde über Terraform und 
 - Git, Terraform >= 1.17 und < 2.0
 - OpenStack CLI, AWS CLI und SSH
 - Hochschul-VPN und Zugriff auf CloudServ4
-- Eigene OpenStack- und S3-Zugangsdaten
+- Eigene OpenStack- und AWS-Zugangsdaten
 - Autorisierter SSH-Schlüssel
 
 ### OpenStack
@@ -39,39 +39,44 @@ $env:OS_APPLICATION_CREDENTIAL_SECRET="<SECRET>"
 
 **Bekannte Einschränkung:** Der OpenStack Service Catalog liefert interne IP-Endpunkte, bei denen TLS-Zertifikatsfehler auftreten können. Der DNS-Endpunkt funktioniert für die Authentifizierung. Die TLS-Prüfung darf nicht deaktiviert werden.
 
-### S3
+### AWS S3
 
-Eigene EC2-Credentials mit einer dafür berechtigten OpenStack-Anmeldung verwalten:
+Das Terraform-Backend verwendet AWS Academy Learner Lab.
 
-```bash
-openstack ec2 credentials list
-```
-
-Falls der Abruf wegen des Service-Catalog-TLS-Problems scheitert, den Cloud-Administrator kontaktieren oder bereits vorhandene eigene S3-Zugangsdaten verwenden.
+1. Learner Lab starten.
+2. Unter AWS Details die temporären CLI-Zugangsdaten abrufen.
+3. Ein eigenes lokales AWS-Profil konfigurieren.
+4. Access Key, Secret Key und Session Token geschützt hinterlegen.
 
 macOS/Linux:
 
 ```bash
-export AWS_ACCESS_KEY_ID="<ACCESS_KEY>"
-export AWS_SECRET_ACCESS_KEY="<SECRET_KEY>"
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
+unset AWS_ENDPOINT_URL AWS_ENDPOINT_URL_S3 AWS_ENDPOINT_URL_STS
+export AWS_PROFILE=smartaccess-aws
+export AWS_REGION=us-east-1
+export AWS_DEFAULT_REGION=us-east-1
 ```
 
 Windows PowerShell:
 
 ```powershell
-$env:AWS_ACCESS_KEY_ID="<ACCESS_KEY>"
-$env:AWS_SECRET_ACCESS_KEY="<SECRET_KEY>"
+Remove-Item Env:AWS_ACCESS_KEY_ID, Env:AWS_SECRET_ACCESS_KEY, Env:AWS_SESSION_TOKEN -ErrorAction SilentlyContinue
+Remove-Item Env:AWS_ENDPOINT_URL, Env:AWS_ENDPOINT_URL_S3, Env:AWS_ENDPOINT_URL_STS -ErrorAction SilentlyContinue
+$env:AWS_PROFILE="smartaccess-aws"
+$env:AWS_REGION="us-east-1"
+$env:AWS_DEFAULT_REGION="us-east-1"
 ```
 
-Umgebungsvariablen gelten für die jeweilige Terminal-Sitzung und müssen bei Bedarf erneut geladen werden.
+Das Profil muss vorher mit gültigen temporären AWS-Zugangsdaten eingerichtet werden. Abgelaufene Zugangsdaten sind zu erneuern.
 
-Zugangsdaten, private Schlüssel und State-Dateien dürfen nicht versioniert werden.
+Zugangsdaten dürfen nicht geteilt oder versioniert werden. Der gemeinsame Teamzugriff ist noch nicht bestätigt.
 
 ## 3. Terraform und Reproduzierbarkeit
 
 Die Terraform-Konfiguration befindet sich unter `infra/`.
 
-Vor jeder Terraform-Ausführung den Zugriff mit dem Team abstimmen.
+Bis zur Teamfreigabe Terraform ausschließlich koordiniert über das neue AWS-Backend ausführen. Das alte Ceph-Backend darf nicht mehr für Terraform-Ausführungen verwendet werden.
 
 Lokale Konfiguration aus `terraform.tfvars.example` erstellen.
 
@@ -92,7 +97,7 @@ Für die Reproduktion dieselben Werte wie bei der bestehenden Infrastruktur verw
 
 ```bash
 cd infra
-terraform init
+terraform init -reconfigure
 terraform fmt -check
 terraform validate
 terraform plan -detailed-exitcode
@@ -109,50 +114,64 @@ Die Provider-Lockdatei enthält Prüfsummen für Windows, macOS und Linux.
 
 | Eigenschaft | Konfiguration |
 |---|---|
-| Bucket | `smartaccess-cloudserv4-tfstate` |
+| Backend | AWS S3 |
+| Bucket | `smartaccess-cloudserv4-terraform-state-20261221` |
 | State-Key | `smartaccess/terraform.tfstate` |
 | Region | `us-east-1` |
-| Endpoint | `https://s3.private-cloud.informatik.hs-fulda.de` |
-| Path-Style | Aktiviert |
 | Versionierung | Aktiviert |
-| Locking | Konfiguriert, nicht zuverlässig |
+| Verschlüsselung | SSE-S3 |
+| Locking | `use_lockfile = true` |
 
-### State-Locking
+### Betriebsregeln
 
-Am 12.12.2026 schlugen zwei konkurrierende Locking-Tests mit einem isolierten Test-State fehl. Der zweite Terraform-Prozess wurde nicht blockiert. Beim Freigeben der Lockdatei trat HTTP 404 (NoSuchKey) auf.
-
-Eine fehlerhafte Unterstützung bedingter S3-Schreiboperationen wird vermutet. Die genaue Ursache ist noch ungeklärt. Der Professor wurde informiert.
-
-Bis zur technischen Klärung wird folgender Betriebsprozess vorgeschlagen:
-
-- Terraform-Ausführungen vorher im Team abstimmen.
-- Keine parallelen Terraform- oder State-Operationen.
+- Terraform-Ausführungen im Team abstimmen.
 - Apply und Destroy nur nach Teamfreigabe.
-- Kein `-lock=false` verwenden.
+- State-Locking nicht deaktivieren.
 - Bei Locking-Fehlern weitere Zugriffe stoppen.
-
-Die Teamfreigabe dieser Übergangslösung steht noch aus. `use_lockfile = true` bleibt unverändert.
+- Geschützte State-Backups außerhalb des Repositories aufbewahren.
 
 ### State-Restore
 
-Vorhandene State-Versionen anzeigen:
+Vorhandene Versionen anzeigen:
 
 ```bash
-aws s3api list-object-versions --bucket smartaccess-cloudserv4-tfstate --prefix smartaccess/terraform.tfstate --endpoint-url https://s3.private-cloud.informatik.hs-fulda.de --region us-east-1
+aws s3api list-object-versions --bucket smartaccess-cloudserv4-terraform-state-20261221 --prefix smartaccess/terraform.tfstate --region us-east-1
 ```
 
-Wiederherstellungsverfahren:
+Wiederherstellung ausschließlich im abgestimmten Wartungsfenster:
 
-1. Sämtliche Terraform-Ausführungen stoppen.
-2. Aktuellen State geschützt sichern.
-3. Geeignete frühere S3-Objektversion auswählen.
-4. State und tatsächliche Infrastruktur abgleichen.
-5. Ausgewählte Version nach Teamfreigabe wiederherstellen.
-6. Ergebnis mit Terraform-Plan überprüfen.
+1. Terraform-Ausführungen stoppen und aktuellen State sichern.
+2. Geeignete frühere State-Version auswählen und geschützt herunterladen.
+3. State-Inhalt und tatsächliche Infrastruktur abgleichen.
+4. Wiederherstellung nach Teamfreigabe durchführen.
+5. Ergebnis durch einen Terraform-Plan prüfen.
 
-Der Restore wurde am 12.12.2026 mit einem isolierten Test-State erfolgreich durchgeführt. Der abschließende Plan ergab `No changes`.
+### Backend-Prüfung
 
-Der Test weist die State-Wiederherstellung nach, nicht die Wiederherstellung tatsächlicher VMs.
+| Prüfung | Ergebnis |
+|---|---|
+| Konkurrierender Zugriff | Blockiert, HTTP 412 |
+| Lock-Freigabe | Erfolgreich |
+| State-Versionierung und isolierter Restore | Bestanden |
+| Produktive State-Migration | Ressourcen und Outputs identisch |
+| Terraform-Plan nach Migration | No changes |
+
+Die Migration erfolgte am 21.12.2026. Lineage und Seriennummer wurden beim State-Transfer neu gesetzt. Frühere gespeicherte Terraform-Pläne dürfen nicht weiterverwendet werden.
+
+Der bisherige Ceph-State und das geschützte lokale Backup bleiben als Sicherung erhalten.
+
+### AWS-Kostenkontrolle
+
+Das Learner Lab besitzt ein Budget von 50 USD.
+
+- Nur den benötigten State-Bucket dauerhaft behalten.
+- Temporäre Testressourcen vollständig entfernen.
+- Budget kontrollieren und nach der Arbeit End Lab verwenden.
+- Produktiven State niemals im Rahmen einer Testbereinigung löschen.
+
+Der temporäre Testbucket wurde nach erfolgreicher Prüfung gelöscht.
+
+Gemeinsamer Teamzugriff und langfristige AWS-Verfügbarkeit sind noch zu bestätigen.
 
 ## 5. SSH und cloud-init
 
@@ -232,11 +251,8 @@ Persistente Docker-Volumes ersetzen keine Backups.
 | Reproduktionsdauer | Windows ca. 70 Minuten; Ziel ca. 30 Minuten offen |
 | CIDR-Validierung | Positiv- und Negativtest bestanden |
 | Plattformübergreifende Lockdatei | Aktualisiert |
-| Konkurrierendes State-Locking | Zweimal fehlgeschlagen |
-| State-Restore | Bestanden, No changes |
 | Isolierte Testressource | Erfolgreich entfernt |
 
-Die Backend-Tests waren für einen isolierten Test-State vorgesehen. Ein Zusammenhang mit dem später festgestellten Infrastrukturverlust ist weder bestätigt noch ausgeschlossen.
 
 Nachweise: [Pull Request #15](https://github.com/HarrisTane/smartaccess/pull/15).
 
@@ -253,7 +269,7 @@ Bei der Untersuchung eines SSH-Problems wurden ein leerer Remote State und fehle
 | SSH Worker über Jump Host | Bestanden |
 | SSH Teammitglieder | Bestanden |
 
-Historische State-Versionen wurden untersucht, aber nicht wiederhergestellt. Das State-Locking-Problem aus Issue #17 bleibt offen.
+Die Ursache des früheren Infrastrukturverlusts ist weiterhin ungeklärt.
 
 ## 9. Kubernetes-Betrieb – Phase 6
 
