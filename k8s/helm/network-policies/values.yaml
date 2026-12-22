@@ -1,0 +1,7 @@
+databases:
+  - name: keycloak-db
+    application: keycloak
+  - name: midpoint-db
+    application: midpoint
+
+postgresqlPort: 5432
