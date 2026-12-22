@@ -1,0 +1,6 @@
+apiVersion: v2
+name: midpoint
+description: midPoint Identity Governance für SmartAccess
+type: application
+version: 0.1.0
+appVersion: "4.11.0"
