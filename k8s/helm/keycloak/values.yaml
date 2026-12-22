@@ -37,3 +37,6 @@ resources:
 
 nodeSelector:
   kubernetes.io/hostname: smartaccess-worker02
+
+# Externe HTTPS-Adresse über Traefik
+hostname: "https://keycloak.smartaccess.test:18443"

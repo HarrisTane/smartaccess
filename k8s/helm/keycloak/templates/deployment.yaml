@@ -91,7 +91,11 @@ spec:
               value: "true"
 
             - name: KC_HOSTNAME
-              value: "http://127.0.0.1:18081"
+              value: {{ .Values.hostname | quote }}
+            - name: KC_PROXY_HEADERS
+              value: "xforwarded"
+            - name: KC_HOSTNAME_STRICT
+              value: "true"
 
             - name: KC_HTTP_MANAGEMENT_PORT
               value: {{ .Values.management.port | quote }}

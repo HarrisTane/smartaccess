@@ -5,3 +5,15 @@ databases:
     application: midpoint
 
 postgresqlPort: 5432
+
+# Zugriff ausschließlich über Traefik
+traefik:
+  namespace: kube-system
+  name: rke2-traefik
+  instance: rke2-traefik-kube-system
+
+applications:
+  - name: keycloak
+    port: 8080
+  - name: midpoint
+    port: 8080

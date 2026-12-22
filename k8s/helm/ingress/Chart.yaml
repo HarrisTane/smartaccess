@@ -1,0 +1,5 @@
+apiVersion: v2
+name: smartaccess-ingress
+description: HTTPS-Zugriff auf SmartAccess über Traefik
+type: application
+version: 0.1.0

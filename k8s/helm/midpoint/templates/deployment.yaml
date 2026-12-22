@@ -148,6 +148,17 @@ spec:
 
           env:
             {{- include "midpoint.appEnv" . | nindent 12 }}
+            # HTTPS-Terminierung über Traefik
+            - name: SERVER_FORWARDHEADERSSTRATEGY
+              value: "native"
+            - name: SERVER_TOMCAT_REDIRECTCONTEXTROOT
+              value: "false"
+            - name: SERVER_TOMCAT_REMOTEIP_PROTOCOLHEADER
+              value: "X-Forwarded-Proto"
+            - name: SERVER_TOMCAT_REMOTEIP_PORTHEADER
+              value: "X-Forwarded-Port"
+            - name: SERVER_TOMCAT_REMOTEIP_HOSTHEADER
+              value: "X-Forwarded-Host"
             - name: MP_SET_midpoint_administrator_initialPassword
               valueFrom:
                 secretKeyRef:
