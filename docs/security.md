@@ -4,7 +4,7 @@
 
 SmartAccess ist ein IAM-Self-Service-Portal für zeitlich befristete Zugriffsrechte. Das Sicherheitskonzept basiert auf Least Privilege, RBAC, Separation of Duties und Nachvollziehbarkeit.
 
-Die lokale IAM-Umgebung, die OpenStack-Infrastruktur und der RKE2-Kubernetes-Cluster sind eingerichtet. Die fachlichen IAM-Prozesse und das Cloud-Deployment der IAM-Anwendungen stehen noch aus.
+Die lokale IAM-Umgebung, die OpenStack-Infrastruktur und der RKE2-Kubernetes-Cluster sind eingerichtet. Keycloak und midPoint sind über Helm im Kubernetes-Cluster bereitgestellt. Die fachlichen IAM-Prozesse stehen noch aus.
 
 ## 2. IAM-Sicherheit
 
@@ -123,16 +123,135 @@ Snapshots und Server-Tokens müssen vor unberechtigtem Zugriff geschützt werden
 
 Installations-, Zugriffs- und Wiederherstellungsverfahren sind in [operations.md](operations.md) dokumentiert.
 
-## 7. Offene Sicherheitsmaßnahmen
+## 7. Sicherheit des Cloud-Deployments – Phase 7
+
+Stand 22.12.2026 – Issue #22
+
+### HTTPS und TLS
+
+Der administrative Anwendungszugriff erfolgt über das Hochschul-VPN, einen SSH-Tunnel zur Kubernetes-API und eine lokale Portweiterleitung zum Traefik-Service.
+
+| Anwendung | HTTPS-Adresse |
+|---|---|
+| Keycloak | `https://keycloak.smartaccess.test:18443/admin/` |
+| midPoint | `https://midpoint.smartaccess.test:18443/midpoint/` |
+
+- Traefik übernimmt die TLS-Terminierung.
+- Beide Ingress-Ressourcen verwenden den EntryPoint `websecure`.
+- Eine projektinterne Zertifizierungsstelle signiert das Serverzertifikat.
+- Das Serverzertifikat enthält beide DNS-Namen als Subject Alternative Names.
+- Das TLS-Secret `smartaccess-tls` enthält das Serverzertifikat und den zugehörigen privaten Schlüssel.
+- Der private Schlüssel der Zertifizierungsstelle verbleibt außerhalb des Clusters und des Repositories.
+- Die Zertifikatsprüfung wurde für beide DNS-Namen erfolgreich durchgeführt.
+- Für den Anwendungszugriff wurden keine zusätzlichen externen OpenStack-Ports freigegeben.
+
+Die Anmeldung an beiden Administrationsoberflächen über HTTPS wurde erfolgreich getestet.
+
+Die Kommunikation zwischen Traefik und den internen Anwendungsdiensten erfolgt über HTTP. Eine durchgängige TLS-Verschlüsselung innerhalb des Clusters ist noch nicht umgesetzt.
+
+### Kubernetes Secrets
+
+Die Helm-Charts referenzieren bestehende Kubernetes Secrets. Die Zugangsdaten werden außerhalb der versionierten Helm-Werte bereitgestellt.
+
+| Secret | Verwendung |
+|---|---|
+| `keycloak-db-secret` | PostgreSQL-Zugangsdaten für Keycloak |
+| `midpoint-db-secret` | PostgreSQL-Zugangsdaten für midPoint |
+| `keycloak-admin-secret` | Initialer administrativer Zugang zu Keycloak |
+| `midpoint-admin-secret` | Initialer administrativer Zugang zu midPoint |
+| `smartaccess-tls` | TLS-Serverzertifikat und privater Schlüssel |
+
+Passwörter, private Schlüssel und Secret-Inhalte dürfen weder im Repository noch in Pull Requests oder Testprotokollen veröffentlicht werden.
+
+Die initialen Administratorpasswörter müssen die jeweiligen Passwortrichtlinien erfüllen. Eine nachträgliche Änderung eines Bootstrap-Secrets aktualisiert ein bereits bestehendes Administratorkonto nicht automatisch.
+
+Eine automatisierte Secret-Rotation und die Verschlüsselung der Kubernetes Secrets im Datenspeicher sind noch zu prüfen.
+
+### Netzwerksegmentierung
+
+Die Anwendungen und Datenbanken verwenden interne ClusterIP-Services.
+
+Vier Kubernetes NetworkPolicies im Namespace `smartaccess` beschränken den eingehenden Datenverkehr.
+
+| NetworkPolicy | Erlaubte Quelle | Ziel | Port |
+|---|---|---|---|
+| `keycloak-db-ingress` | Keycloak | Keycloak PostgreSQL | 5432/TCP |
+| `midpoint-db-ingress` | midPoint | midPoint PostgreSQL | 5432/TCP |
+| `keycloak-ingress` | Traefik | Keycloak | 8080/TCP |
+| `midpoint-ingress` | Traefik | midPoint | 8080/TCP |
+
+Die Traefik-Regeln kombinieren Namespace- und Pod-Selektoren. Die Datenbankregeln verwenden anwendungsspezifische Pod-Labels innerhalb des Namespace `smartaccess`.
+
+Die Regeln beschränken den eingehenden Pod-Verkehr. Eine allgemeine Einschränkung des ausgehenden Netzwerkverkehrs ist noch nicht eingerichtet.
+
+### Ergebnisse der Netzwerkprüfungen
+
+| Verbindung | Ergebnis |
+|---|---|
+| Keycloak zu Keycloak PostgreSQL | Erfolgreich |
+| Keycloak zu midPoint PostgreSQL | Timeout wie erwartet |
+| midPoint zu midPoint PostgreSQL | Erfolgreich |
+| midPoint zu Keycloak PostgreSQL | Timeout wie erwartet |
+| Traefik zu Keycloak | HTTPS-Zugriff erfolgreich |
+| Traefik zu midPoint | HTTPS-Zugriff erfolgreich |
+
+Am 22.12.2026 wurde ein zusätzlicher Negativtest mit einem temporären Pod ohne passende Freigabe-Labels im Namespace `smartaccess` durchgeführt.
+
+| Ziel | DNS-Auflösung | TCP-Verbindung |
+|---|---|---|
+| keycloak:8080 | Erfolgreich | Timeout wie erwartet |
+| midpoint:8080 | Erfolgreich | Timeout wie erwartet |
+| keycloak-db:5432 | Erfolgreich | Timeout wie erwartet |
+| midpoint-db:5432 | Erfolgreich | Timeout wie erwartet |
+
+Alle vier Verbindungsversuche wurden wie erwartet durch Zeitüberschreitung beendet. Die DNS-Auflösung funktionierte für alle vier Services.
+
+Der Test-Pod wurde anschließend erfolgreich entfernt.
+
+### Datenbanksicherheit
+
+- Zwei getrennte PostgreSQL-16-Instanzen.
+- Separate Datenbankbenutzer für Keycloak und midPoint.
+- Anwendungsbenutzer ohne SUPERUSER-, CREATEDB- und CREATEROLE-Berechtigungen.
+- Verbindung der Anwendungen über die jeweils zugehörigen Datenbank-Secrets.
+- Keine direkte externe Veröffentlichung der PostgreSQL-Services.
+- Getrennte persistente Volumes mit der Reclaim-Policy `Retain`.
+
+### Datensicherung und Wiederherstellung
+
+Am 22.12.2026 wurden beide PostgreSQL-Datenbanken mit pg_dump im Custom-Format gesichert.
+
+- Ablage der Sicherungen außerhalb des Git-Repositories.
+- Dateiberechtigungen `0600`.
+- Integritätsprüfung mittels SHA-256.
+- Erfolgreiche Wiederherstellung beider Datenbanken in einer isolierten PostgreSQL-16-Instanz ohne Netzwerkzugriff.
+- Prüfung des Keycloak-Realm, des midPoint-Administratorkontos und der Schema-Versionen.
+- Erfolgreiche Persistenzprüfung nach kontrollierten Neustarts beider Datenbank-Pods.
+
+Die erstellten Datenbank-Dumps sind nicht separat verschlüsselt. Sie enthalten schützenswerte Anwendungsdaten und müssen entsprechend gesichert werden.
+
+Die Datenbank-Backups umfassen weder das vollständige midPoint-Home-Verzeichnis noch Kubernetes Secrets oder private TLS-Schlüssel.
+
+### Verbleibende Risiken
+
+- Lokale Datenspeicherung mit Abhängigkeit von worker01.
+- Keine Hochverfügbarkeit der Datenbanken und Anwendungen.
+- Manuelle Zertifikatserneuerung und Verwaltung der Vertrauensstellung.
+- Fehlende automatische Secret-Rotation.
+- Keine vollständige interne TLS-Verschlüsselung.
+- Fehlende automatisierte und verschlüsselte externe Datensicherung.
+- Vollständige Wiederherstellung der gesamten Anwendungsumgebung noch nicht getestet.
+
+## 8. Offene Sicherheitsmaßnahmen
 
 - Gemeinsamen AWS-Teamzugriff und langfristige Backend-Verfügbarkeit sicherstellen.
 - Weiteres Betriebssystem-Hardening und kontrollierte Updates.
-- Sichere Secret-Verwaltung im Kubernetes-Cluster.
-- Verschlüsselte Kommunikation und Zugriffskontrollen für Cloud-Anwendungen.
-- Externe Cluster-Backups, automatisierte Anwendungsbackups und Restore-Tests.
+- Erweiterte Secret-Verwaltung, Zugriffskontrolle und automatische Rotation.
+- Interne TLS-Verschlüsselung und zusätzliche Netzwerkprüfungen.
+- Externe Cluster-Backups, automatisierte Anwendungsbackups und regelmäßige Restore-Tests.
 - Sicherheitsprüfung der IAM-Workflows und Audit-Protokollierung.
 
-## 8. Weiterführende Dokumentation
+## 9. Weiterführende Dokumentation
 
 - [Architektur](architecture.md)
 - [Betrieb und Terraform](operations.md)

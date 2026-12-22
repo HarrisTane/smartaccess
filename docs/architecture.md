@@ -6,16 +6,16 @@ SmartAccess ist ein cloudbasiertes IAM-Self-Service-Portal für zeitlich befrist
 
 Die Architektur umfasst eine lokale Entwicklungsumgebung und eine über Terraform bereitgestellte OpenStack-Infrastruktur.
 
-**Stand Phase 6:** Die Cloud-Infrastruktur und der RKE2-Kubernetes-Cluster sind technisch umgesetzt und getestet. Helm und die fachlichen IAM-Workflows sind noch nicht umgesetzt.
+**Stand Phase 7:** Die IAM-Anwendungen und ihre PostgreSQL-Datenbanken sind über Helm im RKE2-Cluster bereitgestellt. Die fachlichen IAM-Workflows sind noch nicht umgesetzt.
 
 ## 2. IAM-Komponenten
 
 | Komponente | Aufgabe | Status |
 |---|---|---|
-| Keycloak 26.8.4 | Identity Provider | Lokal eingerichtet |
+| Keycloak 26.8.4 | Identity Provider | Lokal und im Cluster eingerichtet |
 | Eclipse Temurin 21 Alpine | Keycloak-Runtime | Lokal getestet |
-| Evolveum midPoint 4.11.0 | Identity Governance und Berechtigungsmanagement | Lokal eingerichtet |
-| PostgreSQL 16 | Getrennte Datenbanken | Lokal eingerichtet |
+| Evolveum midPoint 4.11.0 | Identity Governance und Berechtigungsmanagement | Lokal und im Cluster eingerichtet |
+| PostgreSQL 16 | Getrennte Datenbanken | Lokal und im Cluster eingerichtet |
 | Docker Compose | Lokaler Betrieb | Umgesetzt |
 | GitHub Actions | Builds, Tests und Image-Veröffentlichung | Umgesetzt |
 
@@ -126,22 +126,83 @@ Die versionierten Installationsdateien befinden sich unter `k8s/rke2/`.
 
 ### Persistente Datenhaltung
 
-Für Phase 7 ist der Local Path Provisioner vorgesehen. PostgreSQL soll auf worker01 betrieben werden.
+Der Local Path Provisioner v0.0.37 ist im Namespace `local-path-storage` installiert. Die StorageClass `smartaccess-local` stellt lokale persistente Volumes auf worker01 bereit.
 
 - Eigene StorageClass mit Reclaim-Policy `Retain`.
 - Lokale Datenspeicherung unter `/opt/local-path-provisioner`.
 - Regelmäßige Datenbank-Backups erforderlich.
 - OpenStack Cinder CSI bleibt eine mögliche, noch nicht getestete Ausbaustufe.
 
-Die StorageClass ist noch nicht eingerichtet. Die Daten bleiben bei lokaler Speicherung an den jeweiligen Node gebunden.
+Die Daten bleiben an worker01 gebunden. Ein vollständiger Ausfall des Datenträgers kann zu Datenverlust führen.
+
+### Anwendungsarchitektur – Phase 7
+
+Die Anwendungen werden im Namespace `smartaccess` betrieben.
+
+| Komponente | Version | Node | Persistenter Speicher |
+|---|---|---|---|
+| Keycloak | 26.8.4 | worker02 | Externe PostgreSQL-Datenbank |
+| midPoint | 4.11.0 | worker01 | 5 GiB |
+| Keycloak PostgreSQL | 16 | worker01 | 5 GiB |
+| midPoint PostgreSQL | 16 | worker01 | 10 GiB |
+
+### Kommunikationswege
+
+```mermaid
+flowchart TB
+    ADMIN["Administrator über Hochschul-VPN"]
+    TUNNEL["SSH-Tunnel und kubectl port-forward"]
+    TRAEFIK["Traefik HTTPS"]
+    KC["Keycloak 26.8.4"]
+    MP["midPoint 4.11.0"]
+    KCDB["Keycloak PostgreSQL"]
+    MPDB["midPoint PostgreSQL"]
+    KCPV["PVC 5 GiB"]
+    MPPV["PVC 10 GiB"]
+    MPHOME["midPoint Home 5 GiB"]
+
+    ADMIN --> TUNNEL
+    TUNNEL -->|HTTPS| TRAEFIK
+    TRAEFIK -->|HTTP 8080| KC
+    TRAEFIK -->|HTTP 8080| MP
+    KC -->|TCP 5432| KCDB
+    MP -->|TCP 5432| MPDB
+    KCDB --> KCPV
+    MPDB --> MPPV
+    MP --> MPHOME
+```
+
+### HTTPS-Zugriff
+
+| Anwendung | Administrativer Zugang |
+|---|---|
+| Keycloak | `https://keycloak.smartaccess.test:18443/admin/` |
+| midPoint | `https://midpoint.smartaccess.test:18443/midpoint/` |
+
+Traefik übernimmt die TLS-Terminierung. Die Weiterleitung an die internen Anwendungsdienste erfolgt über HTTP.
+
+Die PostgreSQL-Datenbanken sind über interne ClusterIP-Services erreichbar. NetworkPolicies beschränken den eingehenden Datenverkehr auf die jeweils zugehörige Anwendung.
+
+### Helm-Komponenten
+
+| Release | Namespace | Aufgabe |
+|---|---|---|
+| smartaccess-storage | local-path-storage | Lokale persistente Volumes |
+| keycloak-db | smartaccess | Keycloak-Datenbank |
+| midpoint-db | smartaccess | midPoint-Datenbank |
+| keycloak | smartaccess | Identity Provider |
+| midpoint | smartaccess | Identity Governance |
+| network-policies | smartaccess | Netzwerkzugriff |
+| smartaccess-ingress | smartaccess | HTTPS-Routing |
+
+Die Konfigurationen und Chart-Vorlagen befinden sich unter `k8s/helm/`.
 
 ## 7. Geplante Architektur
 
-1. Helm-basierte Bereitstellung der IAM-Komponenten.
-2. IAM-Datenmodell, Rollen und Berechtigungen.
-3. Zugriffsanträge mit einstufiger Genehmigung.
-4. Automatische Provisionierung und Berechtigungsentzug.
-5. Monitoring, Sicherheitsprüfungen und End-to-End-Abnahme.
+1. IAM-Datenmodell, Rollen und Berechtigungen.
+2. Zugriffsanträge mit einstufiger Genehmigung.
+3. Automatische Provisionierung und Berechtigungsentzug.
+4. Monitoring, Sicherheitsprüfungen und End-to-End-Abnahme.
 
 Diese Funktionen werden erst nach erfolgreicher Implementierung und Prüfung als umgesetzt dokumentiert.
 
