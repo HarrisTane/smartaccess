@@ -326,6 +326,8 @@ Der administrative Zugriff erfolgt über Hochschul-VPN und SSH-Tunnel mit aktive
 
 Voraussetzung ist ein lokal installiertes `kubectl`.
 
+Bei vorhandener kubeconfig zuerst den lokalen Port im Feld `server` prüfen. Für `https://127.0.0.1:16443` lautet die Weiterleitung `127.0.0.1:16443:127.0.0.1:6443`. Die Beispiele unten verwenden lokal Port `6443`. Bei einem separaten SSH-Schlüssel die passende Identität mit `-i` und `-o IdentitiesOnly=yes` auswählen. Eine funktionierende kubeconfig weiterverwenden und den Tunnel während der Sitzung offen lassen.
+
 macOS/Linux:
 
 ```bash
@@ -523,12 +525,13 @@ Installation:
 | StorageClass | smartaccess-local |
 | Reclaim Policy | Retain |
 | Volume Binding Mode | WaitForFirstConsumer |
+| allowVolumeExpansion | `true` (am 24.12.2026 beobachtet) |
 | Node | smartaccess-worker01 |
 | Speicherpfad | /opt/local-path-provisioner |
 
 Die Volumes liegen auf dem lokalen Datenträger von worker01. Die Reclaim-Policy `Retain` schützt vor automatischer Löschung des PersistentVolume beim Entfernen eines PVC.
 
-Der Ausfall des Datenträgers kann weiterhin zu Datenverlust führen.
+Der Ausfall des Datenträgers kann weiterhin zu Datenverlust führen. Die Erweiterung eines bestehenden Volumes wurde mit diesem Provisioner nicht getestet.
 
 ### 11.4 Namespace und Installationsreihenfolge
 
@@ -536,17 +539,15 @@ Für eine neue Umgebung wird der Namespace einmalig angelegt.
 
     kubectl create namespace smartaccess
 
-Vor der Installation der Anwendungen müssen die benötigten Secrets und TLS-Zertifikate entsprechend den folgenden Abschnitten vorbereitet werden.
+Für eine Erstinstallation nach Abschnitt 11.3 in dieser Reihenfolge vorgehen. Die Abschnitte 11.10 und 11.11 werden vorgezogen.
 
-Empfohlene Reihenfolge:
-
-1. Local Path Provisioner und StorageClass.
-2. Namespace und Kubernetes Secrets.
-3. PostgreSQL-Datenbanken.
-4. NetworkPolicies.
-5. Keycloak und midPoint.
-6. Traefik Ingress.
-7. Funktions- und Sicherheitsprüfungen.
+1. Nach dem Anlegen des Namespace die Datenbank- und Admin-Secrets vorbereiten (11.10).
+2. TLS-Zertifikate und TLS-Secret vorbereiten (11.11). Danach ins Hauptverzeichnis des Repositories zurückkehren.
+3. Beide PostgreSQL-Instanzen bereitstellen und prüfen (11.5).
+4. NetworkPolicies installieren (11.6).
+5. Keycloak und midPoint bereitstellen (11.7 und 11.8) und den Betriebszustand prüfen (11.9).
+6. Ingress einrichten (11.12), Zugriff vorbereiten (11.13) und HTTPS testen (11.14).
+7. Backup, isolierten Restore und Persistenz prüfen (11.15 bis 11.17).
 
 ### 11.5 PostgreSQL bereitstellen
 
@@ -959,6 +960,8 @@ Die Sicherungsdateien enthalten sensible Informationen. Zugriff und Aufbewahrung
 
 Die Prüfsummen ermöglichen die Erkennung von Veränderungen gegenüber den gespeicherten Referenzwerten. Sie ersetzen keine Verschlüsselung.
 
+**Windows:** Das unabhängige Review bestätigte Backup und Restore mit Git Bash und Docker Desktop. Dabei war `MSYS_NO_PATHCONV=1` gesetzt. Ob dies erforderlich ist, wurde nicht geprüft. Den Zugriff auf das Backup-Verzeichnis vor dem Export über die Windows-Dateiberechtigungen einschränken. `umask 077` allein genügt unter Windows nicht.
+
 ### 11.16 Isolierter Restore-Test
 
 Die Wiederherstellung wird in einer separaten PostgreSQL-16-Instanz mit Docker durchgeführt.
@@ -1192,6 +1195,23 @@ Testdatum 22.12.2026
 | Datenbank-Backups | Erfolgreich |
 | Isolierter Datenbank-Restore | Erfolgreich |
 
+#### Ergänzende Prüfungen vom 24.12.2026
+
+Stand `362107c`, Helm 4.3.2, kubectl 1.36.1. Die Prüfungen liefen gegen den bestehenden Cluster.
+
+| Prüfung | Beobachtung |
+|---|---|
+| Betriebszustand | Alle vier Hauptcontainer meldeten `started=true` und `ready=true` bei jeweils null Neustarts. Alle drei Probe-Typen waren konfiguriert. Zum Prüfzeitpunkt waren keine Warning-Events im Namespace sichtbar. Ein Ausfall wurde nicht simuliert. |
+| Persistenz | Alle drei PVCs waren gebunden, alle PVs hatten die Richtlinie `Retain`. Der Neustarttest vom 22.12. ist in Abschnitt 11.17 dokumentiert. |
+| Lokale Helm-Prüfung | `helm lint` und `helm template` waren für alle sechs Release-Konfigurationen erfolgreich. |
+| Server-Side Apply im Dry Run | Services, ConfigMaps, der midPoint-Home-PVC, das Keycloak-Deployment, vier NetworkPolicies und beide Ingress-Ressourcen bestanden die Prüfung. |
+
+Beim bestehenden StatefulSet `keycloak-db` meldete der API-Server einen Konflikt mit Helm für `spec.volumeClaimTemplates`. Der Create-Dry-Run unter separaten Namen war für beide Datenbank-StatefulSets erfolgreich. Dabei ergänzte der Server unter anderem `volumeMode: Filesystem` und `status.phase: Pending` im Template. Die tatsächlichen PVCs waren gebunden.
+
+Beim midPoint-Deployment betraf der Konflikt die CPU-Limits von `init-midpoint` und `midpoint`. Chart und Helm-Manifest enthielten `2000m`, der Cluster zeigte `2`. Mit der gleichwertigen Darstellung `2` im temporär gerenderten Manifest war der Dry Run erfolgreich.
+
+Die Dry Runs änderten keine Cluster-Ressourcen. Ein vollständiger Neuaufbau und ein Helm-Upgrade wurden damit nicht nachgewiesen.
+
 ### 12.3 Ressourcenverbrauch
 
 Momentaufnahme bei laufenden Anwendungen am 22.12.2026:
@@ -1213,7 +1233,7 @@ Die Messwerte zeigen die Ressourcennutzung während der Funktionsprüfung. Eine 
 
 ### 12.4 Offene Punkte und Einschränkungen
 
-- Unabhängige Prüfung und Freigabe durch den zuständigen Reviewer.
+- [Unabhängiges Review vom 23.12.2026](https://github.com/HarrisTane/smartaccess/pull/24#pullrequestreview-6479139816) mit fachlicher Freigabe. Der Beitrag wurde als `COMMENTED` erfasst. Den aktuellen Freigabestatus in PR #24 prüfen.
 - Automatisierte und verschlüsselte externe Datensicherung.
 - Vollständige Wiederherstellung einschließlich midPoint Home und Kubernetes Secrets.
 - Langfristige Verwaltung und Erneuerung der Zertifikate.
