@@ -1,0 +1,25 @@
+# SmartAccess – Persistente Datenhaltung
+# Local Path Provisioner v0.0.37
+
+storageClass:
+  create: true
+  name: smartaccess-local
+  defaultClass: false
+  defaultVolumeType: local
+  reclaimPolicy: Retain
+  volumeBindingMode: WaitForFirstConsumer
+
+  # Persistente Volumes ausschließlich auf worker01
+  allowedTopologies:
+    - matchLabelExpressions:
+        - key: kubernetes.io/hostname
+          values:
+            - smartaccess-worker01
+
+nodePathMap:
+  - node: DEFAULT_PATH_FOR_NON_LISTED_NODES
+    paths: []
+
+  - node: smartaccess-worker01
+    paths:
+      - /opt/local-path-provisioner

@@ -1,0 +1,17 @@
+ingressClassName: traefik
+
+tls:
+  existingSecret: smartaccess-tls
+
+applications:
+  - name: keycloak
+    host: keycloak.smartaccess.test
+    service: keycloak
+    port: 8080
+    path: /
+
+  - name: midpoint
+    host: midpoint.smartaccess.test
+    service: midpoint
+    port: 8080
+    path: /midpoint

@@ -4,15 +4,15 @@
 
 | Bereich | Entscheidung | Begründung | Status |
 |---|---|---|---|
-| Identity Provider | Keycloak 26.8.4 statt Entra ID | Selbst hostbar und flexibel integrierbar | Lokal umgesetzt |
+| Identity Provider | Keycloak 26.8.4 statt Entra ID | Selbst hostbar und flexibel integrierbar | Lokal und im Cluster umgesetzt |
 | Keycloak-Runtime | Eclipse Temurin 21 Alpine | Schlanke Runtime und aktualisierbare Betriebssystempakete | Lokal umgesetzt und getestet |
-| IAM / IGA | Evolveum midPoint 4.11.0 | Identitäts- und Berechtigungsmanagement | Lokal eingerichtet |
-| Datenbanken | PostgreSQL 16, getrennte Datenbanken | Unabhängige und persistente Datenhaltung | Lokal umgesetzt |
+| IAM / IGA | Evolveum midPoint 4.11.0 | Identitäts- und Berechtigungsmanagement | Lokal und im Cluster eingerichtet |
+| Datenbanken | PostgreSQL 16, getrennte Datenbanken | Unabhängige und persistente Datenhaltung | Lokal und im Cluster umgesetzt |
 | Containerisierung | Docker Compose, Keycloak Multi-Stage-Image | Reproduzierbare Umgebung | Umgesetzt |
 | CI und Sicherheit | GitHub Actions, Trivy | Automatisierte Builds, Tests und Sicherheitsprüfungen | Umgesetzt |
 | Cloud-Infrastruktur | OpenStack, Terraform, cloud-init | Reproduzierbare Bereitstellung | Umgesetzt |
 | Orchestrierung | RKE2 / Kubernetes | Containerorchestrierung | Umgesetzt und getestet |
-| Deployment | Helm | Standardisierte Bereitstellung | Geplant |
+| Deployment | Helm 4.3.2 | Standardisierte Bereitstellung | Technisch umgesetzt |
 | Monitoring | Prometheus, Grafana | Überwachung und Fehleranalyse | Geplant |
 
 ## 2. Infrastrukturentscheidungen – Phase 5
@@ -66,11 +66,11 @@ Die Infrastruktur wurde nach Feststellung fehlender Ressourcen neu bereitgestell
 
 Für Phase 7 wurde der Local Path Provisioner ausgewählt.
 
-PostgreSQL soll auf worker01 mit einer eigenen StorageClass und der Reclaim-Policy `Retain` betrieben werden. Regelmäßige Datenbank-Backups sind erforderlich, da die Daten an den jeweiligen Node gebunden bleiben.
+PostgreSQL wird auf worker01 mit der StorageClass `smartaccess-local` und der Reclaim-Policy `Retain` betrieben. Regelmäßige Datenbank-Backups sind erforderlich, da die Daten an den jeweiligen Node gebunden bleiben.
 
 OpenStack Cinder CSI bleibt eine mögliche Ausbaustufe. Die Funktionsfähigkeit wurde noch nicht getestet. Das verfügbare Kontingent beträgt 20 Datenträger und 500 GB.
 
-Die StorageClass und der Provisioner sind noch nicht installiert. Die Umsetzung und Prüfung erfolgen in Phase 7.
+Die StorageClass und der Local Path Provisioner wurden am 22.12.2026 installiert und erfolgreich getestet.
 
 ### Bekannte Einschränkungen
 
@@ -78,11 +78,73 @@ Die StorageClass und der Provisioner sind noch nicht installiert. Die Umsetzung 
 - Neuinstallation der Control Plane nicht praktisch getestet.
 - etcd-Restore noch nicht praktisch getestet.
 - Lokale Snapshots schützen nicht vor einem Verlust der VM-Systemplatte.
-- Ressourcenbedarf der IAM-Anwendungen noch zu prüfen.
+- Die Ressourcennutzung wurde im laufenden Betrieb geprüft. Lasttests stehen noch aus.
 
 Architektur und Betriebsverfahren sind in [architecture.md](architecture.md) und [operations.md](operations.md) dokumentiert.
 
-## 4. Beschlossene Umsetzungsreihenfolge
+## 4. Helm und Cloud-Deployment – Phase 7
+
+Stand 22.12.2026 – Issue #22
+
+### Technische Entscheidungen
+
+| Entscheidung | Begründung |
+|---|---|
+| Helm 4.3.2 | Reproduzierbare Bereitstellung und versionierte Konfiguration |
+| Eigene Helm-Charts | Kontrolle über Konfiguration, Ressourcen und Sicherheitsvorgaben |
+| Local Path Provisioner v0.0.37 | Lokale Persistenz innerhalb der verfügbaren Infrastruktur |
+| StorageClass mit Retain | Schutz vor automatischer Löschung des Volumes beim Entfernen eines PVC |
+| WaitForFirstConsumer | Berücksichtigung der Node-Zuordnung bei der Volume-Bereitstellung |
+| Zwei PostgreSQL-Instanzen | Trennung der Anwendungsdaten und Datenbankberechtigungen |
+| PostgreSQL und midPoint auf worker01 | Nutzung des größeren Arbeitsspeichers und lokalen Datenträgers |
+| Keycloak auf worker02 | Verteilung der Anwendungslast |
+| Geprüftes Keycloak-Image aus GHCR | Verwendung des durch die CI geprüften Artefakts |
+| Image-Digests für Keycloak und midPoint | Eindeutige Zuordnung der eingesetzten Anwendungsimages |
+| Traefik als Ingress-Controller | Nutzung der vorhandenen RKE2-Komponente |
+| Projektinterne CA | Überprüfbare HTTPS-Verbindungen für die Testumgebung |
+| ClusterIP-Services | Interne Erreichbarkeit ohne zusätzliche öffentliche Service-Endpunkte |
+| Kubernetes NetworkPolicies | Einschränkung der eingehenden Pod-Kommunikation |
+| Kubernetes Secrets | Trennung der Zugangsdaten von den Helm-Werten |
+| PostgreSQL Custom Dumps | Logische Sicherung und isolierte Wiederherstellung mit pg_restore |
+
+### Datenhaltung und Wiederherstellung
+
+Die PostgreSQL-Datenbanken verwenden getrennte persistente Volumes.
+
+- Keycloak PostgreSQL mit 5 GiB.
+- midPoint PostgreSQL mit 10 GiB.
+- midPoint Home mit 5 GiB.
+
+Die Persistenz beider Datenbanken wurde durch kontrollierte Neustarts der StatefulSets überprüft. Die Volume-Zuordnungen und die geprüften Anwendungsdaten blieben erhalten.
+
+Für beide Datenbanken wurden logische Backups erstellt. Die Wiederherstellung wurde in einer isolierten PostgreSQL-16-Instanz erfolgreich getestet.
+
+### Sicherheitsentscheidungen
+
+- Administrativer Zugriff über Hochschul-VPN und SSH-Tunnel.
+- HTTPS-Terminierung durch Traefik.
+- TLS-Zertifikatsprüfung mit einer projektinternen CA.
+- Keine zusätzlichen externen OpenStack-Portfreigaben für die Anwendungen.
+- Getrennte Datenbankbenutzer ohne administrative PostgreSQL-Rechte.
+- Einschränkung des eingehenden Anwendungs- und Datenbankverkehrs durch NetworkPolicies.
+- Keine Speicherung privater Schlüssel oder tatsächlicher Passwörter in den Helm-Werten.
+
+### Bekannte Einschränkungen
+
+- Anwendungen und Datenbanken laufen jeweils mit einer Instanz.
+- Der lokale Speicher bietet keine automatische Replikation zwischen Nodes.
+- Ein Ausfall von worker01 betrifft beide Datenbanken und midPoint.
+- Der administrative HTTPS-Zugriff setzt einen aktiven Tunnel voraus.
+- Die interne Kommunikation zwischen Traefik und den Anwendungen erfolgt über HTTP.
+- Die Zertifikatsverwaltung erfolgt manuell.
+- Datenbank-Backups und Restore-Tests wurden manuell durchgeführt.
+- Eine automatisierte externe Datensicherung steht noch aus.
+- Die vollständige Wiederherstellung der Anwendungsumgebung einschließlich midPoint Home wurde noch nicht getestet.
+- Die unabhängige Prüfung und Freigabe steht noch aus.
+
+Die Architektur und die Betriebsverfahren sind in [architecture.md](architecture.md), [operations.md](operations.md) und [security.md](security.md) dokumentiert.
+
+## 5. Beschlossene Umsetzungsreihenfolge
 
 1. Terraform und cloud-init
 2. RKE2-Kubernetes-Cluster
@@ -93,15 +155,15 @@ Architektur und Betriebsverfahren sind in [architecture.md](architecture.md) und
 
 Anschließend folgen CI/CD-Erweiterungen, Monitoring, Sicherheitsprüfungen und End-to-End-Abnahme.
 
-## 5. Offene Architekturentscheidungen
+## 6. Offene Architekturentscheidungen
 
 - Gemeinsamer AWS-Zugriff und langfristige Backend-Verfügbarkeit
 - Integration zwischen midPoint und Keycloak
 - Genehmigungs- und Provisionierungsprozesse
-- Secret-Verwaltung im Kubernetes-Cluster
-- Anwendungsbackup- und Wiederherstellungsstrategie
+- Langfristige Secret-Verwaltung und automatische Rotation
+- Automatisierung, Verschlüsselung und externe Aufbewahrung der Anwendungsbackups
 
-## 6. Weiterführende Dokumentation
+## 7. Weiterführende Dokumentation
 
 - [Architektur](architecture.md)
 - [Betrieb](operations.md)

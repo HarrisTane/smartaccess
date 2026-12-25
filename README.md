@@ -23,15 +23,15 @@ Das geplante Zielsystem umfasst:
 
 | Bereich                 | Technologien                              | Status                        |
 | ----------------------- | ----------------------------------------- | ----------------------------- |
-| Identity Provider       | Keycloak 26.8.4                           | Lokal eingerichtet            |
-| Identity Governance     | Evolveum midPoint 4.11.0                  | Lokal eingerichtet            |
-| Datenbanken             | PostgreSQL 16                             | Lokal eingerichtet            |
+| Identity Provider       | Keycloak 26.8.4                           | Lokal und im Cluster            |
+| Identity Governance     | Evolveum midPoint 4.11.0                  | Lokal und im Cluster            |
+| Datenbanken             | PostgreSQL 16                             | Lokal und im Cluster            |
 | Containerisierung       | Docker, Docker Compose, Multi-Stage-Image | Umgesetzt                     |
 | CI und Image-Sicherheit | GitHub Actions, Trivy                     | Umgesetzt und getestet        |
 | Container Registry      | GitHub Container Registry (GHCR)          | Veröffentlichung nachgewiesen |
 | Cloud-Infrastruktur     | OpenStack, Terraform, cloud-init          | Technisch umgesetzt           |
 | Orchestrierung          | RKE2 / Kubernetes                         | Umgesetzt und getestet                       |
-| Deployment              | Helm                                      | Geplant                       |
+| Deployment              | Helm                                      | Im Cluster umgesetzt          |
 | Monitoring              | Prometheus, Grafana                       | Geplant                       |
 
 ## 3. Aktueller Projektstand
@@ -77,7 +77,25 @@ Die Infrastruktur wurde im OpenStack-Projekt `CloudServ4` über Terraform bereit
 - **Datensicherung:** Lokale etcd-Snapshots.
 - **Nachweise:** Cluster-Funktion, Netzwerk, Neustartverhalten, GHCR-Zugriff und Worker-Neuinstallation erfolgreich getestet.
 
-Die unabhängige Cluster-Prüfung vom 20.12.2026 war erfolgreich. Die IAM-Anwendungen werden in Phase 7 über Helm bereitgestellt.
+Die unabhängige Cluster-Prüfung vom 20.12.2026 war erfolgreich.
+
+### Helm und Cloud-Deployment – Phase 7
+
+Stand 22.12.2026
+
+- Bereitstellung der IAM-Anwendungen über Helm im Namespace `smartaccess`.
+- Keycloak 26.8.4 mit dem geprüften GHCR-Image.
+- Evolveum midPoint 4.11.0 mit nativem PostgreSQL-Repository.
+- Zwei getrennte PostgreSQL-16-Instanzen.
+- Persistente Datenhaltung mit dem Local Path Provisioner.
+- HTTPS-Zugriff über Traefik mit aktiver Zertifikatsprüfung.
+- Einschränkung der internen Kommunikation durch NetworkPolicies.
+- Erfolgreiche Persistenztests nach Neustarts beider Datenbank-Pods.
+- Erfolgreiche Datenbank-Backups und isolierte Wiederherstellungstests.
+
+Die technische Bereitstellung ist erfolgt. Die unabhängige Abnahme steht noch aus.
+
+Weitere Informationen befinden sich in der [Betriebsdokumentation](docs/operations.md).
 
 ## 4. Lokale Entwicklungsumgebung
 
@@ -121,7 +139,7 @@ smartaccess/
 ├── .github/       # CI/CD und Zusammenarbeit
 ├── app/           # Keycloak, midPoint und Docker Compose
 ├── infra/         # Terraform und cloud-init
-├── k8s/           # RKE2-Konfiguration und später Helm
+├── k8s/           # RKE2-Konfiguration und Helm-Charts
 ├── docs/          # Zentrale technische Dokumentation
 └── README.md      # Projektübersicht
 ```
