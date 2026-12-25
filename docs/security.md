@@ -149,6 +149,29 @@ Die Anmeldung an beiden Administrationsoberflächen über HTTPS wurde erfolgreic
 
 Die Kommunikation zwischen Traefik und den internen Anwendungsdiensten erfolgt über HTTP. Eine durchgängige TLS-Verschlüsselung innerhalb des Clusters ist noch nicht umgesetzt.
 
+#### SHA-256-Fingerabdruck der internen CA
+
+Stand: 25.12.2026
+
+Zertifikat: `smartaccess-ca.crt`
+
+SHA-256-Fingerabdruck:
+
+    F9:72:4E:6B:98:42:39:25:C2:B3:DB:C5:C8:77:F4:51:AC:83:19:A3:20:F0:8D:57:9A:EB:DB:29:66:4B:0C:D7
+
+Lokale Überprüfung:
+
+    openssl x509 -in "$HOME/.smartaccess/tls/smartaccess-ca.crt" -noout -fingerprint -sha256
+
+Den Fingerabdruck des separat erhaltenen CA-Zertifikats
+vor der Verwendung mit dem dokumentierten Wert vergleichen.
+
+Bei einem Zertifikatswechsel ist der Fingerabdruck zu
+aktualisieren und erneut unabhängig zu prüfen.
+
+Private Schlüssel und Passphrasen dürfen nicht im
+Repository gespeichert werden.
+
 ### Kubernetes Secrets
 
 Die Helm-Charts referenzieren bestehende Kubernetes Secrets. Die Zugangsdaten werden außerhalb der versionierten Helm-Werte bereitgestellt.
