@@ -1,30 +1,849 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<objects xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3" xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3">
-  <role xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="c36275aa-e919-4f8e-84f4-8471a380ac7f">
-    <name>ACCESS_IT</name>
-    <description>Befristeter Zugriff auf den IT-Bereich</description>
-    <activation>
-        <effectiveStatus>enabled</effectiveStatus>
-        <enableTimestamp>2026-12-13T15:36:41.708Z</enableTimestamp>
-    </activation>
+<objects xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3" xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3">
+  <role oid="15ba93cc-c2de-5f19-ba48-2d1acf6fbcaa">
+    <name>PERM_IT_01</name>
+    <description>IT | Microsoft 365 | Lizenz | Risiko: mittel | Kostenpflichtig: True | Simulation</description>
+    <displayName>Microsoft 365 Copilot</displayName>
     <requestable>true</requestable>
-</role>
-  <role xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="d1a4a5c1-3c2b-419b-942e-41905f0b1df0">
-    <name>ACCESS_FINANCE</name>
-    <description>Befristeter Zugriff auf den Finanzbereich</description>
-    <activation>
-        <effectiveStatus>enabled</effectiveStatus>
-        <enableTimestamp>2026-12-13T15:36:41.845Z</enableTimestamp>
-    </activation>
+  </role>
+  <role oid="15b89ed9-c3a5-5639-8db2-69ff2f45a9dc">
+    <name>PERM_IT_02</name>
+    <description>IT | Microsoft 365 | Lizenz | Risiko: niedrig | Kostenpflichtig: True | Simulation</description>
+    <displayName>Microsoft Visio</displayName>
     <requestable>true</requestable>
-</role>
-  <role xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="58c8a180-0fcd-4b73-a289-d8e74a8bff59">
-    <name>ACCESS_HR</name>
-    <description>Befristeter Zugriff auf den Personalbereich</description>
-    <activation>
-        <effectiveStatus>enabled</effectiveStatus>
-        <enableTimestamp>2026-12-13T15:36:41.868Z</enableTimestamp>
-    </activation>
+  </role>
+  <role oid="4222e514-ac71-5e80-9f2e-0e2ccfda639c">
+    <name>PERM_IT_03</name>
+    <description>IT | Microsoft 365 | Lizenz | Risiko: niedrig | Kostenpflichtig: True | Simulation</description>
+    <displayName>Microsoft Project</displayName>
     <requestable>true</requestable>
-</role>
+  </role>
+  <role oid="f20830a7-cad4-57d1-8ae3-6808fd90c7f9">
+    <name>PERM_IT_04</name>
+    <description>IT | Microsoft 365 | Lizenz | Risiko: mittel | Kostenpflichtig: True | Simulation</description>
+    <displayName>Power BI Pro</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="1c233af0-3a48-5818-8cc5-0b33acc25ce2">
+    <name>PERM_IT_05</name>
+    <description>IT | GitHub | Lizenz | Risiko: mittel | Kostenpflichtig: True | Simulation</description>
+    <displayName>GitHub Enterprise</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="fe274482-5cc5-5528-8561-f8fab9f9e873">
+    <name>PERM_IT_06</name>
+    <description>IT | Jira | Anwendung | Risiko: niedrig | Kostenpflichtig: False | Simulation</description>
+    <displayName>Jira nutzen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="6f0bcfa4-248c-5092-a71d-8cf27fb02562">
+    <name>PERM_IT_07</name>
+    <description>IT | Confluence | Anwendung | Risiko: niedrig | Kostenpflichtig: False | Simulation</description>
+    <displayName>Confluence nutzen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="a1edc82e-ad33-5a7b-9277-d0d9878794e4">
+    <name>PERM_IT_08</name>
+    <description>IT | Dateiserver | Lesen | Risiko: niedrig | Kostenpflichtig: False | Simulation</description>
+    <displayName>IT-Netzlaufwerk lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="0cac44fc-c7d2-56ac-be5f-345620852172">
+    <name>PERM_IT_09</name>
+    <description>IT | Dateiserver | Schreiben | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>IT-Netzlaufwerk bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="a1b5a631-ccd3-516b-87d5-0a15e920e700">
+    <name>PERM_IT_10</name>
+    <description>IT | Dateiserver | Lesen | Risiko: niedrig | Kostenpflichtig: False | Simulation</description>
+    <displayName>Technische Dokumentation lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="e01a2463-0fdd-5dbf-9c01-fda751c22106">
+    <name>PERM_IT_11</name>
+    <description>IT | Dateiserver | Schreiben | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Technische Dokumentation bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="6102b275-8ce6-5e30-9376-1751518676a2">
+    <name>PERM_IT_12</name>
+    <description>IT | Ticketsystem | Lesen | Risiko: niedrig | Kostenpflichtig: False | Simulation</description>
+    <displayName>Support-Tickets lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="e21ca819-cb2b-5d53-9e27-4b0ee1b41b6a">
+    <name>PERM_IT_13</name>
+    <description>IT | Ticketsystem | Schreiben | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Support-Tickets bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="8b6e403a-904e-51a9-976f-c02a4bd34699">
+    <name>PERM_IT_14</name>
+    <description>IT | Monitoring | Lesen | Risiko: niedrig | Kostenpflichtig: False | Simulation</description>
+    <displayName>Monitoring-Dashboard lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="a7b92720-b4ba-52f6-9045-da82097944a9">
+    <name>PERM_IT_15</name>
+    <description>IT | Logging | Lesen | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Systemprotokolle lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="dd3985b7-e399-5ac9-9ce6-2bbeb2ddec09">
+    <name>PERM_IT_16</name>
+    <description>IT | Asset Management | Lesen | Risiko: niedrig | Kostenpflichtig: False | Simulation</description>
+    <displayName>Inventardaten lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="e7864ab2-adfb-58c5-8b5e-7c9ca343781e">
+    <name>PERM_IT_17</name>
+    <description>IT | Asset Management | Schreiben | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Inventardaten bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="0072aea2-7d17-59f6-b0bc-5a4617817e60">
+    <name>PERM_IT_18</name>
+    <description>IT | Dev | Anwendung | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Entwicklungsumgebung nutzen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="2137dfc7-1b58-5594-90b7-6e57369c6364">
+    <name>PERM_IT_19</name>
+    <description>IT | Test | Anwendung | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Testumgebung nutzen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="53a0dd54-4093-5b84-b757-b70925c82dd7">
+    <name>PERM_IT_20</name>
+    <description>IT | Softwareportal | Lesen | Risiko: niedrig | Kostenpflichtig: False | Simulation</description>
+    <displayName>Softwarekatalog lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="ce2d7178-cf92-5941-9aa7-b8549b1801f4">
+    <name>PERM_IT_21</name>
+    <description>IT | Softwareportal | Schreiben | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Softwarepakete verwalten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="26130594-e2c8-53fe-809f-fb215af0b9cb">
+    <name>PERM_IT_22</name>
+    <description>IT | Dateiserver | Lesen | Risiko: niedrig | Kostenpflichtig: False | Simulation</description>
+    <displayName>Projektordner lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="6602608b-58cb-57ff-b05d-1df423ec8994">
+    <name>PERM_IT_23</name>
+    <description>IT | Dateiserver | Schreiben | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Projektordner bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="4d9b0295-4c14-58c2-80b0-597ede27d7fb">
+    <name>PERM_IT_24</name>
+    <description>IT | FinOps | Lesen | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Cloud-Kostenberichte lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="d0b8b765-c337-5b0a-841a-cb3186519d9a">
+    <name>PERM_IT_25</name>
+    <description>IT | Backup | Lesen | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Backup-Berichte lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="bc62c817-c223-5497-bff3-fb36a6817818">
+    <name>PERM_IT_26</name>
+    <description>IT | Asset Management | Lesen | Risiko: niedrig | Kostenpflichtig: False | Simulation</description>
+    <displayName>IT-Asset-Berichte lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="6c04e576-495e-5ee7-9d91-7daea9e20c4d">
+    <name>PERM_IT_27</name>
+    <description>IT | Knowledge Base | Lesen | Risiko: niedrig | Kostenpflichtig: False | Simulation</description>
+    <displayName>Wissensdatenbank lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="6465899f-4bc9-513c-b171-cd348f5b5b80">
+    <name>PERM_IT_28</name>
+    <description>IT | Knowledge Base | Schreiben | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Wissensdatenbank bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="45a16101-0097-577d-ba3f-af1661149ba4">
+    <name>PERM_IT_29</name>
+    <description>IT | Release Management | Lesen | Risiko: niedrig | Kostenpflichtig: False | Simulation</description>
+    <displayName>Release-Dokumentation lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="e65a4daa-2cbd-5953-a87a-d22b663e1c62">
+    <name>PERM_IT_30</name>
+    <description>IT | Release Management | Schreiben | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Release-Dokumentation bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="630985f6-7fb6-57cf-bdb4-2dba002eefd8">
+    <name>PERM_FIN_01</name>
+    <description>FIN | ERP | Lesen | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Finanzberichte lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="5097eb1d-edab-50b5-8817-5d14777cd9a9">
+    <name>PERM_FIN_02</name>
+    <description>FIN | ERP | Schreiben | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Finanzberichte erstellen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="68670ad3-00f9-5ee7-9d43-af621446a98f">
+    <name>PERM_FIN_03</name>
+    <description>FIN | ERP | Lesen | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Rechnungen lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="69f11143-c945-5487-a330-7df50157cc7c">
+    <name>PERM_FIN_04</name>
+    <description>FIN | ERP | Schreiben | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Rechnungen erfassen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="e993c5ad-48ce-56f6-bd40-71afe244b5fc">
+    <name>PERM_FIN_05</name>
+    <description>FIN | ERP | Schreiben | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Rechnungen bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="a4c6b914-010e-5cee-bef8-d09ce6c35ad2">
+    <name>PERM_FIN_06</name>
+    <description>FIN | Controlling | Lesen | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Budgetuebersicht lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="a6694115-8f37-5817-ab51-9908222bdb3d">
+    <name>PERM_FIN_07</name>
+    <description>FIN | Controlling | Schreiben | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Budgetplanung bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="43160fc5-1d1b-5ae6-9545-4aa7dfd74e2d">
+    <name>PERM_FIN_08</name>
+    <description>FIN | Payroll | Lesen | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Gehaltsabrechnungen lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="222b476f-0067-55ee-9c11-7c9b6b7456c2">
+    <name>PERM_FIN_09</name>
+    <description>FIN | Payroll | Lesen | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Personalkostenberichte lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="28edbadb-6c25-5eba-995f-e00b0fdafbd1">
+    <name>PERM_FIN_10</name>
+    <description>FIN | ERP | Lesen | Risiko: niedrig | Kostenpflichtig: False | Simulation</description>
+    <displayName>Kostenstellen lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="2c52c592-bf75-5c34-adf4-225d0552d54e">
+    <name>PERM_FIN_11</name>
+    <description>FIN | ERP | Schreiben | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Kostenstellen bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="9f98072b-5957-5da7-84a4-c0182e4658c7">
+    <name>PERM_FIN_12</name>
+    <description>FIN | Controlling | Lesen | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Controlling-Dashboard lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="c0ea8c34-46a1-566e-89ed-6a2dd2bdd077">
+    <name>PERM_FIN_13</name>
+    <description>FIN | Controlling | Schreiben | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Controlling-Berichte erstellen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="30f7bb74-36fd-5a9a-9478-32325178cb19">
+    <name>PERM_FIN_14</name>
+    <description>FIN | Dateiserver | Lesen | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Finanzordner lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="ed2a517e-103c-5d78-afd9-f14d66bbb86a">
+    <name>PERM_FIN_15</name>
+    <description>FIN | Dateiserver | Schreiben | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Finanzordner bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="b401dc0b-57cb-59bf-aecc-54db9c408929">
+    <name>PERM_FIN_16</name>
+    <description>FIN | ERP | Lesen | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Kreditorendaten lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="3122c566-6c7d-5abc-a604-0a8d90f4c396">
+    <name>PERM_FIN_17</name>
+    <description>FIN | ERP | Schreiben | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Kreditorendaten bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="dbe5483b-7bd0-5a7b-b0de-46f97283011c">
+    <name>PERM_FIN_18</name>
+    <description>FIN | ERP | Lesen | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Debitorendaten lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="337aac5d-0727-55bc-ac02-f02b320b54bc">
+    <name>PERM_FIN_19</name>
+    <description>FIN | ERP | Schreiben | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Debitorendaten bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="bc110efd-a8a8-506d-ad54-ee4a3b48aa39">
+    <name>PERM_FIN_20</name>
+    <description>FIN | ERP | Lesen | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Zahlungsuebersicht lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="9764574b-1c29-5e34-b336-ffe9f1b50bdf">
+    <name>PERM_FIN_21</name>
+    <description>FIN | Travel | Lesen | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Reisekosten lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="7da2ce56-23ad-5526-8f9f-aed7290422a2">
+    <name>PERM_FIN_22</name>
+    <description>FIN | Travel | Schreiben | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Reisekosten bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="5e501234-f89b-5211-892d-d76007e98229">
+    <name>PERM_FIN_23</name>
+    <description>FIN | Dateiserver | Lesen | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Steuerdokumente lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="f4e804a4-6181-509e-8808-c799cdd9aaba">
+    <name>PERM_FIN_24</name>
+    <description>FIN | Dateiserver | Schreiben | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Steuerdokumente bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="147e4e2f-44b8-5e6a-b404-2a168a4ee4b8">
+    <name>PERM_FIN_25</name>
+    <description>FIN | ERP | Lesen | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Jahresabschluss lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="9416ae91-d4d1-58de-92ce-b3c36cdc407b">
+    <name>PERM_FIN_26</name>
+    <description>FIN | ERP | Lesen | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Monatsabschluss lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="a0205cf2-d940-519b-add9-e15bbd44b835">
+    <name>PERM_FIN_27</name>
+    <description>FIN | ERP | Export | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Finanzdaten exportieren</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="d32d990b-b46b-553b-99ca-48f0a21e3c98">
+    <name>PERM_FIN_28</name>
+    <description>FIN | ERP | Lesen | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Beschaffungsberichte lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="fead0697-c127-56b7-9fdd-3705d2fd403b">
+    <name>PERM_FIN_29</name>
+    <description>FIN | ERP | Lesen | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Vertragskosten lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="a7326722-04db-5ab6-9ce4-0f2bd89a5f0e">
+    <name>PERM_FIN_30</name>
+    <description>FIN | Dateiserver | Lesen | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Revisionsunterlagen lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="adc75552-a388-573c-a94c-6299fa969f86">
+    <name>PERM_HR_01</name>
+    <description>HR | HR-System | Lesen | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Mitarbeiterstammdaten lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="7913a267-c257-5655-8a4a-bce8b0d089dd">
+    <name>PERM_HR_02</name>
+    <description>HR | HR-System | Schreiben | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Mitarbeiterstammdaten bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="08161484-a779-50ea-879b-7e8fb50980b8">
+    <name>PERM_HR_03</name>
+    <description>HR | HR-System | Lesen | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Personalakten lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="a8147b92-b4e6-5b47-a2d5-abd0718ee7de">
+    <name>PERM_HR_04</name>
+    <description>HR | HR-System | Schreiben | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Personalakten bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="c75ee995-fe76-5b4b-b494-e9b2dd72073b">
+    <name>PERM_HR_05</name>
+    <description>HR | HR-System | Lesen | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Urlaubsuebersicht lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="095ded2c-d414-50be-aa60-7393c33eaf5b">
+    <name>PERM_HR_06</name>
+    <description>HR | HR-System | Schreiben | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Urlaubsantraege bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="e11181fd-5bc9-5ef3-9132-89d9c5c0f0b3">
+    <name>PERM_HR_07</name>
+    <description>HR | HR-System | Lesen | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Abwesenheiten lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="2e88cfd5-841b-5009-8c9b-094a85fa4d92">
+    <name>PERM_HR_08</name>
+    <description>HR | HR-System | Schreiben | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Abwesenheiten bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="622d1b27-6cb9-5562-be74-16f79352b6cc">
+    <name>PERM_HR_09</name>
+    <description>HR | Dateiserver | Lesen | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Arbeitsvertraege lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="73aaa27f-cf2b-5ed6-a4f8-d6bee5e7ef80">
+    <name>PERM_HR_10</name>
+    <description>HR | Dateiserver | Schreiben | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Arbeitsvertraege bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="7cf324a2-8e78-5d7c-abf6-1b553a4629a6">
+    <name>PERM_HR_11</name>
+    <description>HR | Recruiting | Lesen | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Bewerbungen lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="dc9d8c6b-4f27-5af1-8c15-a9b93ee6fdcf">
+    <name>PERM_HR_12</name>
+    <description>HR | Recruiting | Schreiben | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Bewerbungen bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="63fc444b-cc0b-5f13-8fae-d327ff4d7c1e">
+    <name>PERM_HR_13</name>
+    <description>HR | Recruiting | Lesen | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Recruiting-Dashboard lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="4e963970-41ab-57f5-a9a0-672f94c9f82c">
+    <name>PERM_HR_14</name>
+    <description>HR | Recruiting | Schreiben | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Stellenausschreibungen bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="14ef682b-fadb-59e8-85e8-4a3c1c8ef44b">
+    <name>PERM_HR_15</name>
+    <description>HR | LMS | Lesen | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Schulungsdaten lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="15682c3d-e5ac-570c-b786-6c2fd68e62dc">
+    <name>PERM_HR_16</name>
+    <description>HR | LMS | Schreiben | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Schulungsdaten bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="5bf00c25-ee85-58f0-82a0-3cbd012b0aad">
+    <name>PERM_HR_17</name>
+    <description>HR | LMS | Lesen | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Weiterbildungsbudget lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="5138ce92-ffc2-5f41-8928-f19e45589619">
+    <name>PERM_HR_18</name>
+    <description>HR | HR-System | Lesen | Risiko: niedrig | Kostenpflichtig: False | Simulation</description>
+    <displayName>Onboarding-Aufgaben lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="76f2424f-bf01-5474-b125-60f069fa6a44">
+    <name>PERM_HR_19</name>
+    <description>HR | HR-System | Schreiben | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Onboarding-Aufgaben bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="027cb445-e66e-5015-a8f0-cefb7496c851">
+    <name>PERM_HR_20</name>
+    <description>HR | HR-System | Lesen | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Offboarding-Aufgaben lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="f0a0a49f-d679-5d84-b1d7-35e40a7a8019">
+    <name>PERM_HR_21</name>
+    <description>HR | HR-System | Schreiben | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Offboarding-Aufgaben bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="c5c44919-c186-5ee0-bd3e-34259728b6f1">
+    <name>PERM_HR_22</name>
+    <description>HR | Dateiserver | Lesen | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Personalordner lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="d650a173-91bf-5870-acfc-9beb445454b9">
+    <name>PERM_HR_23</name>
+    <description>HR | Dateiserver | Schreiben | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Personalordner bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="5d57137b-c4e1-52a8-ada3-23c4aaec84e9">
+    <name>PERM_HR_24</name>
+    <description>HR | HR-System | Lesen | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Zeiterfassung lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="ef52825b-6721-544e-9cf0-f733f4411348">
+    <name>PERM_HR_25</name>
+    <description>HR | HR-System | Schreiben | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Zeiterfassung bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="b709aa14-bab0-5953-83c8-5c234edb7b97">
+    <name>PERM_HR_26</name>
+    <description>HR | HR-System | Lesen | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Personalstatistiken lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="753fb6ea-4a48-5ec2-8d62-8c9616f31720">
+    <name>PERM_HR_27</name>
+    <description>HR | HR-System | Schreiben | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Personalberichte erstellen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="79f6dc14-5c72-5711-8c98-9e4d5d12e0d5">
+    <name>PERM_HR_28</name>
+    <description>HR | HR-System | Lesen | Risiko: niedrig | Kostenpflichtig: False | Simulation</description>
+    <displayName>Organigramm lesen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="5fb636e4-7941-545b-9fd0-14c9511a056c">
+    <name>PERM_HR_29</name>
+    <description>HR | HR-System | Schreiben | Risiko: mittel | Kostenpflichtig: False | Simulation</description>
+    <displayName>Organigramm bearbeiten</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="e6a117f5-1f8b-5cbb-a304-a7688f0d2736">
+    <name>PERM_HR_30</name>
+    <description>HR | HR-System | Schreiben | Risiko: hoch | Kostenpflichtig: False | Simulation</description>
+    <displayName>Arbeitszeugnisse erstellen</displayName>
+    <requestable>true</requestable>
+  </role>
+  <role oid="598e6727-b46f-5602-8fc6-2a6ee63ce0ea">
+    <name>BR_IT_01</name>
+    <description>Fachrolle: PERM_IT_08, PERM_IT_10, PERM_IT_12, PERM_IT_13, PERM_IT_14, PERM_IT_15, PERM_IT_16, PERM_IT_20, PERM_IT_27, PERM_IT_28</description>
+    <displayName>IT Support</displayName>
+    <inducement id="1">
+      <targetRef oid="a1edc82e-ad33-5a7b-9277-d0d9878794e4" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="2">
+      <targetRef oid="a1b5a631-ccd3-516b-87d5-0a15e920e700" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="3">
+      <targetRef oid="6102b275-8ce6-5e30-9376-1751518676a2" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="4">
+      <targetRef oid="e21ca819-cb2b-5d53-9e27-4b0ee1b41b6a" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="5">
+      <targetRef oid="8b6e403a-904e-51a9-976f-c02a4bd34699" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="6">
+      <targetRef oid="a7b92720-b4ba-52f6-9045-da82097944a9" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="7">
+      <targetRef oid="dd3985b7-e399-5ac9-9ce6-2bbeb2ddec09" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="8">
+      <targetRef oid="53a0dd54-4093-5b84-b757-b70925c82dd7" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="9">
+      <targetRef oid="6c04e576-495e-5ee7-9d91-7daea9e20c4d" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="10">
+      <targetRef oid="6465899f-4bc9-513c-b171-cd348f5b5b80" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <requestable>true</requestable>
+  </role>
+  <role oid="88d5c42d-1cc3-5fe1-a2ac-31b75c9e67c1">
+    <name>BR_IT_02</name>
+    <description>Fachrolle: PERM_IT_05, PERM_IT_06, PERM_IT_18, PERM_IT_19, PERM_IT_29</description>
+    <displayName>IT Developer</displayName>
+    <inducement id="1">
+      <targetRef oid="1c233af0-3a48-5818-8cc5-0b33acc25ce2" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="2">
+      <targetRef oid="fe274482-5cc5-5528-8561-f8fab9f9e873" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="3">
+      <targetRef oid="0072aea2-7d17-59f6-b0bc-5a4617817e60" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="4">
+      <targetRef oid="2137dfc7-1b58-5594-90b7-6e57369c6364" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="5">
+      <targetRef oid="45a16101-0097-577d-ba3f-af1661149ba4" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <requestable>true</requestable>
+  </role>
+  <role oid="5c3f5656-e8db-55a9-ae75-c3ecbdccdcd8">
+    <name>BR_IT_03</name>
+    <description>Fachrolle: PERM_IT_01, PERM_IT_03, PERM_IT_06, PERM_IT_22, PERM_IT_23</description>
+    <displayName>IT Projektmitarbeiter</displayName>
+    <inducement id="1">
+      <targetRef oid="15ba93cc-c2de-5f19-ba48-2d1acf6fbcaa" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="2">
+      <targetRef oid="4222e514-ac71-5e80-9f2e-0e2ccfda639c" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="3">
+      <targetRef oid="fe274482-5cc5-5528-8561-f8fab9f9e873" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="4">
+      <targetRef oid="26130594-e2c8-53fe-809f-fb215af0b9cb" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="5">
+      <targetRef oid="6602608b-58cb-57ff-b05d-1df423ec8994" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <requestable>true</requestable>
+  </role>
+  <role oid="cd509293-5f2b-59db-8e09-dc5b0406c98c">
+    <name>BR_IT_04</name>
+    <description>Fachrolle: PERM_IT_16, PERM_IT_17, PERM_IT_26</description>
+    <displayName>IT Asset Management</displayName>
+    <inducement id="1">
+      <targetRef oid="dd3985b7-e399-5ac9-9ce6-2bbeb2ddec09" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="2">
+      <targetRef oid="e7864ab2-adfb-58c5-8b5e-7c9ca343781e" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="3">
+      <targetRef oid="bc62c817-c223-5497-bff3-fb36a6817818" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <requestable>true</requestable>
+  </role>
+  <role oid="c9f90a50-b46e-5151-89da-544e33b300dd">
+    <name>BR_IT_05</name>
+    <description>Fachrolle: PERM_IT_14, PERM_IT_24, PERM_IT_25, PERM_IT_26</description>
+    <displayName>IT Reporting</displayName>
+    <inducement id="1">
+      <targetRef oid="8b6e403a-904e-51a9-976f-c02a4bd34699" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="2">
+      <targetRef oid="4d9b0295-4c14-58c2-80b0-597ede27d7fb" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="3">
+      <targetRef oid="d0b8b765-c337-5b0a-841a-cb3186519d9a" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="4">
+      <targetRef oid="bc62c817-c223-5497-bff3-fb36a6817818" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <requestable>true</requestable>
+  </role>
+  <role oid="1ba10fe8-4a7e-5107-bb94-299c736d3099">
+    <name>BR_FIN_01</name>
+    <description>Fachrolle: PERM_FIN_03, PERM_FIN_04, PERM_FIN_05, PERM_FIN_10, PERM_FIN_14</description>
+    <displayName>Finanzbuchhalter</displayName>
+    <inducement id="1">
+      <targetRef oid="68670ad3-00f9-5ee7-9d43-af621446a98f" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="2">
+      <targetRef oid="69f11143-c945-5487-a330-7df50157cc7c" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="3">
+      <targetRef oid="e993c5ad-48ce-56f6-bd40-71afe244b5fc" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="4">
+      <targetRef oid="28edbadb-6c25-5eba-995f-e00b0fdafbd1" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="5">
+      <targetRef oid="30f7bb74-36fd-5a9a-9478-32325178cb19" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <requestable>true</requestable>
+  </role>
+  <role oid="2901b9d5-f790-536b-954b-93b0409a4e11">
+    <name>BR_FIN_02</name>
+    <description>Fachrolle: PERM_FIN_01, PERM_FIN_02, PERM_FIN_06, PERM_FIN_10, PERM_FIN_12, PERM_FIN_13, PERM_FIN_26, PERM_FIN_28, PERM_FIN_29, PERM_FIN_14</description>
+    <displayName>Finanzcontroller</displayName>
+    <inducement id="1">
+      <targetRef oid="630985f6-7fb6-57cf-bdb4-2dba002eefd8" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="2">
+      <targetRef oid="5097eb1d-edab-50b5-8817-5d14777cd9a9" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="3">
+      <targetRef oid="a4c6b914-010e-5cee-bef8-d09ce6c35ad2" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="4">
+      <targetRef oid="28edbadb-6c25-5eba-995f-e00b0fdafbd1" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="5">
+      <targetRef oid="9f98072b-5957-5da7-84a4-c0182e4658c7" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="6">
+      <targetRef oid="c0ea8c34-46a1-566e-89ed-6a2dd2bdd077" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="7">
+      <targetRef oid="9416ae91-d4d1-58de-92ce-b3c36cdc407b" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="8">
+      <targetRef oid="d32d990b-b46b-553b-99ca-48f0a21e3c98" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="9">
+      <targetRef oid="fead0697-c127-56b7-9fdd-3705d2fd403b" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="10">
+      <targetRef oid="30f7bb74-36fd-5a9a-9478-32325178cb19" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <requestable>true</requestable>
+  </role>
+  <role oid="4ddae8d4-4b9d-53fe-b70a-89751eb94f49">
+    <name>BR_FIN_03</name>
+    <description>Fachrolle: PERM_FIN_08, PERM_FIN_09</description>
+    <displayName>Gehaltsabrechnungspruefer</displayName>
+    <inducement id="1">
+      <targetRef oid="43160fc5-1d1b-5ae6-9545-4aa7dfd74e2d" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="2">
+      <targetRef oid="222b476f-0067-55ee-9c11-7c9b6b7456c2" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <requestable>true</requestable>
+  </role>
+  <role oid="bd1dfa40-599e-510d-8300-509ea0707af1">
+    <name>BR_FIN_04</name>
+    <description>Fachrolle: PERM_FIN_21, PERM_FIN_22</description>
+    <displayName>Reisekostenbearbeiter</displayName>
+    <inducement id="1">
+      <targetRef oid="9764574b-1c29-5e34-b336-ffe9f1b50bdf" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="2">
+      <targetRef oid="7da2ce56-23ad-5526-8f9f-aed7290422a2" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <requestable>true</requestable>
+  </role>
+  <role oid="c866c774-4526-5620-b2af-b401868e7d95">
+    <name>BR_FIN_05</name>
+    <description>Fachrolle: PERM_FIN_23, PERM_FIN_25, PERM_FIN_26, PERM_FIN_30</description>
+    <displayName>Finanzrevision</displayName>
+    <inducement id="1">
+      <targetRef oid="5e501234-f89b-5211-892d-d76007e98229" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="2">
+      <targetRef oid="147e4e2f-44b8-5e6a-b404-2a168a4ee4b8" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="3">
+      <targetRef oid="9416ae91-d4d1-58de-92ce-b3c36cdc407b" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="4">
+      <targetRef oid="a7326722-04db-5ab6-9ce4-0f2bd89a5f0e" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <requestable>true</requestable>
+  </role>
+  <role oid="8fcf34d1-6274-5c63-add5-c024e6b1af17">
+    <name>BR_HR_01</name>
+    <description>Fachrolle: PERM_HR_11, PERM_HR_12, PERM_HR_13, PERM_HR_14</description>
+    <displayName>HR Recruiter</displayName>
+    <inducement id="1">
+      <targetRef oid="7cf324a2-8e78-5d7c-abf6-1b553a4629a6" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="2">
+      <targetRef oid="dc9d8c6b-4f27-5af1-8c15-a9b93ee6fdcf" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="3">
+      <targetRef oid="63fc444b-cc0b-5f13-8fae-d327ff4d7c1e" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="4">
+      <targetRef oid="4e963970-41ab-57f5-a9a0-672f94c9f82c" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <requestable>true</requestable>
+  </role>
+  <role oid="c0071590-593e-5fca-8726-ce7490f635cc">
+    <name>BR_HR_02</name>
+    <description>Fachrolle: PERM_HR_01, PERM_HR_03, PERM_HR_05, PERM_HR_07, PERM_HR_09, PERM_HR_18, PERM_HR_22, PERM_HR_24, PERM_HR_26, PERM_HR_28</description>
+    <displayName>HR Sachbearbeiter</displayName>
+    <inducement id="1">
+      <targetRef oid="adc75552-a388-573c-a94c-6299fa969f86" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="2">
+      <targetRef oid="08161484-a779-50ea-879b-7e8fb50980b8" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="3">
+      <targetRef oid="c75ee995-fe76-5b4b-b494-e9b2dd72073b" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="4">
+      <targetRef oid="e11181fd-5bc9-5ef3-9132-89d9c5c0f0b3" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="5">
+      <targetRef oid="622d1b27-6cb9-5562-be74-16f79352b6cc" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="6">
+      <targetRef oid="5138ce92-ffc2-5f41-8928-f19e45589619" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="7">
+      <targetRef oid="c5c44919-c186-5ee0-bd3e-34259728b6f1" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="8">
+      <targetRef oid="5d57137b-c4e1-52a8-ada3-23c4aaec84e9" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="9">
+      <targetRef oid="b709aa14-bab0-5953-83c8-5c234edb7b97" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="10">
+      <targetRef oid="79f6dc14-5c72-5711-8c98-9e4d5d12e0d5" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <requestable>true</requestable>
+  </role>
+  <role oid="acfdeac1-e6b2-5130-be1d-408840466295">
+    <name>BR_HR_03</name>
+    <description>Fachrolle: PERM_HR_15, PERM_HR_16, PERM_HR_17</description>
+    <displayName>HR Weiterbildung</displayName>
+    <inducement id="1">
+      <targetRef oid="14ef682b-fadb-59e8-85e8-4a3c1c8ef44b" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="2">
+      <targetRef oid="15682c3d-e5ac-570c-b786-6c2fd68e62dc" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="3">
+      <targetRef oid="5bf00c25-ee85-58f0-82a0-3cbd012b0aad" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <requestable>true</requestable>
+  </role>
+  <role oid="3cb63646-1909-52fe-8141-3ecf7bc4c7a7">
+    <name>BR_HR_04</name>
+    <description>Fachrolle: PERM_HR_18, PERM_HR_19, PERM_HR_28</description>
+    <displayName>HR Onboarding</displayName>
+    <inducement id="1">
+      <targetRef oid="5138ce92-ffc2-5f41-8928-f19e45589619" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="2">
+      <targetRef oid="76f2424f-bf01-5474-b125-60f069fa6a44" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="3">
+      <targetRef oid="79f6dc14-5c72-5711-8c98-9e4d5d12e0d5" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <requestable>true</requestable>
+  </role>
+  <role oid="25170485-e0cb-5fce-a6dd-0500b2632592">
+    <name>BR_HR_05</name>
+    <description>Fachrolle: PERM_HR_20, PERM_HR_21</description>
+    <displayName>HR Offboarding</displayName>
+    <inducement id="1">
+      <targetRef oid="027cb445-e66e-5015-a8f0-cefb7496c851" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <inducement id="2">
+      <targetRef oid="f0a0a49f-d679-5d84-b1d7-35e40a7a8019" type="c:RoleType" relation="org:default"/>
+    </inducement>
+    <requestable>true</requestable>
+  </role>
 </objects>

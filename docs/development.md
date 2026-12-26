@@ -121,3 +121,17 @@ Passwoerter fuer interaktive Testbenutzer und deren
 TOTP-Registrierung erfolgen separat. Client-Secrets
 werden waehrend der Initialisierung bezogen und nicht
 im Repository gespeichert.
+
+
+## Erweitertes IAM-Datenmodell generieren
+
+Aus dem Verzeichnis app:
+
+```bash
+python3 scripts/generate-catalog.py
+python3 scripts/generate-organization.py
+python3 scripts/validate-iam.py
+```
+
+Katalog und Organisationsmodell sind versioniert.
+Die vollständige Integration erfolgt über setup-iam.sh.

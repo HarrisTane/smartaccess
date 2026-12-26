@@ -295,4 +295,12 @@
     </authorization>
     <requestable>false</requestable>
   </role>
+  <c:role xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" oid="b1b7acda-da01-5e3d-af6a-ed8807a379ad">
+    <c:name>SMARTACCESS_MANAGER</c:name>
+    <c:description>Organisatorische Genehmigung</c:description>
+    <c:inducement id="1">
+      <c:targetRef oid="60a5ee90-b974-46ab-8c26-d53b774faa18" type="c:RoleType" relation="org:default"/>
+    </c:inducement>
+    <c:requestable>false</c:requestable>
+  </c:role>
 </objects>

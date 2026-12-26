@@ -208,3 +208,14 @@ Alternative Anmeldewege sind vor der Sicherheitsabnahme zu prüfen.
 | Technischer Superuser fuer lokale Anmeldewege | Administrativer Wiederherstellungszugang |
 | Exakte OIDC-Redirect-URI | Vermeidung unnoetig breiter Redirect-Freigaben |
 | Fachrollenzuweisung bis Phase 9 eingeschraenkt | Keine Vergabe ohne Genehmigungsworkflow |
+
+
+## Erweiterung des IAM-Zielmodells
+
+- 90 atomare Einzelberechtigungen und 15 Fachrollen.
+- Vier Anwendungsrollen einschließlich MANAGER.
+- Native Organisationshierarchie in midPoint.
+- Rollenoptimierung ab 80 Prozent.
+- Zweistufige Genehmigung mit Vier-Augen-Prinzip.
+- Keine automatische Erweiterung beantragter Rechte
+  ohne ausdrückliche Genehmigung.

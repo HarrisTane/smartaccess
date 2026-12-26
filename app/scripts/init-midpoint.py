@@ -233,6 +233,14 @@ def main():
         "role"
     )
 
+    print("=== Organisationsstruktur ===")
+
+    import_file(
+        "midpoint/organization/smartaccess-orgs.xml",
+        "orgs",
+        "org"
+    )
+
     print("=== Testidentitaeten ===")
 
     import_file(
@@ -329,7 +337,7 @@ def main():
 
     expected = objects(fixtures, "user")
 
-    assert len(expected) == 13
+    assert len(expected) == 16
 
     for attempt in range(60):
         links = []
@@ -347,10 +355,10 @@ def main():
             if len(refs) == 1:
                 links.append(refs[0])
 
-        print(f"Kontenverknuepfung: {len(links)}/13")
+        print(f"Kontenverknuepfung: {len(links)}/16")
 
-        if len(links) == 13:
-            assert len(set(links)) == 13
+        if len(links) == 16:
+            assert len(set(links)) == 16
             break
 
         time.sleep(5)
@@ -360,7 +368,7 @@ def main():
             "Kontenverknuepfung nicht vollstaendig"
         )
 
-    print("OK: 13 eindeutige Kontenverknuepfungen")
+    print("OK: 16 eindeutige Kontenverknuepfungen")
 
     print("=== OIDC-Sicherheitsrichtlinie ===")
 

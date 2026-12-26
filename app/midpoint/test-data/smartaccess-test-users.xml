@@ -3,360 +3,450 @@
   <user xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="4e661e55-087f-4889-835c-ae179fec0a90">
     <name>finance-deputy01</name>
     <extension xmlns:gen766="https://smartaccess.example/schema/identity">
-        <gen766:identityId>877918a3-ccae-4b4a-9667-827902472e3d</gen766:identityId>
+      <gen766:identityId>877918a3-ccae-4b4a-9667-827902472e3d</gen766:identityId>
     </extension>
     <assignment id="2">
-        <targetRef oid="a003f080-f699-42fc-ab48-4f381c51e6b2" relation="org:default" type="c:RoleType"/>
-        <activation>
-            <effectiveStatus>enabled</effectiveStatus>
-        </activation>
+      <targetRef oid="a003f080-f699-42fc-ab48-4f381c51e6b2" relation="org:default" type="c:RoleType"/>
+      <activation>
+        <effectiveStatus>enabled</effectiveStatus>
+      </activation>
+    </assignment>
+    <assignment id="3">
+      <targetRef oid="9e09a423-9de6-5856-873d-0fc8634d4700" type="c:OrgType" relation="org:default"/>
     </assignment>
     <activation>
-        <effectiveStatus>enabled</effectiveStatus>
-        <enableTimestamp>2026-12-13T15:44:56.962Z</enableTimestamp>
+      <effectiveStatus>enabled</effectiveStatus>
+      <enableTimestamp>2026-12-13T15:44:56.962Z</enableTimestamp>
     </activation>
     <emailAddress>finance-deputy01@smartaccess.test</emailAddress>
     <fullName>Finance Deputy 01</fullName>
     <givenName>Finance</givenName>
     <familyName>Deputy 01</familyName>
-</user>
+  </user>
   <user xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="b9d091f0-ac89-43d0-b40c-18aaa07f4463">
     <name>finance-deputy02</name>
     <extension xmlns:gen766="https://smartaccess.example/schema/identity">
-        <gen766:identityId>73469bf7-0a26-4e0d-a198-27c553b27acf</gen766:identityId>
+      <gen766:identityId>73469bf7-0a26-4e0d-a198-27c553b27acf</gen766:identityId>
     </extension>
     <assignment id="2">
-        <targetRef oid="a003f080-f699-42fc-ab48-4f381c51e6b2" relation="org:default" type="c:RoleType"/>
-        <activation>
-            <effectiveStatus>enabled</effectiveStatus>
-        </activation>
+      <targetRef oid="a003f080-f699-42fc-ab48-4f381c51e6b2" relation="org:default" type="c:RoleType"/>
+      <activation>
+        <effectiveStatus>enabled</effectiveStatus>
+      </activation>
+    </assignment>
+    <assignment id="3">
+      <targetRef oid="9e09a423-9de6-5856-873d-0fc8634d4700" type="c:OrgType" relation="org:default"/>
     </assignment>
     <activation>
-        <effectiveStatus>enabled</effectiveStatus>
-        <enableTimestamp>2026-12-13T15:44:56.974Z</enableTimestamp>
+      <effectiveStatus>enabled</effectiveStatus>
+      <enableTimestamp>2026-12-13T15:44:56.974Z</enableTimestamp>
     </activation>
     <emailAddress>finance-deputy02@smartaccess.test</emailAddress>
     <fullName>Finance Deputy 02</fullName>
     <givenName>Finance</givenName>
     <familyName>Deputy 02</familyName>
-</user>
+  </user>
   <user xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="c47121c8-222d-4488-a4cb-393bc39f45ad">
     <name>finance-primary</name>
     <extension xmlns:gen766="https://smartaccess.example/schema/identity">
-        <gen766:identityId>9cfde889-a2c8-4ebd-8ca0-54a43a9ca78f</gen766:identityId>
+      <gen766:identityId>9cfde889-a2c8-4ebd-8ca0-54a43a9ca78f</gen766:identityId>
     </extension>
     <assignment id="2">
-        <targetRef oid="a003f080-f699-42fc-ab48-4f381c51e6b2" relation="org:default" type="c:RoleType"/>
-        <activation>
-            <effectiveStatus>enabled</effectiveStatus>
-        </activation>
+      <targetRef oid="a003f080-f699-42fc-ab48-4f381c51e6b2" relation="org:default" type="c:RoleType"/>
+      <activation>
+        <effectiveStatus>enabled</effectiveStatus>
+      </activation>
+    </assignment>
+    <assignment id="3">
+      <targetRef oid="9e09a423-9de6-5856-873d-0fc8634d4700" type="c:OrgType" relation="org:default"/>
     </assignment>
     <activation>
-        <effectiveStatus>enabled</effectiveStatus>
-        <enableTimestamp>2026-12-13T15:44:56.948Z</enableTimestamp>
+      <effectiveStatus>enabled</effectiveStatus>
+      <enableTimestamp>2026-12-13T15:44:56.948Z</enableTimestamp>
     </activation>
     <emailAddress>finance-primary@smartaccess.test</emailAddress>
     <fullName>Finance Primary</fullName>
     <givenName>Finance</givenName>
     <familyName>Primary</familyName>
-</user>
+  </user>
   <user xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="270b1d2f-b08d-4bad-8f80-f91c01ce8808">
     <name>hr-deputy01</name>
     <extension xmlns:gen766="https://smartaccess.example/schema/identity">
-        <gen766:identityId>74a71d0e-c88e-47c8-81e9-163f03b07d65</gen766:identityId>
+      <gen766:identityId>74a71d0e-c88e-47c8-81e9-163f03b07d65</gen766:identityId>
     </extension>
     <assignment id="2">
-        <targetRef oid="a003f080-f699-42fc-ab48-4f381c51e6b2" relation="org:default" type="c:RoleType"/>
-        <activation>
-            <effectiveStatus>enabled</effectiveStatus>
-        </activation>
+      <targetRef oid="a003f080-f699-42fc-ab48-4f381c51e6b2" relation="org:default" type="c:RoleType"/>
+      <activation>
+        <effectiveStatus>enabled</effectiveStatus>
+      </activation>
+    </assignment>
+    <assignment id="3">
+      <targetRef oid="b94e50bb-c7e8-5f37-b5c8-4db5fd541680" type="c:OrgType" relation="org:default"/>
     </assignment>
     <activation>
-        <effectiveStatus>enabled</effectiveStatus>
-        <enableTimestamp>2026-12-13T15:44:56.998Z</enableTimestamp>
+      <effectiveStatus>enabled</effectiveStatus>
+      <enableTimestamp>2026-12-13T15:44:56.998Z</enableTimestamp>
     </activation>
     <emailAddress>hr-deputy01@smartaccess.test</emailAddress>
     <fullName>HR Deputy 01</fullName>
     <givenName>HR</givenName>
     <familyName>Deputy 01</familyName>
-</user>
+  </user>
   <user xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="f26af7d4-8a4b-478e-8844-11bc4692d4b7">
     <name>hr-deputy02</name>
     <extension xmlns:gen766="https://smartaccess.example/schema/identity">
-        <gen766:identityId>12427d0d-68c5-4954-a833-8ccea0b76a61</gen766:identityId>
+      <gen766:identityId>12427d0d-68c5-4954-a833-8ccea0b76a61</gen766:identityId>
     </extension>
     <assignment id="2">
-        <targetRef oid="a003f080-f699-42fc-ab48-4f381c51e6b2" relation="org:default" type="c:RoleType"/>
-        <activation>
-            <effectiveStatus>enabled</effectiveStatus>
-        </activation>
+      <targetRef oid="a003f080-f699-42fc-ab48-4f381c51e6b2" relation="org:default" type="c:RoleType"/>
+      <activation>
+        <effectiveStatus>enabled</effectiveStatus>
+      </activation>
+    </assignment>
+    <assignment id="3">
+      <targetRef oid="b94e50bb-c7e8-5f37-b5c8-4db5fd541680" type="c:OrgType" relation="org:default"/>
     </assignment>
     <activation>
-        <effectiveStatus>enabled</effectiveStatus>
-        <enableTimestamp>2026-12-13T15:44:57.010Z</enableTimestamp>
+      <effectiveStatus>enabled</effectiveStatus>
+      <enableTimestamp>2026-12-13T15:44:57.010Z</enableTimestamp>
     </activation>
     <emailAddress>hr-deputy02@smartaccess.test</emailAddress>
     <fullName>HR Deputy 02</fullName>
     <givenName>HR</givenName>
     <familyName>Deputy 02</familyName>
-</user>
+  </user>
   <user xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="6cd93274-572c-4744-a962-bde222d112e1">
     <name>hr-primary</name>
     <extension xmlns:gen766="https://smartaccess.example/schema/identity">
-        <gen766:identityId>7195a041-baf6-4b1e-aaf0-a97a225c91f6</gen766:identityId>
+      <gen766:identityId>7195a041-baf6-4b1e-aaf0-a97a225c91f6</gen766:identityId>
     </extension>
     <assignment id="2">
-        <targetRef oid="a003f080-f699-42fc-ab48-4f381c51e6b2" relation="org:default" type="c:RoleType"/>
-        <activation>
-            <effectiveStatus>enabled</effectiveStatus>
-        </activation>
+      <targetRef oid="a003f080-f699-42fc-ab48-4f381c51e6b2" relation="org:default" type="c:RoleType"/>
+      <activation>
+        <effectiveStatus>enabled</effectiveStatus>
+      </activation>
+    </assignment>
+    <assignment id="3">
+      <targetRef oid="b94e50bb-c7e8-5f37-b5c8-4db5fd541680" type="c:OrgType" relation="org:default"/>
     </assignment>
     <activation>
-        <effectiveStatus>enabled</effectiveStatus>
-        <enableTimestamp>2026-12-13T15:44:56.986Z</enableTimestamp>
+      <effectiveStatus>enabled</effectiveStatus>
+      <enableTimestamp>2026-12-13T15:44:56.986Z</enableTimestamp>
     </activation>
     <emailAddress>hr-primary@smartaccess.test</emailAddress>
     <fullName>HR Primary</fullName>
     <givenName>HR</givenName>
     <familyName>Primary</familyName>
-</user>
+  </user>
   <user xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="18e1163d-0e37-4240-bf7b-9b024124692d">
     <name>it-deputy01</name>
     <extension xmlns:gen766="https://smartaccess.example/schema/identity">
-        <gen766:identityId>b3da54a0-626e-47cf-a1d7-c195a0da71f0</gen766:identityId>
+      <gen766:identityId>b3da54a0-626e-47cf-a1d7-c195a0da71f0</gen766:identityId>
     </extension>
     <assignment id="2">
-        <targetRef oid="a003f080-f699-42fc-ab48-4f381c51e6b2" relation="org:default" type="c:RoleType"/>
-        <activation>
-            <effectiveStatus>enabled</effectiveStatus>
-        </activation>
+      <targetRef oid="a003f080-f699-42fc-ab48-4f381c51e6b2" relation="org:default" type="c:RoleType"/>
+      <activation>
+        <effectiveStatus>enabled</effectiveStatus>
+      </activation>
+    </assignment>
+    <assignment id="3">
+      <targetRef oid="b29e020a-e457-5206-9c03-79cf5b48d07c" type="c:OrgType" relation="org:default"/>
     </assignment>
     <activation>
-        <effectiveStatus>enabled</effectiveStatus>
-        <enableTimestamp>2026-12-13T15:44:56.923Z</enableTimestamp>
+      <effectiveStatus>enabled</effectiveStatus>
+      <enableTimestamp>2026-12-13T15:44:56.923Z</enableTimestamp>
     </activation>
     <emailAddress>it-deputy01@smartaccess.test</emailAddress>
     <fullName>IT Deputy 01</fullName>
     <givenName>IT</givenName>
     <familyName>Deputy 01</familyName>
-</user>
+  </user>
   <user xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="1690087d-8ba0-44ec-b85f-f1095989ed62">
     <name>it-deputy02</name>
     <extension xmlns:gen766="https://smartaccess.example/schema/identity">
-        <gen766:identityId>239cc8cc-1698-40d1-9ef4-e0e831c6bd0c</gen766:identityId>
+      <gen766:identityId>239cc8cc-1698-40d1-9ef4-e0e831c6bd0c</gen766:identityId>
     </extension>
     <assignment id="2">
-        <targetRef oid="a003f080-f699-42fc-ab48-4f381c51e6b2" relation="org:default" type="c:RoleType"/>
-        <activation>
-            <effectiveStatus>enabled</effectiveStatus>
-        </activation>
+      <targetRef oid="a003f080-f699-42fc-ab48-4f381c51e6b2" relation="org:default" type="c:RoleType"/>
+      <activation>
+        <effectiveStatus>enabled</effectiveStatus>
+      </activation>
+    </assignment>
+    <assignment id="3">
+      <targetRef oid="b29e020a-e457-5206-9c03-79cf5b48d07c" type="c:OrgType" relation="org:default"/>
     </assignment>
     <activation>
-        <effectiveStatus>enabled</effectiveStatus>
-        <enableTimestamp>2026-12-13T15:44:56.936Z</enableTimestamp>
+      <effectiveStatus>enabled</effectiveStatus>
+      <enableTimestamp>2026-12-13T15:44:56.936Z</enableTimestamp>
     </activation>
     <emailAddress>it-deputy02@smartaccess.test</emailAddress>
     <fullName>IT Deputy 02</fullName>
     <givenName>IT</givenName>
     <familyName>Deputy 02</familyName>
-</user>
+  </user>
   <user xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="aeba87bd-14b7-4003-bd6c-5e4f324d122e">
     <name>it-primary</name>
     <extension xmlns:gen766="https://smartaccess.example/schema/identity">
-        <gen766:identityId>615feb99-6439-435e-8b12-88fe7480556b</gen766:identityId>
+      <gen766:identityId>615feb99-6439-435e-8b12-88fe7480556b</gen766:identityId>
     </extension>
     <assignment id="2">
-        <targetRef oid="a003f080-f699-42fc-ab48-4f381c51e6b2" relation="org:default" type="c:RoleType"/>
-        <activation>
-            <effectiveStatus>enabled</effectiveStatus>
-        </activation>
+      <targetRef oid="a003f080-f699-42fc-ab48-4f381c51e6b2" relation="org:default" type="c:RoleType"/>
+      <activation>
+        <effectiveStatus>enabled</effectiveStatus>
+      </activation>
+    </assignment>
+    <assignment id="3">
+      <targetRef oid="b29e020a-e457-5206-9c03-79cf5b48d07c" type="c:OrgType" relation="org:default"/>
     </assignment>
     <activation>
-        <effectiveStatus>enabled</effectiveStatus>
-        <enableTimestamp>2026-12-13T15:44:56.906Z</enableTimestamp>
-        <lockoutStatus>normal</lockoutStatus>
+      <effectiveStatus>enabled</effectiveStatus>
+      <enableTimestamp>2026-12-13T15:44:56.906Z</enableTimestamp>
+      <lockoutStatus>normal</lockoutStatus>
     </activation>
     <emailAddress>it-primary@smartaccess.test</emailAddress>
     <behavior>
-        <authentication id="7">
-            <lastSuccessfulLogin>
-                <timestamp>2026-12-13T17:55:18.160Z</timestamp>
-                <from>172.19.0.1</from>
-            </lastSuccessfulLogin>
-            <authenticationAttempt>
-                <sequenceIdentifier>smartaccess-oidc</sequenceIdentifier>
-                <moduleIdentifier>smartaccess-oidc</moduleIdentifier>
-                <lastSuccessfulAuthentication>
-                    <timestamp>2026-12-13T17:55:18.154Z</timestamp>
-                    <from>172.19.0.1</from>
-                </lastSuccessfulAuthentication>
-            </authenticationAttempt>
-            <sequenceIdentifier>smartaccess-oidc</sequenceIdentifier>
-        </authentication>
+      <authentication id="7">
+        <lastSuccessfulLogin>
+          <timestamp>2026-12-13T17:55:18.160Z</timestamp>
+          <from>172.19.0.1</from>
+        </lastSuccessfulLogin>
+        <authenticationAttempt>
+          <sequenceIdentifier>smartaccess-oidc</sequenceIdentifier>
+          <moduleIdentifier>smartaccess-oidc</moduleIdentifier>
+          <lastSuccessfulAuthentication>
+            <timestamp>2026-12-13T17:55:18.154Z</timestamp>
+            <from>172.19.0.1</from>
+          </lastSuccessfulAuthentication>
+        </authenticationAttempt>
+        <sequenceIdentifier>smartaccess-oidc</sequenceIdentifier>
+      </authentication>
     </behavior>
     <fullName>IT Primary</fullName>
     <givenName>IT</givenName>
     <familyName>Primary</familyName>
-</user>
+  </user>
   <user xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="8e292183-2028-45dd-9fb4-9476d18c6eee">
     <name>smartaccess-admin1</name>
     <extension xmlns:gen766="https://smartaccess.example/schema/identity">
-        <gen766:identityId>850757ec-d2bc-419d-b2c8-0aa545d533c2</gen766:identityId>
+      <gen766:identityId>850757ec-d2bc-419d-b2c8-0aa545d533c2</gen766:identityId>
     </extension>
     <assignment id="2">
-        <targetRef oid="e17a9a34-56c9-45eb-b72b-f24dbd40508d" relation="org:default" type="c:RoleType"/>
-        <activation>
-            <effectiveStatus>enabled</effectiveStatus>
-        </activation>
+      <targetRef oid="e17a9a34-56c9-45eb-b72b-f24dbd40508d" relation="org:default" type="c:RoleType"/>
+      <activation>
+        <effectiveStatus>enabled</effectiveStatus>
+      </activation>
     </assignment>
     <activation>
-        <effectiveStatus>enabled</effectiveStatus>
-        <enableTimestamp>2026-12-13T15:44:57.022Z</enableTimestamp>
-        <lockoutStatus>normal</lockoutStatus>
+      <effectiveStatus>enabled</effectiveStatus>
+      <enableTimestamp>2026-12-13T15:44:57.022Z</enableTimestamp>
+      <lockoutStatus>normal</lockoutStatus>
     </activation>
     <emailAddress>smartaccess-admin1@smartaccess.test</emailAddress>
     <behavior>
-        <authentication id="7">
-            <lastSuccessfulLogin>
-                <timestamp>2026-12-13T17:54:17.225Z</timestamp>
-                <from>172.19.0.1</from>
-            </lastSuccessfulLogin>
-            <previousSuccessfulLogin>
-                <timestamp>2026-12-13T17:53:49.815Z</timestamp>
-                <from>172.19.0.1</from>
-            </previousSuccessfulLogin>
-            <authenticationAttempt>
-                <sequenceIdentifier>smartaccess-oidc</sequenceIdentifier>
-                <moduleIdentifier>smartaccess-oidc</moduleIdentifier>
-                <lastSuccessfulAuthentication>
-                    <timestamp>2026-12-13T17:54:17.220Z</timestamp>
-                    <from>172.19.0.1</from>
-                </lastSuccessfulAuthentication>
-            </authenticationAttempt>
-            <sequenceIdentifier>smartaccess-oidc</sequenceIdentifier>
-        </authentication>
+      <authentication id="7">
+        <lastSuccessfulLogin>
+          <timestamp>2026-12-13T17:54:17.225Z</timestamp>
+          <from>172.19.0.1</from>
+        </lastSuccessfulLogin>
+        <previousSuccessfulLogin>
+          <timestamp>2026-12-13T17:53:49.815Z</timestamp>
+          <from>172.19.0.1</from>
+        </previousSuccessfulLogin>
+        <authenticationAttempt>
+          <sequenceIdentifier>smartaccess-oidc</sequenceIdentifier>
+          <moduleIdentifier>smartaccess-oidc</moduleIdentifier>
+          <lastSuccessfulAuthentication>
+            <timestamp>2026-12-13T17:54:17.220Z</timestamp>
+            <from>172.19.0.1</from>
+          </lastSuccessfulAuthentication>
+        </authenticationAttempt>
+        <sequenceIdentifier>smartaccess-oidc</sequenceIdentifier>
+      </authentication>
     </behavior>
     <fullName>SmartAccess Admin 1</fullName>
     <givenName>SmartAccess</givenName>
     <familyName>Admin 1</familyName>
-</user>
+  </user>
   <user xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="4df609eb-805e-4e38-85bc-daae1e89b688">
     <name>smartaccess-admin2</name>
     <extension xmlns:gen766="https://smartaccess.example/schema/identity">
-        <gen766:identityId>09398989-20eb-4095-91cc-a7a27156db73</gen766:identityId>
+      <gen766:identityId>09398989-20eb-4095-91cc-a7a27156db73</gen766:identityId>
     </extension>
     <assignment id="2">
-        <targetRef oid="e17a9a34-56c9-45eb-b72b-f24dbd40508d" relation="org:default" type="c:RoleType"/>
-        <activation>
-            <effectiveStatus>enabled</effectiveStatus>
-        </activation>
+      <targetRef oid="e17a9a34-56c9-45eb-b72b-f24dbd40508d" relation="org:default" type="c:RoleType"/>
+      <activation>
+        <effectiveStatus>enabled</effectiveStatus>
+      </activation>
     </assignment>
     <activation>
-        <effectiveStatus>enabled</effectiveStatus>
-        <enableTimestamp>2026-12-13T15:44:57.035Z</enableTimestamp>
+      <effectiveStatus>enabled</effectiveStatus>
+      <enableTimestamp>2026-12-13T15:44:57.035Z</enableTimestamp>
     </activation>
     <emailAddress>smartaccess-admin2@smartaccess.test</emailAddress>
     <fullName>SmartAccess Admin 2</fullName>
     <givenName>SmartAccess</givenName>
     <familyName>Admin 2</familyName>
-</user>
+  </user>
   <user xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="97f529ee-1d41-4225-9055-14535655570b">
     <name>user01</name>
     <extension xmlns:gen766="https://smartaccess.example/schema/identity">
-        <gen766:identityId>e23bd49c-f7c3-4eda-b2f5-a3a6c43b8fd9</gen766:identityId>
+      <gen766:identityId>e23bd49c-f7c3-4eda-b2f5-a3a6c43b8fd9</gen766:identityId>
     </extension>
     <assignment id="1">
-        <targetRef oid="00000000-0000-0000-0000-000000000702" relation="org:default" type="c:ArchetypeType"/>
-        <activation>
-            <effectiveStatus>enabled</effectiveStatus>
-        </activation>
+      <targetRef oid="00000000-0000-0000-0000-000000000702" relation="org:default" type="c:ArchetypeType"/>
+      <activation>
+        <effectiveStatus>enabled</effectiveStatus>
+      </activation>
     </assignment>
     <assignment id="7">
-        <targetRef oid="9937219d-abec-4d16-961f-2176fce3af1a" relation="org:default" type="c:RoleType"/>
-        <activation>
-            <effectiveStatus>enabled</effectiveStatus>
-        </activation>
+      <targetRef oid="9937219d-abec-4d16-961f-2176fce3af1a" relation="org:default" type="c:RoleType"/>
+      <activation>
+        <effectiveStatus>enabled</effectiveStatus>
+      </activation>
+    </assignment>
+    <assignment id="8">
+      <targetRef oid="b29e020a-e457-5206-9c03-79cf5b48d07c" type="c:OrgType" relation="org:default"/>
     </assignment>
     <archetypeRef oid="00000000-0000-0000-0000-000000000702" relation="org:default" type="c:ArchetypeType"/>
     <activation>
-        <administrativeStatus>enabled</administrativeStatus>
-        <effectiveStatus>enabled</effectiveStatus>
-        <disableTimestamp>2026-12-25T11:28:47.253Z</disableTimestamp>
-        <enableTimestamp>2026-12-25T11:29:37.737Z</enableTimestamp>
-        <lockoutStatus>normal</lockoutStatus>
+      <administrativeStatus>enabled</administrativeStatus>
+      <effectiveStatus>enabled</effectiveStatus>
+      <disableTimestamp>2026-12-25T11:28:47.253Z</disableTimestamp>
+      <enableTimestamp>2026-12-25T11:29:37.737Z</enableTimestamp>
+      <lockoutStatus>normal</lockoutStatus>
     </activation>
     <emailAddress>user01@smartaccess.test</emailAddress>
     <behavior>
-        <authentication id="14">
-            <failedLogins>0</failedLogins>
-            <lastSuccessfulLogin>
-                <timestamp>2026-12-21T16:44:20.797Z</timestamp>
-                <from>172.19.0.1</from>
-            </lastSuccessfulLogin>
-            <previousSuccessfulLogin>
-                <timestamp>2026-12-13T18:11:18.187Z</timestamp>
-                <from>172.19.0.1</from>
-            </previousSuccessfulLogin>
-            <lastFailedLogin>
-                <timestamp>2026-12-13T17:04:48.754Z</timestamp>
-                <from>172.19.0.1</from>
-            </lastFailedLogin>
-            <authenticationAttempt>
-                <sequenceIdentifier>smartaccess-oidc</sequenceIdentifier>
-                <moduleIdentifier>smartaccess-oidc</moduleIdentifier>
-                <lastSuccessfulAuthentication>
-                    <timestamp>2026-12-21T16:44:20.792Z</timestamp>
-                    <from>172.19.0.1</from>
-                </lastSuccessfulAuthentication>
-                <lastFailedAuthentication>
-                    <timestamp>2026-12-13T17:04:48.744Z</timestamp>
-                    <from>172.19.0.1</from>
-                </lastFailedAuthentication>
-                <failedAttempts>0</failedAttempts>
-            </authenticationAttempt>
-            <sequenceIdentifier>smartaccess-oidc</sequenceIdentifier>
-        </authentication>
-        <authentication id="15">
-            <failedLogins>1</failedLogins>
-            <lastFailedLogin>
-                <timestamp>2026-12-13T16:53:58.078Z</timestamp>
-                <from>172.19.0.1</from>
-            </lastFailedLogin>
-            <authenticationAttempt>
-                <sequenceIdentifier>admin-gui-default</sequenceIdentifier>
-                <moduleIdentifier>loginForm</moduleIdentifier>
-                <lastFailedAuthentication>
-                    <timestamp>2026-12-13T16:53:58.067Z</timestamp>
-                    <from>172.19.0.1</from>
-                </lastFailedAuthentication>
-                <failedAttempts>1</failedAttempts>
-            </authenticationAttempt>
-            <sequenceIdentifier>admin-gui-default</sequenceIdentifier>
-        </authentication>
+      <authentication id="14">
+        <failedLogins>0</failedLogins>
+        <lastSuccessfulLogin>
+          <timestamp>2026-12-21T16:44:20.797Z</timestamp>
+          <from>172.19.0.1</from>
+        </lastSuccessfulLogin>
+        <previousSuccessfulLogin>
+          <timestamp>2026-12-13T18:11:18.187Z</timestamp>
+          <from>172.19.0.1</from>
+        </previousSuccessfulLogin>
+        <lastFailedLogin>
+          <timestamp>2026-12-13T17:04:48.754Z</timestamp>
+          <from>172.19.0.1</from>
+        </lastFailedLogin>
+        <authenticationAttempt>
+          <sequenceIdentifier>smartaccess-oidc</sequenceIdentifier>
+          <moduleIdentifier>smartaccess-oidc</moduleIdentifier>
+          <lastSuccessfulAuthentication>
+            <timestamp>2026-12-21T16:44:20.792Z</timestamp>
+            <from>172.19.0.1</from>
+          </lastSuccessfulAuthentication>
+          <lastFailedAuthentication>
+            <timestamp>2026-12-13T17:04:48.744Z</timestamp>
+            <from>172.19.0.1</from>
+          </lastFailedAuthentication>
+          <failedAttempts>0</failedAttempts>
+        </authenticationAttempt>
+        <sequenceIdentifier>smartaccess-oidc</sequenceIdentifier>
+      </authentication>
+      <authentication id="15">
+        <failedLogins>1</failedLogins>
+        <lastFailedLogin>
+          <timestamp>2026-12-13T16:53:58.078Z</timestamp>
+          <from>172.19.0.1</from>
+        </lastFailedLogin>
+        <authenticationAttempt>
+          <sequenceIdentifier>admin-gui-default</sequenceIdentifier>
+          <moduleIdentifier>loginForm</moduleIdentifier>
+          <lastFailedAuthentication>
+            <timestamp>2026-12-13T16:53:58.067Z</timestamp>
+            <from>172.19.0.1</from>
+          </lastFailedAuthentication>
+          <failedAttempts>1</failedAttempts>
+        </authenticationAttempt>
+        <sequenceIdentifier>admin-gui-default</sequenceIdentifier>
+      </authentication>
     </behavior>
     <fullName>Test User 01</fullName>
     <displayName>Test User 01</displayName>
     <givenName>Test</givenName>
     <familyName>User 01</familyName>
-</user>
+  </user>
   <user xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="11a4ff99-e25e-4348-800d-6ef5201117a4">
     <name>user02</name>
     <extension xmlns:gen766="https://smartaccess.example/schema/identity">
-        <gen766:identityId>c0b34f84-f28c-469f-a870-e746413c7b65</gen766:identityId>
+      <gen766:identityId>c0b34f84-f28c-469f-a870-e746413c7b65</gen766:identityId>
     </extension>
     <assignment id="2">
-        <targetRef oid="9937219d-abec-4d16-961f-2176fce3af1a" relation="org:default" type="c:RoleType"/>
-        <activation>
-            <effectiveStatus>enabled</effectiveStatus>
-        </activation>
+      <targetRef oid="9937219d-abec-4d16-961f-2176fce3af1a" relation="org:default" type="c:RoleType"/>
+      <activation>
+        <effectiveStatus>enabled</effectiveStatus>
+      </activation>
+    </assignment>
+    <assignment id="3">
+      <targetRef oid="9e09a423-9de6-5856-873d-0fc8634d4700" type="c:OrgType" relation="org:default"/>
     </assignment>
     <activation>
-        <effectiveStatus>enabled</effectiveStatus>
-        <enableTimestamp>2026-12-13T15:44:56.861Z</enableTimestamp>
+      <effectiveStatus>enabled</effectiveStatus>
+      <enableTimestamp>2026-12-13T15:44:56.861Z</enableTimestamp>
     </activation>
     <emailAddress>user02@smartaccess.test</emailAddress>
     <fullName>Test User 02</fullName>
     <givenName>Test</givenName>
     <familyName>User 02</familyName>
-</user>
+  </user>
+  <c:user xmlns:sa="https://smartaccess.example/schema/identity" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" oid="fd291312-1c06-5b31-9b35-0bb3dabaa4e3">
+    <c:name>it-manager</c:name>
+    <c:extension>
+      <sa:identityId>29a5d3df-1e8d-4c93-ad2b-04f8442f67fb</sa:identityId>
+    </c:extension>
+    <c:assignment id="1">
+      <c:targetRef oid="b1b7acda-da01-5e3d-af6a-ed8807a379ad" type="c:RoleType" relation="org:default"/>
+    </c:assignment>
+    <assignment id="2">
+      <targetRef oid="b29e020a-e457-5206-9c03-79cf5b48d07c" type="c:OrgType" relation="org:manager"/>
+    </assignment>
+    <c:activation>
+      <c:administrativeStatus>enabled</c:administrativeStatus>
+    </c:activation>
+    <c:emailAddress>it-manager@smartaccess.test</c:emailAddress>
+    <c:fullName>IT Manager</c:fullName>
+    <c:givenName>IT</c:givenName>
+    <c:familyName>Manager</c:familyName>
+  </c:user>
+  <c:user xmlns:sa="https://smartaccess.example/schema/identity" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" oid="605bf585-2177-5035-ae10-e7a8e6f3b26e">
+    <c:name>finance-manager</c:name>
+    <c:extension>
+      <sa:identityId>ad67e0e4-1787-4288-a38b-0ff4acbe158b</sa:identityId>
+    </c:extension>
+    <c:assignment id="1">
+      <c:targetRef oid="b1b7acda-da01-5e3d-af6a-ed8807a379ad" type="c:RoleType" relation="org:default"/>
+    </c:assignment>
+    <assignment id="2">
+      <targetRef oid="9e09a423-9de6-5856-873d-0fc8634d4700" type="c:OrgType" relation="org:manager"/>
+    </assignment>
+    <c:activation>
+      <c:administrativeStatus>enabled</c:administrativeStatus>
+    </c:activation>
+    <c:emailAddress>finance-manager@smartaccess.test</c:emailAddress>
+    <c:fullName>Finance Manager</c:fullName>
+    <c:givenName>Finance</c:givenName>
+    <c:familyName>Manager</c:familyName>
+  </c:user>
+  <c:user xmlns:sa="https://smartaccess.example/schema/identity" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" oid="ca770eda-b9c2-592a-98c9-d622b1fa99d5">
+    <c:name>hr-manager</c:name>
+    <c:extension>
+      <sa:identityId>1b37eeec-367d-4385-b851-5eae07ff429f</sa:identityId>
+    </c:extension>
+    <c:assignment id="1">
+      <c:targetRef oid="b1b7acda-da01-5e3d-af6a-ed8807a379ad" type="c:RoleType" relation="org:default"/>
+    </c:assignment>
+    <assignment id="2">
+      <targetRef oid="b94e50bb-c7e8-5f37-b5c8-4db5fd541680" type="c:OrgType" relation="org:manager"/>
+    </assignment>
+    <c:activation>
+      <c:administrativeStatus>enabled</c:administrativeStatus>
+    </c:activation>
+    <c:emailAddress>hr-manager@smartaccess.test</c:emailAddress>
+    <c:fullName>HR Manager</c:fullName>
+    <c:givenName>HR</c:givenName>
+    <c:familyName>Manager</c:familyName>
+  </c:user>
 </objects>

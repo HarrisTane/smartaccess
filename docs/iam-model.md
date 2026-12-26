@@ -2,100 +2,105 @@
 
 ## Anwendungsrollen
 
-| Keycloak | midPoint | Aufgabe |
+| Keycloak | midPoint | Verantwortung |
 |---|---|---|
 | USER | SMARTACCESS_USER | Zugriffsanträge |
-| APPROVER | SMARTACCESS_APPROVER | Genehmigungen |
-| ADMIN | SMARTACCESS_ADMIN | IAM-Verwaltung |
+| MANAGER | SMARTACCESS_MANAGER | Organisatorische Genehmigung |
+| APPROVER | SMARTACCESS_APPROVER | Fachliche Genehmigung |
+| ADMIN | SMARTACCESS_ADMIN | Eingeschränkte IAM-Verwaltung |
 
-Anwendungsrollen sind nicht selbst beantragbar und
-vergeben keine automatischen Fachberechtigungen.
+Alle vier Anwendungsrollen erben die technische Basisrolle
+SMARTACCESS_SELF_SERVICE. Anwendungsrollen sind nicht
+selbst beantragbar und vergeben keine Fachberechtigungen.
 
-Keycloak verwendet die Gruppen Users, Approvers und
-Admins unter `/SmartAccess`. Approvers enthält IT,
-Finance und HR mit jeweils Primary und Deputies.
+Genehmigungsautorisierungen werden erst in Phase 9 aktiviert.
 
-## Fachrollen
+## Berechtigungskatalog und hierarchisches RBAC
 
-| Rolle | Bereich |
+| Bereich | Einzelberechtigungen | Fachrollen |
+|---|---:|---:|
+| IT | 30 | 5 |
+| Finanzen | 30 | 5 |
+| Personal | 30 | 5 |
+| Gesamt | 90 | 15 |
+
+Einzelberechtigungen repräsentieren simulierte Lizenzen,
+Anwendungen, Ordner und Datenzugriffe. Fachrollen bündeln
+Einzelberechtigungen über midPoint-Inducements.
+
+Der zentrale Katalog befindet sich unter
+app/midpoint/catalog/catalog.json.
+
+Die generierten Rollen besitzen deterministische OIDs.
+Es entstehen keine echten Lizenzkosten.
+
+## Organisation
+
+Die native midPoint-Organisationshierarchie umfasst eine
+übergeordnete Organisation und drei Teams.
+
+| Team | Teamleiter |
 |---|---|
-| ACCESS_IT | IT |
-| ACCESS_FINANCE | Finanzen |
-| ACCESS_HR | Personal |
+| IT | it-manager |
+| Finanzen | finance-manager |
+| Personal | hr-manager |
 
-Zielmodell: eine Genehmigungsstufe je Bereich,
-ein Hauptgenehmiger und zwei bis drei Stellvertreter.
-Selbstgenehmigungen sind ausgeschlossen.
+Organisatorische Zuständigkeit und fachliche
+Genehmigungsberechtigung sind voneinander getrennt.
 
-Die technische Durchsetzung folgt in Phase 9,
-die zeitlich begrenzte Vergabe in Phase 10.
+Die Organisation wird unter
+app/midpoint/organization/organization.json definiert.
 
-## Identitäten
+## Fachliche Regeln
 
-Die identityId ist eine gemeinsame UUID v4 in
-Keycloak und midPoint.
+| ID | Regel | Anforderung |
+|---|---|---|
+| R01 | RBAC | Anwendungsrollen, Fachrollen und Einzelberechtigungen trennen. |
+| R02 | Organisation und Katalog | Eindeutige Zuständigkeiten und Berechtigungsmetadaten. |
+| R03 | Anträge | Einzelberechtigungen und Fachrollen mit Begründung beantragen. |
+| R04 | Gültigkeit | Befristete Zuweisungen und erneute Genehmigung bei Verlängerung. |
+| R05 | Rollenoptimierung | Ab 80 Prozent Abdeckung Fachrolle empfehlen; Zusatzrechte ausdrücklich genehmigen. |
+| R06 | Genehmigung | Zwei aufeinanderfolgende Stufen: Teamleiter und Fachgenehmiger. |
+| R07 | Stellvertretung | Autorisierte, zeitlich begrenzte Stellvertretung. |
+| R08 | SoD | Selbstgenehmigungsverbot, unterschiedliche Genehmiger, Bereichstrennung und Least Privilege. |
+| R09 | Provisionierung | Nur genehmigte Rechte vergeben; Mehrfachzuweisungen berücksichtigen. |
+| R10 | Auditierung | Anträge, Empfehlungen, Entscheidungen und Berechtigungsänderungen nachvollziehbar protokollieren. |
 
-Benutzer können sie in Keycloak nicht selbst bearbeiten.
-Die systemweite Erzwingung von Eindeutigkeit und
-Unveränderlichkeit ist noch nicht nachgewiesen.
+Die technische Workflow-Durchsetzung folgt in Phase 9.
+Konkrete Gültigkeitsgrenzen und statische SoD-Konflikte
+werden vor der Workflow-Implementierung festgelegt.
 
-## Integration
+## Identitäten und Integration
 
-| Client | Zweck |
-|---|---|
-| midpoint | OIDC mit identityId-Claim |
-| midpoint-provisioning | Konten-Provisionierung |
+16 synthetische Testidentitäten:
 
-Resource: `SmartAccess-Keycloak`.
+- 2 USER
+- 3 MANAGER
+- 9 APPROVER
+- 2 ADMIN
 
-Übertragen werden Benutzername, Vorname, Nachname,
-E-Mail, identityId und Kontostatus.
+Keycloak und midPoint verwenden eine gemeinsame UUID v4
+als identityId. Die systemweite Erzwingung von Eindeutigkeit
+und Unveränderlichkeit bleibt gesondert nachzuweisen.
 
-## Testidentitäten
+Keycloak übernimmt SSO, OIDC und MFA.
+midPoint verwaltet Identitäten, Organisationen und Rollen.
 
-13 synthetische Benutzer: zwei Antragsteller,
-drei Hauptgenehmiger, sechs Stellvertreter und
-zwei Administratoren.
+Die Resource SmartAccess-Keycloak verwendet den
+gepatchten OpenStandia Connector 2.0.0.
 
-Konfiguration: `app/keycloak/test-data/` und
-`app/midpoint/test-data/`.
+## Abgrenzung der Phasen
 
-## Lokale Testergebnisse
+- Phase 8: Identitäts-, Organisations- und Rollenmodell.
+- Phase 9: Self-Service, 80-Prozent-Rollenoptimierung,
+  zweistufige Genehmigung und technische SoD-Durchsetzung.
+- Phase 10: Zielberechtigungen provisionieren, konsolidieren
+  und nach Ablauf automatisch entziehen.
 
-| Test | Ergebnis |
-|---|---|
-| OIDC-Anmeldung | Bestanden |
-| UUID-Korrelation | 13/13 |
-| Kontenverknüpfung | 13/13 |
-| Attribut-Provisionierung | Bestanden |
-| Deaktivierung und Reaktivierung | Bestanden |
-| Kontoerstellung über Projection | Bestanden |
-| Kontolöschung | Bestanden |
-| Automatisierter Connector-Neubau | Bestanden |
+## Implementierungsstand
 
-Offen: rollenbasierte Kontoerstellung, Gruppen-
-Provisionierung, fachliche Autorisierung und
-Neuinstallation aus den Exportvorlagen.
+Das erweiterte Datenmodell wurde am 26.12.2026
+in einer isolierten Neuinstallation erfolgreich getestet.
 
-## Technische Self-Service-Basisrolle
-
-Die drei SmartAccess-Anwendungsrollen erben die gemeinsame
-technische Rolle `SMARTACCESS_SELF_SERVICE`.
-
-Die Basisrolle ist nicht bestellbar und wird nicht direkt
-an Benutzer vergeben. Sie ersetzt die Vererbung der
-integrierten midPoint-Rolle `End user`.
-
-Gemeinsame Autorisierungen:
-
-- Eigenes Profil und eigene Konten lesen.
-- Eigene Antraege und zugehoerige Informationen lesen.
-- Keine lokale Passwortaenderung.
-- Keine selbststaendige Fachrollenzuweisung.
-
-Die anwendungsspezifischen ADMIN-Autorisierungen bleiben
-in `SMARTACCESS_ADMIN` definiert.
-
-Die drei fachlichen Anwendungsrollen bleiben unveraendert.
-Die Antrags- und Genehmigungsfunktion wird in Phase 9
-freigegeben und abgesichert.
+Die Originalinstallation mit dem bisherigen Modell
+wurde nicht migriert.

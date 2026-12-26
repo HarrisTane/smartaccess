@@ -72,7 +72,7 @@ accounts = {
 }
 
 require(
-    len(accounts) == 13,
+    len(accounts) == 16,
     "Keycloak-Testidentitaeten unvollstaendig"
 )
 
@@ -124,6 +124,7 @@ for fixture in fixtures:
     expected_role = (
         "ADMIN" if name.startswith("smartaccess-admin")
         else "USER" if name.startswith("user")
+        else "MANAGER" if name.endswith("-manager")
         else "APPROVER"
     )
 
@@ -135,7 +136,7 @@ for fixture in fixtures:
 
     application_roles = {
         role["name"] for role in effective
-    } & {"USER", "APPROVER", "ADMIN"}
+    } & {"USER", "APPROVER", "ADMIN", "MANAGER"}
 
     require(
         application_roles == {expected_role},
@@ -168,7 +169,7 @@ for fixture in fixtures:
 
     application_oids = {
         role_oids["SMARTACCESS_" + role]
-        for role in ("USER", "APPROVER", "ADMIN")
+        for role in ("USER", "APPROVER", "ADMIN", "MANAGER")
     }
 
     require(
@@ -226,14 +227,15 @@ for fixture in fixtures:
 
     print(f"PASS: {name} | {expected_role}")
 
-require(len(links) == 13, "Kontenverknuepfungen fehlen")
-require(len(identity_ids) == 13, "Identity IDs nicht eindeutig")
+require(len(links) == 16, "Kontenverknuepfungen fehlen")
+require(len(identity_ids) == 16, "Identity IDs nicht eindeutig")
 
 require(
     dict(counts) == {
         "USER": 2,
         "APPROVER": 9,
-        "ADMIN": 2
+        "ADMIN": 2,
+        "MANAGER": 3
     },
     "Rollenverteilung falsch"
 )
@@ -264,6 +266,21 @@ for role in mp.objects(business.getroot(), "role"):
         "Fachrolle nicht bestellbar"
     )
 
+    expected_targets = set(role.xpath(
+        "./*[local-name()='inducement']"
+        "/*[local-name()='targetRef']/@oid"
+    ))
+
+    actual_targets = set(actual.xpath(
+        "./*[local-name()='inducement']"
+        "/*[local-name()='targetRef']/@oid"
+    ))
+
+    require(
+        expected_targets == actual_targets,
+        "Fachrollenvererbung falsch"
+    )
+
     print("PASS:", field(actual, "name"))
 
 print("=== RBAC-KONFIGURATION ===")
@@ -290,7 +307,101 @@ require(
 
 print("PASS: Administrativer RBAC-Filter vorhanden")
 
-print("PASS: 13/13 eindeutige Identity IDs")
-print("PASS: 13/13 Kontenverknuepfungen")
+print("PASS: 16/16 eindeutige Identity IDs")
+print("PASS: 16/16 Kontenverknuepfungen")
 print("PASS: Systemuebergreifende Rollenverteilung")
+
+print("=== ORGANISATIONSSTRUKTUR ===")
+
+organization = json.loads(
+    (APP / "midpoint/organization/organization.json")
+    .read_text()
+)
+
+org_xml = etree.parse(str(
+    APP / "midpoint/organization/smartaccess-orgs.xml"
+))
+
+orgs = {
+    field(org, "name"): org
+    for org in mp.objects(org_xml.getroot(), "org")
+}
+
+require(len(orgs) == 4, "Organisationsobjekte fehlen")
+
+for name, fixture in orgs.items():
+    actual = mp.xml_request(
+        "GET", f"/orgs/{fixture.get('oid')}"
+    )
+
+    require(
+        field(actual, "name") == name,
+        f"{name}: Organisation fehlt"
+    )
+
+    expected_parents = set(fixture.xpath(
+        "./*[local-name()='assignment']"
+        "/*[local-name()='targetRef']/@oid"
+    ))
+
+    actual_parents = set(actual.xpath(
+        "./*[local-name()='assignment']"
+        "/*[local-name()='targetRef']/@oid"
+    ))
+
+    require(
+        expected_parents == actual_parents,
+        f"{name}: Organisationshierarchie falsch"
+    )
+
+    print("PASS:", name)
+
+for area, team in organization["teams"].items():
+    org_oid = orgs[f"SMARTACCESS_TEAM_{area}"].get("oid")
+
+    expected = {
+        team["manager"]: "manager",
+        **{name: "default" for name in team["members"]}
+    }
+
+    for name, relation in expected.items():
+        user = mp.xml_request(
+            "GET",
+            f"/users/{mp_fixtures[name].get('oid')}"
+        )
+
+        refs = user.xpath(
+            "./*[local-name()='assignment']"
+            "/*[local-name()='targetRef'][@oid=$oid]",
+            oid=org_oid
+        )
+
+        require(
+            len(refs) == 1,
+            f"{name}: Organisationszuweisung fehlt"
+        )
+
+        actual_relation = refs[0].get("relation", "default")
+        actual_relation = actual_relation.split(":")[-1]
+
+        require(
+            actual_relation == relation,
+            f"{name}: Organisationsrelation falsch"
+        )
+
+        parents = user.xpath(
+            "./*[local-name()='parentOrgRef'][@oid=$oid]",
+            oid=org_oid
+        )
+
+        require(
+            bool(parents),
+            f"{name}: Effektive Organisationszuordnung fehlt"
+        )
+
+    print("PASS:", area, "| Manager:", team["manager"])
+
+print("PASS: Native Organisationshierarchie")
+print("PASS: Drei Manager-Beziehungen und elf Mitglieder")
+
 print("=== IAM FUNCTIONAL TEST SUCCESS ===")

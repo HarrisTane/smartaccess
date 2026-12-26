@@ -1328,3 +1328,31 @@ erfolgreich wieder gestartet.
 
 Der Nachweis gilt fuer die lokale Docker-Umgebung,
 nicht fuer eine vollstaendige IAM-Installation im Cluster.
+
+
+## Abnahme des erweiterten IAM-Datenmodells
+
+Testdatum: 26.12.2026
+
+Testprojekt: smartaccess-iam-test-extended-20261226180344
+
+| Prüfung | Ergebnis |
+|---|---|
+| Isolierte Neuinstallation | Bestanden |
+| Einzelberechtigungen | 90/90 |
+| Fachrollen | 15/15 |
+| Anwendungsrollen | 4/4 |
+| Organisationsobjekte | 4/4 |
+| Manager-Beziehungen | 3/3 |
+| Organisationsmitglieder | 11 |
+| Identity IDs | 16/16 |
+| Kontenverknüpfungen | 16/16 |
+| Sicherheits-Audit | 0 Prüfhinweise |
+| Secret-Scan | 86 Dateien ohne erkannte Treffer |
+| Originalinstallation wiederhergestellt | Bestanden |
+
+Erfolgsmarker: EXTENDED IAM MODEL SUCCESS.
+
+Der Test bestätigt das Datenmodell und die vorhandene
+IAM-Integration. Die zweistufige Genehmigung und
+Rollenoptimierung sind noch nicht implementiert.

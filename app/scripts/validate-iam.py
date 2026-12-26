@@ -37,7 +37,7 @@ roles = {
     for role in realm["roles"]["realm"]
 }
 
-assert {"USER", "APPROVER", "ADMIN"} <= roles
+assert {"USER", "APPROVER", "ADMIN", "MANAGER"} <= roles
 
 print("OK: Keycloak-Anwendungsrollen")
 
@@ -52,7 +52,7 @@ assert clients["midpoint-provisioning"]["serviceAccountsEnabled"]
 
 print("OK: OIDC- und Provisionierungsclient")
 
-assert len(users) == 13
+assert len(users) == 16
 
 identities = {}
 
@@ -64,9 +64,9 @@ for user in users:
 
     identities[user["username"]] = identity
 
-assert len(set(identities.values())) == 13
+assert len(set(identities.values())) == 16
 
-print("OK: 13 eindeutige Keycloak-Testidentitaeten")
+print("OK: 16 eindeutige Keycloak-Testidentitaeten")
 
 roles_xml = etree.parse(str(
     APP / "midpoint/roles/smartaccess-application-roles.xml"
@@ -76,7 +76,8 @@ expected_roles = {
     "SMARTACCESS_USER",
     "SMARTACCESS_APPROVER",
     "SMARTACCESS_ADMIN",
-    "SMARTACCESS_SELF_SERVICE"
+    "SMARTACCESS_SELF_SERVICE",
+    "SMARTACCESS_MANAGER"
 }
 
 actual_roles = set(roles_xml.xpath(
@@ -142,11 +143,56 @@ business = etree.parse(str(
     APP / "midpoint/roles/smartaccess-business-roles.xml"
 ))
 
-assert set(business.xpath(
-    "//c:role/c:name/text()", namespaces=NS
-)) == {"ACCESS_IT", "ACCESS_FINANCE", "ACCESS_HR"}
+catalog = json.loads(
+    (APP / "midpoint/catalog/catalog.json").read_text()
+)
 
-print("OK: Drei Fachrollen")
+expected = {
+    item["id"]
+    for item in catalog["permissions"] + catalog["businessRoles"]
+}
+
+assert len(expected) == 105
+
+actual = {
+    role.findtext(f"{{{C}}}name"): role
+    for role in business.xpath("//c:role", namespaces=NS)
+}
+
+assert set(actual) == expected
+
+assert len({
+    role.get("oid") for role in actual.values()
+}) == 105
+
+for item in catalog["permissions"]:
+    role = actual[item["id"]]
+    assert not role.xpath("./c:inducement", namespaces=NS)
+    assert not role.xpath("./c:authorization", namespaces=NS)
+    assert role.findtext(f"{{{C}}}requestable") == "true"
+
+for item in catalog["businessRoles"]:
+    role = actual[item["id"]]
+
+    targets = role.xpath(
+        "./c:inducement/c:targetRef/@oid",
+        namespaces=NS
+    )
+
+    assert set(targets) == {
+        actual[name].get("oid")
+        for name in item["permissions"]
+    }
+
+    assert len(targets) == len(item["permissions"])
+    assert not role.xpath("./c:authorization", namespaces=NS)
+    assert role.findtext(f"{{{C}}}requestable") == "true"
+
+assert catalog["optimizationThreshold"] == 80
+assert catalog["approvalStages"] == 2
+
+print("OK: 90 Einzelberechtigungen und 15 Fachrollen")
+print("OK: Vollstaendige Fachrollenvererbung")
 
 mp_users = etree.parse(str(
     APP / "midpoint/test-data/smartaccess-test-users.xml"
@@ -167,7 +213,7 @@ for user in mp_users.xpath("//c:user", namespaces=NS):
 
 assert identities == mp_identities
 
-print("OK: 13/13 systemuebergreifende Identity IDs")
+print("OK: 16/16 systemuebergreifende Identity IDs")
 
 for path in sorted((APP / "midpoint").rglob("*")):
     if path.is_file() and path.name.endswith(

@@ -73,3 +73,13 @@ Fachliche Genehmigungsprozesse und der automatische Entzug
 befristeter Fachberechtigungen folgen in Phase 9 und 10.
 
 Betriebsverfahren und Testnachweise: [Betrieb](docs/operations.md).
+
+
+## Erweitertes IAM-Modell
+
+SmartAccess umfasst vier Anwendungsrollen, drei Teams,
+16 Testidentitäten, 90 Einzelberechtigungen und 15 Fachrollen.
+Der geplante Workflow verwendet zwei Genehmigungsstufen,
+80 Prozent Rollenoptimierung und das Vier-Augen-Prinzip.
+
+Details: [IAM-Datenmodell](docs/iam-model.md).

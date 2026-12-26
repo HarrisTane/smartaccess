@@ -20,6 +20,10 @@
       {
         "name": "ADMIN",
         "description": "IAM-Konfiguration und Bereiche verwalten"
+      },
+      {
+        "name": "MANAGER",
+        "description": "Organisatorische Genehmigung"
       }
     ]
   },
@@ -78,6 +82,12 @@
           "name": "Admins",
           "realmRoles": [
             "ADMIN"
+          ]
+        },
+        {
+          "name": "Managers",
+          "realmRoles": [
+            "MANAGER"
           ]
         }
       ]

@@ -126,7 +126,7 @@ def main():
                 "-n"
             )
 
-    print("OK: 13 Testidentitaeten und Gruppen")
+    print("OK: 16 Testidentitaeten und Gruppen")
 
     clients = read(
         "get", "clients", "-r", REALM,
@@ -216,7 +216,7 @@ def main():
             g["path"] for g in groups
         }
 
-    print("OK: MFA, 13/13 Identity IDs und Gruppen validiert")
+    print("OK: MFA, 16/16 Identity IDs und Gruppen validiert")
     admin_cli = one(
         read(
             "get", "clients", "-r", REALM,

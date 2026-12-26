@@ -206,5 +206,53 @@
     "groups": [
       "/SmartAccess/Admins"
     ]
+  },
+  {
+    "username": "it-manager",
+    "firstName": "IT",
+    "lastName": "Manager",
+    "email": "it-manager@smartaccess.test",
+    "enabled": true,
+    "emailVerified": false,
+    "attributes": {
+      "identityId": [
+        "29a5d3df-1e8d-4c93-ad2b-04f8442f67fb"
+      ]
+    },
+    "groups": [
+      "/SmartAccess/Managers"
+    ]
+  },
+  {
+    "username": "finance-manager",
+    "firstName": "Finance",
+    "lastName": "Manager",
+    "email": "finance-manager@smartaccess.test",
+    "enabled": true,
+    "emailVerified": false,
+    "attributes": {
+      "identityId": [
+        "ad67e0e4-1787-4288-a38b-0ff4acbe158b"
+      ]
+    },
+    "groups": [
+      "/SmartAccess/Managers"
+    ]
+  },
+  {
+    "username": "hr-manager",
+    "firstName": "HR",
+    "lastName": "Manager",
+    "email": "hr-manager@smartaccess.test",
+    "enabled": true,
+    "emailVerified": false,
+    "attributes": {
+      "identityId": [
+        "1b37eeec-367d-4385-b851-5eae07ff429f"
+      ]
+    },
+    "groups": [
+      "/SmartAccess/Managers"
+    ]
   }
 ]
