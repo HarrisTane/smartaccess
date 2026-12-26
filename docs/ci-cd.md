@@ -1,54 +1,29 @@
-# SmartAccess - CI/CD
+# CI/CD
 
-## Überblick
+Workflow: [ci.yml](../.github/workflows/ci.yml).
 
-SmartAccess verwendet **GitHub Actions** für automatisierte Builds, Tests und Sicherheitsprüfungen.
-
-Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
-
-## Workflow-Trigger
-
-- Push auf `main`, `feat/**` und `fix/**`
-- Pull Requests nach `main`
-- Manueller Start über `workflow_dispatch`
-
-## CI-Pipeline
+Trigger: Push auf main, feat/** und fix/**,
+Pull Requests nach main sowie workflow_dispatch.
 
 | Job | Aufgabe |
 |---|---|
-| **Validate** | Docker-Compose-Konfiguration prüfen |
-| **Build** | Keycloak-Image bauen (`linux/amd64`) |
-| **Test** | Keycloak, midPoint und Datenbankverbindung prüfen |
-| **Security** | Trivy-Sicherheitsprüfung |
-| **Publish** | Geprüftes Image nach GHCR veröffentlichen |
+| Validate | Compose-Konfiguration prüfen |
+| Build | Keycloak-Image für linux/amd64 bauen |
+| Test | Anwendungen, Datenbanken und Healthchecks |
+| Security | Trivy-Sicherheitsprüfung |
+| Publish | Geprüftes Image nach GHCR veröffentlichen |
 
-**Ablauf:** Validate → Build → Test und Security parallel → Publish.
+Build-Artefakte werden in nachfolgenden Jobs verwendet.
+Test und Security laufen parallel.
 
-Das Image wird einmal gebaut und für die nachfolgenden Jobs wiederverwendet.
+Publish erfolgt nur bei erfolgreichem Push auf main
+nach bestandenen Prüfungen. Images erhalten einen
+Commit-SHA-Tag. Nur Publish besitzt packages: write.
 
-## Automatisierte Prüfungen
+CI-Testlauf:
+https://github.com/HarrisTane/smartaccess/actions/runs/47536569824
 
-- Docker-Compose-Validierung und Image-Build
-- Keycloak Liveness, Readiness und Metrics
-- Keycloak-Datenbankverbindung und midPoint-Healthcheck
-- Trivy-Scan auf HIGH/CRITICAL-Schwachstellen
+Sicherheitsausnahmen: [Sicherheit](security.md).
 
-Für `CVE-2026-91403` besteht eine dokumentierte Ausnahme mit technischer Prüfung des CA-Pakets und Java-Truststores. Details: [Sicherheit](security.md).
-
-## Veröffentlichung
-
-Der Publish-Job wird ausschließlich nach einem erfolgreichen Push auf `main` und bestandenen Tests und Sicherheitsprüfungen ausgeführt.
-
-Images erhalten einen Commit-SHA-Tag. Nur der Publish-Job besitzt `packages: write`.
-
-**Status:** Alle vier CI-Prüfjobs wurden erfolgreich getestet ([Testlauf](https://github.com/HarrisTane/smartaccess/actions/runs/47536569824)). Die erfolgreiche GHCR-Veröffentlichung steht noch aus.
-
-## Deployment
-
-Automatisierte Deployments nach `dev` und `staging` sind geplant, aber noch nicht implementiert.
-
-## Weiterführende Dokumentation
-
-- [Entwicklung](development.md)
-- [Sicherheit](security.md)
-- [Architektur](architecture.md)
+Offen: CI-Integration des gepatchten Connectors und
+vollständige automatisierte dev/staging-Deployments.

@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<objects xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3" xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3">
+  <role xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="c36275aa-e919-4f8e-84f4-8471a380ac7f">
+    <name>ACCESS_IT</name>
+    <description>Befristeter Zugriff auf den IT-Bereich</description>
+    <activation>
+        <effectiveStatus>enabled</effectiveStatus>
+        <enableTimestamp>2026-12-13T15:36:41.708Z</enableTimestamp>
+    </activation>
+    <requestable>true</requestable>
+</role>
+  <role xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="d1a4a5c1-3c2b-419b-942e-41905f0b1df0">
+    <name>ACCESS_FINANCE</name>
+    <description>Befristeter Zugriff auf den Finanzbereich</description>
+    <activation>
+        <effectiveStatus>enabled</effectiveStatus>
+        <enableTimestamp>2026-12-13T15:36:41.845Z</enableTimestamp>
+    </activation>
+    <requestable>true</requestable>
+</role>
+  <role xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="58c8a180-0fcd-4b73-a289-d8e74a8bff59">
+    <name>ACCESS_HR</name>
+    <description>Befristeter Zugriff auf den Personalbereich</description>
+    <activation>
+        <effectiveStatus>enabled</effectiveStatus>
+        <enableTimestamp>2026-12-13T15:36:41.868Z</enableTimestamp>
+    </activation>
+    <requestable>true</requestable>
+</role>
+</objects>

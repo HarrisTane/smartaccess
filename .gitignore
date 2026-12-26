@@ -44,3 +44,14 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# Generierte Connector-Builds
+/app/midpoint/connectors/build/
+
+/app/midpoint/connector-build/
+
+/app/midpoint/connectors/*.jar
+
+__pycache__/
+
+*.pyc

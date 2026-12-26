@@ -1,3 +1,4 @@
+
 services:
   midpoint-db:
     image: postgres:16-alpine
@@ -55,7 +56,7 @@ services:
       - init_state:/state
 
   midpoint-init:
-    image: evolveum/midpoint:4.11.0
+    image: evolveum/midpoint:4.11.1
     restart: "no"
     depends_on:
       midpoint-db:
@@ -98,12 +99,13 @@ services:
       MP_SET_midpoint_repository_jdbcPassword: "${POSTGRES_PASSWORD:?Passwort fehlt}"
       MP_UNSET_midpoint_repository_hibernateHbm2ddl: "1"
       MP_NO_ENV_COMPAT: "1"
+      MP_SET_midpoint_expressions_safeScriptingLanguagesOnly: "true"
     volumes:
       - midpoint_home:/opt/midpoint/var
       - init_state:/state:ro
 
   midpoint:
-    image: evolveum/midpoint:4.11.0
+    image: evolveum/midpoint:4.11.1
     restart: unless-stopped
     command: ["/opt/midpoint/bin/midpoint.sh", "container"]
     depends_on:
@@ -122,8 +124,10 @@ services:
       MP_SET_midpoint_administrator_initialPassword: "${MIDPOINT_ADMIN_PASSWORD:?Admin-Passwort fehlt}"
       MP_UNSET_midpoint_repository_hibernateHbm2ddl: "1"
       MP_NO_ENV_COMPAT: "1"
+      MP_SET_midpoint_expressions_safeScriptingLanguagesOnly: "true"
     volumes:
       - midpoint_home:/opt/midpoint/var
+      - ./midpoint/connectors/connector-keycloak-2.0.0.jar:/opt/midpoint/var/connid-connectors/connector-keycloak-2.0.0.jar:ro
 
   keycloak:
     image: smartaccess-keycloak:local
@@ -134,7 +138,7 @@ services:
       keycloak-db:
         condition: service_healthy
     ports:
-      - "127.0.0.1:8081:8080"
+      - "127.0.0.1:8081:8081"
       - "127.0.0.1:9000:9000"
     environment:
       KC_DB_URL: "jdbc:postgresql://keycloak-db:5432/keycloak"
@@ -143,7 +147,13 @@ services:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: "${KEYCLOAK_ADMIN_PASSWORD:?Keycloak-Admin-Passwort fehlt}"
       KC_HTTP_ENABLED: "true"
-      KC_HOSTNAME: "http://localhost:8081"
+      KC_HTTP_PORT: "8081"
+      KC_HOSTNAME: "http://keycloak.smartaccess.test:8081"
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "false"
+    networks:
+      default:
+        aliases:
+          - keycloak.smartaccess.test
 
 volumes:
   midpoint_db_data:

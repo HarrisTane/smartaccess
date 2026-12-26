@@ -1,0 +1,210 @@
+[
+  {
+    "username": "user01",
+    "firstName": "Test",
+    "lastName": "User 01",
+    "email": "user01@smartaccess.test",
+    "enabled": true,
+    "emailVerified": false,
+    "attributes": {
+      "identityId": [
+        "e23bd49c-f7c3-4eda-b2f5-a3a6c43b8fd9"
+      ]
+    },
+    "groups": [
+      "/SmartAccess/Users"
+    ]
+  },
+  {
+    "username": "user02",
+    "firstName": "Test",
+    "lastName": "User 02",
+    "email": "user02@smartaccess.test",
+    "enabled": true,
+    "emailVerified": false,
+    "attributes": {
+      "identityId": [
+        "c0b34f84-f28c-469f-a870-e746413c7b65"
+      ]
+    },
+    "groups": [
+      "/SmartAccess/Users"
+    ]
+  },
+  {
+    "username": "it-primary",
+    "firstName": "IT",
+    "lastName": "Primary",
+    "email": "it-primary@smartaccess.test",
+    "enabled": true,
+    "emailVerified": false,
+    "attributes": {
+      "identityId": [
+        "615feb99-6439-435e-8b12-88fe7480556b"
+      ]
+    },
+    "groups": [
+      "/SmartAccess/Approvers/IT/Primary"
+    ]
+  },
+  {
+    "username": "it-deputy01",
+    "firstName": "IT",
+    "lastName": "Deputy 01",
+    "email": "it-deputy01@smartaccess.test",
+    "enabled": true,
+    "emailVerified": false,
+    "attributes": {
+      "identityId": [
+        "b3da54a0-626e-47cf-a1d7-c195a0da71f0"
+      ]
+    },
+    "groups": [
+      "/SmartAccess/Approvers/IT/Deputies"
+    ]
+  },
+  {
+    "username": "it-deputy02",
+    "firstName": "IT",
+    "lastName": "Deputy 02",
+    "email": "it-deputy02@smartaccess.test",
+    "enabled": true,
+    "emailVerified": false,
+    "attributes": {
+      "identityId": [
+        "239cc8cc-1698-40d1-9ef4-e0e831c6bd0c"
+      ]
+    },
+    "groups": [
+      "/SmartAccess/Approvers/IT/Deputies"
+    ]
+  },
+  {
+    "username": "finance-primary",
+    "firstName": "Finance",
+    "lastName": "Primary",
+    "email": "finance-primary@smartaccess.test",
+    "enabled": true,
+    "emailVerified": false,
+    "attributes": {
+      "identityId": [
+        "9cfde889-a2c8-4ebd-8ca0-54a43a9ca78f"
+      ]
+    },
+    "groups": [
+      "/SmartAccess/Approvers/Finance/Primary"
+    ]
+  },
+  {
+    "username": "finance-deputy01",
+    "firstName": "Finance",
+    "lastName": "Deputy 01",
+    "email": "finance-deputy01@smartaccess.test",
+    "enabled": true,
+    "emailVerified": false,
+    "attributes": {
+      "identityId": [
+        "877918a3-ccae-4b4a-9667-827902472e3d"
+      ]
+    },
+    "groups": [
+      "/SmartAccess/Approvers/Finance/Deputies"
+    ]
+  },
+  {
+    "username": "finance-deputy02",
+    "firstName": "Finance",
+    "lastName": "Deputy 02",
+    "email": "finance-deputy02@smartaccess.test",
+    "enabled": true,
+    "emailVerified": false,
+    "attributes": {
+      "identityId": [
+        "73469bf7-0a26-4e0d-a198-27c553b27acf"
+      ]
+    },
+    "groups": [
+      "/SmartAccess/Approvers/Finance/Deputies"
+    ]
+  },
+  {
+    "username": "hr-primary",
+    "firstName": "HR",
+    "lastName": "Primary",
+    "email": "hr-primary@smartaccess.test",
+    "enabled": true,
+    "emailVerified": false,
+    "attributes": {
+      "identityId": [
+        "7195a041-baf6-4b1e-aaf0-a97a225c91f6"
+      ]
+    },
+    "groups": [
+      "/SmartAccess/Approvers/HR/Primary"
+    ]
+  },
+  {
+    "username": "hr-deputy01",
+    "firstName": "HR",
+    "lastName": "Deputy 01",
+    "email": "hr-deputy01@smartaccess.test",
+    "enabled": true,
+    "emailVerified": false,
+    "attributes": {
+      "identityId": [
+        "74a71d0e-c88e-47c8-81e9-163f03b07d65"
+      ]
+    },
+    "groups": [
+      "/SmartAccess/Approvers/HR/Deputies"
+    ]
+  },
+  {
+    "username": "hr-deputy02",
+    "firstName": "HR",
+    "lastName": "Deputy 02",
+    "email": "hr-deputy02@smartaccess.test",
+    "enabled": true,
+    "emailVerified": false,
+    "attributes": {
+      "identityId": [
+        "12427d0d-68c5-4954-a833-8ccea0b76a61"
+      ]
+    },
+    "groups": [
+      "/SmartAccess/Approvers/HR/Deputies"
+    ]
+  },
+  {
+    "username": "smartaccess-admin1",
+    "firstName": "SmartAccess",
+    "lastName": "Admin 1",
+    "email": "smartaccess-admin1@smartaccess.test",
+    "enabled": true,
+    "emailVerified": false,
+    "attributes": {
+      "identityId": [
+        "850757ec-d2bc-419d-b2c8-0aa545d533c2"
+      ]
+    },
+    "groups": [
+      "/SmartAccess/Admins"
+    ]
+  },
+  {
+    "username": "smartaccess-admin2",
+    "firstName": "SmartAccess",
+    "lastName": "Admin 2",
+    "email": "smartaccess-admin2@smartaccess.test",
+    "enabled": true,
+    "emailVerified": false,
+    "attributes": {
+      "identityId": [
+        "09398989-20eb-4095-91cc-a7a27156db73"
+      ]
+    },
+    "groups": [
+      "/SmartAccess/Admins"
+    ]
+  }
+]

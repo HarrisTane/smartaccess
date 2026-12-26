@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<schema xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3" xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3" xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="3b3b65cf-3318-4fc5-a735-f84058f34f5d">
+    <name>SmartAccessIdentitySchema</name>
+    <definition>
+        <xsd:schema xmlns:a="http://prism.evolveum.com/xml/ns/public/annotation-3" xmlns:tns="https://smartaccess.example/schema/identity" xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" targetNamespace="https://smartaccess.example/schema/identity" xml:space="preserve">
+
+            <xsd:complexType name="SmartAccessUserExtensionType">
+
+                <xsd:annotation>
+                    <xsd:appinfo>
+                        <a:extension ref="c:UserType"/>
+                    </xsd:appinfo>
+                </xsd:annotation>
+
+                <xsd:sequence>
+
+                    <xsd:element maxOccurs="1" minOccurs="0" name="identityId" type="xsd:string">
+
+                        <xsd:annotation>
+                            <xsd:appinfo>
+                                <a:indexed>true</a:indexed>
+                                <a:displayName>SmartAccess Identity ID</a:displayName>
+                                <a:displayOrder>100</a:displayOrder>
+                            </xsd:appinfo>
+                        </xsd:annotation>
+
+                    </xsd:element>
+
+                </xsd:sequence>
+
+            </xsd:complexType>
+
+        </xsd:schema>
+    </definition>
+</schema>

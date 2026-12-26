@@ -1,70 +1,27 @@
-# SmartAccess – Technische Entscheidungen
+# Technische Entscheidungen
 
-## 1. Überblick
+| Entscheidung | Begründung |
+|---|---|
+| Keycloak statt Microsoft Entra ID | Selbst hostbarer Identity Provider |
+| midPoint als führendes System | Zentrale Identity Governance |
+| Getrennte Datenbanken | Unabhängige Datenhaltung |
+| UUID v4 als identityId | Systemübergreifende Korrelation |
+| SMARTACCESS_-Präfix | Vermeidung von Systemrollenkonflikten |
+| Keycloak-Multi-Stage-Image | Gezielte Sicherheitskorrekturen |
+| Terraform mit Remote-State | Gemeinsame Infrastrukturverwaltung |
+| OpenStandia Connector 2.0.0 mit Patch | Vollständige Benutzerattribute |
 
-Dieses Dokument hält die wichtigsten Architektur- und Technologieentscheidungen von SmartAccess mit ihren Begründungen fest.
+## Connector-Patch
 
-Die Entwicklungshistorie, Aufgaben und Reviews werden in GitHub-Issues und Pull Requests dokumentiert.
+Die ursprüngliche Benutzersuche verwendet
+briefRepresentation=true. Dadurch fehlt identityId.
 
-## 2. Bestätigte Entscheidungen
+Der Patch setzt den Parameter an beiden betroffenen
+Suchstellen auf false.
 
-| Bereich | Entscheidung | Begründung | Status |
-|---|---|---|---|
-| Identity Provider | **Keycloak** statt Microsoft Entra ID | Selbst hostbar und flexibel in die geplante Cloud-Umgebung integrierbar | Umgesetzt |
-| IAM-/IGA-System | **Evolveum midPoint** | Grundlage für Identitätsverwaltung, Rollen und spätere Berechtigungsprozesse | Lokal eingerichtet |
-| Datenbanken | **PostgreSQL 16**, jeweils getrennt für midPoint und Keycloak | Unabhängige Datenhaltung und Verwaltung der Anwendungen | Umgesetzt |
-| Lokaler Betrieb | **Docker Compose** | Reproduzierbare lokale Entwicklungsumgebung | Umgesetzt |
-| Container-Image | **Eigenes Keycloak-Multi-Stage-Image** | Kontrollierter Build und gezielte Sicherheitsanpassungen | Umgesetzt |
-| CI | **GitHub Actions und Trivy** | Automatisierte Builds, Tests und Sicherheitsprüfungen | Getestet |
-| Cloud-Infrastruktur | **OpenStack, Terraform und cloud-init** | Automatisierte Cloud-Bereitstellung | Geplant |
-| Orchestrierung | **RKE2/Kubernetes und Helm** | Containerverwaltung und standardisierte Deployments | Geplant |
-| Monitoring | **Prometheus und Grafana** | Überwachung von Anwendungen und Infrastruktur | Geplant |
+Patch, Quellcode-Revision und Build-Skript liegen unter
+`app/midpoint/connectors/`.
 
-Die Kennzeichnung „umgesetzt“ bezieht sich auf die jeweilige technische Komponente, nicht auf die vollständige Implementierung aller IAM-Funktionen.
-
-## 3. Noch offene Architekturentscheidungen
-
-Im weiteren Projektverlauf sind insbesondere folgende Punkte technisch festzulegen:
-
-- Konkrete Integration und Schnittstellen zwischen midPoint und Keycloak
-- Umsetzung der Zugriffsanträge und Genehmigungsprozesse
-- Technischer Mechanismus für die automatische Entziehung abgelaufener Berechtigungen
-- Secret-Verwaltung, Backup und Wiederherstellung im Cloud-Betrieb
-
-Diese Punkte werden erst nach ausdrücklicher Entscheidung als beschlossen dokumentiert.
-
-## 4. Neue Entscheidungen dokumentieren
-
-Bei wesentlichen Architekturänderungen ergänzen wir:
-
-- **Entscheidung:** Was wurde festgelegt?
-- **Begründung:** Warum wurde diese Lösung gewählt?
-- **Alternativen:** Welche Möglichkeiten wurden geprüft?
-- **Auswirkungen:** Was ändert sich für Entwicklung, Sicherheit oder Betrieb?
-- **Nachweis:** Link zum zugehörigen GitHub-Issue oder Pull Request
-
-
-## 5. Weiterführende Dokumentation
-
-- [Architektur](architecture.md)
-- [Entwicklung](development.md)
-- [CI/CD](ci-cd.md)
-- [Sicherheit](security.md)
-
-## Beschlossene Umsetzungsreihenfolge
-
-Die Cloud-Infrastruktur wird vor den fachlichen IAM-Funktionen
-implementiert. Die Reihenfolge ist verbindlich beschlossen:
-
-- Terraform und cloud-init
-- RKE2-Kubernetes-Cluster
-- Helm und Cloud-Deployment
-- IAM-Datenmodell und Rollen
-- Zugriffsanträge und Genehmigungen
-- Keycloak-Provisionierung und Ablauf
-
-**Begründung:** Die technische Cloud-Plattform soll zuerst
-bereitstehen, damit die anschließenden IAM-Funktionen direkt
-in der Zielumgebung entwickelt und integriert werden können.
-
-Die fachlichen IAM-Anforderungen bleiben unverändert.
+Ein Neubau wurde erfolgreich durchgeführt.
+Byteidentische Builds und die Upstream-Tests sind
+nicht nachgewiesen.
