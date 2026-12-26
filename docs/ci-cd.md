@@ -72,3 +72,21 @@ in GitHub Actions steht noch aus.
 
 Die automatisierten Deployments nach dev und staging
 sind weiterhin nicht implementiert.
+
+## Erweiterte IAM-Integrationstests
+
+Die CI-Konfiguration umfasst zusaetzlich:
+
+- Neubau des gepatchten Keycloak-Connectors.
+- Statische IAM-Konfigurationsvalidierung.
+- Automatisierte Keycloak- und midPoint-Initialisierung.
+- Funktionale Tests der 13 Identitaeten und Konten.
+- Pruefung der Rollenverteilung.
+- IAM-Sicherheitsaudit und Secret-Scan.
+
+Die vollstaendige Ausfuehrung dieser erweiterten
+Pipeline ist durch den naechsten GitHub-Actions-Lauf
+nachzuweisen.
+
+Die GHCR-Veroeffentlichung bleibt auf erfolgreiche
+Pushes auf main beschraenkt.

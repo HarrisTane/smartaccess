@@ -166,7 +166,23 @@ for fixture in fixtures:
         "./*[local-name()='roleMembershipRef']/@oid"
     ))
 
-    app_memberships = effective_mp & set(role_oids.values())
+    application_oids = {
+        role_oids["SMARTACCESS_" + role]
+        for role in ("USER", "APPROVER", "ADMIN")
+    }
+
+    require(
+        role_oids["SMARTACCESS_SELF_SERVICE"] in effective_mp,
+        f"{name}: Self-Service-Basisrolle fehlt"
+    )
+
+    require(
+        "00000000-0000-0000-0000-000000000008"
+        not in effective_mp,
+        f"{name}: Unerwuenschte End-user-Mitgliedschaft"
+    )
+
+    app_memberships = effective_mp & application_oids
 
     require(
         app_memberships == {

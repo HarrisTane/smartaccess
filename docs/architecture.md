@@ -227,7 +227,7 @@ Keycloak übernimmt Authentifizierung, OIDC und MFA.
 - 13 synthetische Testidentitäten mit eindeutiger Kontenverknüpfung.
 
 Die Phase-8-Implementierung wurde lokal mit midPoint 4.11.1
-und Keycloak 26.8.2 getestet. Die vorherigen Cloud-Testnachweise
+und Keycloak 26.8.4 erfolgreich neu installiert und getestet. Die vorherigen Cloud-Testnachweise
 beziehen sich auf midPoint 4.11.0 und Keycloak 26.8.4.
 
 Die Kompatibilität mit dem zusammengeführten Projektstand,

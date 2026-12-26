@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Identity Provider | Keycloak 26.8.4 statt Entra ID | Selbst hostbar und flexibel integrierbar | Lokal und im Cluster umgesetzt |
 | Keycloak-Runtime | Eclipse Temurin 21 Alpine | Schlanke Runtime und aktualisierbare Betriebssystempakete | Lokal umgesetzt und getestet |
-| IAM / IGA | Evolveum midPoint 4.11.0 | Identitäts- und Berechtigungsmanagement | Lokal und im Cluster eingerichtet |
+| IAM / IGA | Evolveum midPoint (lokal 4.11.1, Cluster 4.11.0) | Identitäts- und Berechtigungsmanagement | Lokal und im Cluster eingerichtet |
 | Datenbanken | PostgreSQL 16, getrennte Datenbanken | Unabhängige und persistente Datenhaltung | Lokal und im Cluster umgesetzt |
 | Containerisierung | Docker Compose, Keycloak Multi-Stage-Image | Reproduzierbare Umgebung | Umgesetzt |
 | CI und Sicherheit | GitHub Actions, Trivy | Automatisierte Builds, Tests und Sicherheitsprüfungen | Umgesetzt |
@@ -198,3 +198,13 @@ Byteidentische Builds und die Upstream-Tests sind nicht nachgewiesen.
 
 Der technische Wiederherstellungszugang in midPoint bleibt erhalten.
 Alternative Anmeldewege sind vor der Sicherheitsabnahme zu prüfen.
+
+## Ergaenzende IAM-Entscheidungen
+
+| Entscheidung | Begruendung |
+|---|---|
+| Gemeinsame Self-Service-Basisrolle | Least Privilege und zentrale Pflege |
+| Keine lokale Passwortverwaltung fuer fachliche Benutzer | Keycloak ist der Identity Provider |
+| Technischer Superuser fuer lokale Anmeldewege | Administrativer Wiederherstellungszugang |
+| Exakte OIDC-Redirect-URI | Vermeidung unnoetig breiter Redirect-Freigaben |
+| Fachrollenzuweisung bis Phase 9 eingeschraenkt | Keine Vergabe ohne Genehmigungsworkflow |

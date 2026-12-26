@@ -22,7 +22,7 @@ und den Compose-Projektnamen beibehalten.
 ### Connector bauen
 
     bash midpoint/connectors/build-connector.sh
-    cp midpoint/connectors/build/connector-keycloak-2.0.0.jar midpoint/connectors/
+    cp midpoint/connector-build/connector-keycloak-2.0.0.jar midpoint/connectors/
 
 Die JAR-Datei muss vor dem ersten midPoint-Start
 vorhanden sein.
@@ -89,3 +89,35 @@ db-check und midpoint-init müssen mit Exitcode 0 enden.
 `docker compose down` erhält benannte Volumes.
 `docker compose down -v` löscht persistente Daten
 und darf nicht ungeprüft verwendet werden.
+
+## Automatisierte IAM-Neuinstallation
+
+Voraussetzungen:
+
+- Docker und Docker Compose.
+- Git, Python 3, lxml und unzip.
+- Lokale app/.env auf Basis der Beispielkonfiguration.
+- Lokale Namensaufloesung fuer keycloak.smartaccess.test.
+- Freie Ports 8080, 8081 und 9000.
+
+Aus dem Verzeichnis app:
+
+```bash
+export COMPOSE_PROJECT_NAME=smartaccess-iam-test-local
+bash scripts/setup-iam.sh
+python3 scripts/audit-iam.py
+```
+
+Der Projektname muss eindeutig sein. Das Setup akzeptiert
+nur isolierte Testprojekte ohne vorhandene Container
+oder Volumes. Bestehende Installationen werden nicht
+automatisch ueberschrieben.
+
+Das Setup baut bei Bedarf den gepatchten Connector und
+initialisiert beide IAM-Systeme einschliesslich aller
+Testidentitaeten und Kontenverknuepfungen.
+
+Passwoerter fuer interaktive Testbenutzer und deren
+TOTP-Registrierung erfolgen separat. Client-Secrets
+werden waehrend der Initialisierung bezogen und nicht
+im Repository gespeichert.

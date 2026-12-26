@@ -75,7 +75,8 @@ roles_xml = etree.parse(str(
 expected_roles = {
     "SMARTACCESS_USER",
     "SMARTACCESS_APPROVER",
-    "SMARTACCESS_ADMIN"
+    "SMARTACCESS_ADMIN",
+    "SMARTACCESS_SELF_SERVICE"
 }
 
 actual_roles = set(roles_xml.xpath(
@@ -83,6 +84,47 @@ actual_roles = set(roles_xml.xpath(
 ))
 
 assert expected_roles == actual_roles
+
+base = roles_xml.xpath(
+    "//c:role[c:name='SMARTACCESS_SELF_SERVICE']",
+    namespaces=NS
+)[0]
+
+base_oid = base.get("oid")
+
+assert base_oid == "60a5ee90-b974-46ab-8c26-d53b774faa18"
+
+assert base.findtext(f"{{{C}}}requestable") == "false"
+
+forbidden_actions = {
+    "changeCredentials", "selfAll",
+    "assign", "modify", "add", "delete"
+}
+
+assert not any(
+    action.split("#")[-1] in forbidden_actions
+    for action in base.xpath(
+        "./c:authorization/c:action/text()",
+        namespaces=NS
+    )
+)
+
+for role in roles_xml.xpath("//c:role", namespaces=NS):
+    name = role.findtext(f"{{{C}}}name")
+
+    if name == "SMARTACCESS_SELF_SERVICE":
+        continue
+
+    targets = role.xpath(
+        "./c:inducement/c:targetRef/@oid",
+        namespaces=NS
+    )
+
+    assert base_oid in targets
+    assert "00000000-0000-0000-0000-000000000008" not in targets
+
+print("OK: Self-Service-Basisrolle und Rollenvererbung")
+
 
 admin = roles_xml.xpath(
     "//c:role[c:name='SMARTACCESS_ADMIN']",

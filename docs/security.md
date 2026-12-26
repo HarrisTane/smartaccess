@@ -333,3 +333,31 @@ Token- und Schlüsselmuster waren erfolgreich.
 
 Die lokale Konfigurationsprüfung ersetzt keine vollständige
 Sicherheitsabnahme.
+
+## Abschliessendes IAM-Hardening
+
+- TOTP-MFA fuer USER, APPROVER und ADMIN.
+- Exakte Redirect-URI des OIDC-Clients.
+- Keine Wildcard-Redirects der SmartAccess-Clients.
+- Direct Access Grants und Implicit Flow deaktiviert.
+- Provisionierungsclient ohne interaktive Anmeldung.
+- Keine effektive realm-admin-Rolle des Service Accounts.
+- Eingeschraenkte Self-Service-Basisrolle.
+- Lokale GUI-, REST- und Actuator-Authentifizierungssequenzen
+  durch requireAssignmentTarget auf Superuser beschraenkt.
+- Technischer REST-Wiederherstellungszugang erfolgreich geprueft.
+
+Die GUI-Negativtests lieferten HTTP 403 fuer gesperrte
+Self-Service-Seiten. SSO und MFA wurden fuer alle drei
+Anwendungsrollen praktisch bestaetigt.
+
+Verbleibende Einschraenkungen:
+
+- Sichtbare Dashboard-Elemente koennen auf gesperrte Seiten
+  verweisen. Die Darstellung wird nachrangig bereinigt.
+- Separate Negativtests der lokalen Authentifizierungswege
+  und vollstaendige Backend-Autorisierungstests stehen aus.
+- Die Secret-Scans sind musterbasierte Pruefungen und
+  garantieren keine vollstaendige Geheimnisfreiheit.
+- Die lokale IAM-Konfiguration ist noch nicht vollstaendig
+  in das Kubernetes-Deployment integriert.

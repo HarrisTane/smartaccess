@@ -217,6 +217,32 @@ def main():
         }
 
     print("OK: MFA, 13/13 Identity IDs und Gruppen validiert")
+    admin_cli = one(
+        read(
+            "get", "clients", "-r", REALM,
+            "-q", "clientId=admin-cli"
+        ),
+        "admin-cli"
+    )
+
+    kc(
+        "update", f"clients/{admin_cli['id']}",
+        "-r", REALM,
+        "-s", "directAccessGrantsEnabled=false"
+    )
+
+    verified = one(
+        read(
+            "get", "clients", "-r", REALM,
+            "-q", "clientId=admin-cli"
+        ),
+        "admin-cli"
+    )
+
+    assert verified["directAccessGrantsEnabled"] is False
+
+    print("OK: admin-cli Direct Grants deaktiviert")
+
     print("=== KEYCLOAK INIT SUCCESS ===")
 
 

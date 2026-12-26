@@ -76,3 +76,26 @@ Konfiguration: `app/keycloak/test-data/` und
 Offen: rollenbasierte Kontoerstellung, Gruppen-
 Provisionierung, fachliche Autorisierung und
 Neuinstallation aus den Exportvorlagen.
+
+## Technische Self-Service-Basisrolle
+
+Die drei SmartAccess-Anwendungsrollen erben die gemeinsame
+technische Rolle `SMARTACCESS_SELF_SERVICE`.
+
+Die Basisrolle ist nicht bestellbar und wird nicht direkt
+an Benutzer vergeben. Sie ersetzt die Vererbung der
+integrierten midPoint-Rolle `End user`.
+
+Gemeinsame Autorisierungen:
+
+- Eigenes Profil und eigene Konten lesen.
+- Eigene Antraege und zugehoerige Informationen lesen.
+- Keine lokale Passwortaenderung.
+- Keine selbststaendige Fachrollenzuweisung.
+
+Die anwendungsspezifischen ADMIN-Autorisierungen bleiben
+in `SMARTACCESS_ADMIN` definiert.
+
+Die drei fachlichen Anwendungsrollen bleiben unveraendert.
+Die Antrags- und Genehmigungsfunktion wird in Phase 9
+freigegeben und abgesichert.

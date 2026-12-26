@@ -23,7 +23,7 @@ jobs:
       - name: Validate configuration
         env:
           POSTGRES_PASSWORD: ci-midpoint
-          MIDPOINT_ADMIN_PASSWORD: ci-admin
+          MIDPOINT_ADMIN_PASSWORD: CiMidpoint2026Test
           KEYCLOAK_DB_PASSWORD: ci-keycloak
           KEYCLOAK_ADMIN_PASSWORD: ci-admin
         run: docker compose --env-file /dev/null -f app/compose.yaml config --quiet
@@ -55,13 +55,13 @@ jobs:
           retention-days: 7
 
   test:
-    name: Smoke Tests
+    name: Smoke Tests and IAM Integration
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     env:
       POSTGRES_PASSWORD: ci-midpoint
-      MIDPOINT_ADMIN_PASSWORD: ci-admin
+      MIDPOINT_ADMIN_PASSWORD: CiMidpoint2026Test
       KEYCLOAK_DB_PASSWORD: ci-keycloak
       KEYCLOAK_ADMIN_PASSWORD: ci-admin
 
@@ -76,6 +76,21 @@ jobs:
 
       - name: Load image
         run: docker load -i keycloak-image.tar
+
+      - name: Prepare IAM dependencies
+        run: |
+          python3 -m venv /tmp/smartaccess-ci-venv
+          /tmp/smartaccess-ci-venv/bin/pip install lxml
+          echo /tmp/smartaccess-ci-venv/bin >> "$GITHUB_PATH"
+          bash app/midpoint/connectors/build-connector.sh
+          cp app/midpoint/connector-build/connector-keycloak-2.0.0.jar app/midpoint/connectors/
+          test -s app/midpoint/connectors/connector-keycloak-2.0.0.jar
+          unzip -tq app/midpoint/connectors/connector-keycloak-2.0.0.jar
+
+      - name: Validate IAM configuration
+        run: |
+          python3 app/scripts/validate-iam.py
+          python3 app/scripts/check-secrets.py
 
       - name: Start services
         run: |
@@ -113,11 +128,30 @@ jobs:
 
           check http://127.0.0.1:8080/midpoint/actuator/health midpoint.json
 
+      - name: Configure local IAM hostname
+        run: |
+          echo "127.0.0.1 keycloak.smartaccess.test" | sudo tee -a /etc/hosts
+
+      - name: Initialize IAM and run functional tests
+        working-directory: app
+        run: |
+          python3 scripts/wait-ready.py
+          python3 scripts/init-keycloak.py
+          python3 scripts/init-midpoint.py
+          python3 -u scripts/test-iam.py
+          python3 -u scripts/audit-iam.py
+          python3 scripts/check-secrets.py
+
       - name: Show logs on failure
         if: failure()
         run: |
           docker compose --env-file /dev/null -f app/compose.yaml ps -a
           docker compose --env-file /dev/null -f app/compose.yaml logs --tail 100
+
+      - name: Stop test services
+        if: always()
+        run: |
+          docker compose --env-file /dev/null -f app/compose.yaml stop
 
   security:
     name: Security Scan

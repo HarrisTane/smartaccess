@@ -109,7 +109,7 @@
       "alwaysDisplayInConsole": false,
       "clientAuthenticatorType": "client-secret",
       "redirectUris": [
-        "http://localhost:8080/midpoint/*"
+        "http://localhost:8080/midpoint/auth/smartaccess-oidc/smartaccess-oidc/authenticate/keycloak"
       ],
       "webOrigins": [],
       "notBefore": 0,
@@ -189,12 +189,8 @@
       "enabled": true,
       "alwaysDisplayInConsole": false,
       "clientAuthenticatorType": "client-secret",
-      "redirectUris": [
-        "/*"
-      ],
-      "webOrigins": [
-        "/*"
-      ],
+      "redirectUris": [],
+      "webOrigins": [],
       "notBefore": 0,
       "bearerOnly": false,
       "consentRequired": false,

@@ -11,7 +11,7 @@ begrenzt erhalten können.
 ## Technologien
 
 - IAM/IGA: Evolveum midPoint (lokal 4.11.1, Cluster 4.11.0)
-- Identity Provider: Keycloak (Zielstand 26.8.4; IAM bisher mit 26.8.2 getestet)
+- Identity Provider: Keycloak (26.8.4; lokale IAM-Neuinstallation erfolgreich getestet)
 - Datenbanken: PostgreSQL 16
 - Container: Docker und Docker Compose
 - CI/CD: GitHub Actions, Trivy und GHCR

@@ -1286,3 +1286,45 @@ durch lokale Tests nicht verändert werden.
 
 Details: [Entwicklung](development.md) und
 [IAM-Datenmodell](iam-model.md).
+
+## Finaler lokaler IAM-Abnahmenachweis
+
+Testdatum: 26.12.2026
+
+Testprojekt: `smartaccess-iam-test-final-20261226135414`
+
+| Pruefung | Ergebnis |
+|---|---|
+| Keycloak-Version | 26.8.4 |
+| midPoint-Version | 4.11.1 |
+| Isolierte Neuinstallation | Bestanden |
+| Keycloak-Initialisierung | Bestanden |
+| midPoint-Initialisierung | Bestanden |
+| Anwendungsrollen | 3 |
+| Technische Basisrolle | 1 |
+| Fachrollen | 3 |
+| Eindeutige Identity IDs | 13/13 |
+| Kontenverknuepfungen | 13/13 |
+| Rollenverteilung | USER 2, APPROVER 9, ADMIN 2 |
+| IAM-Sicherheitsaudit | 0 Pruefhinweise |
+| Secret-Scan | 81 Dateien ohne erkannte Treffer |
+| Git-Historienpruefung | 207 Blobs ohne erkannte Treffer |
+| Wiederherstellung der Originalinstallation | Bestanden |
+
+Erfolgsmarker:
+
+- KEYCLOAK INIT SUCCESS
+- MIDPOINT INIT SUCCESS
+- IAM FUNCTIONAL TEST SUCCESS
+- SMARTACCESS IAM SETUP SUCCESS
+- FINAL IAM INSTALLATION SUCCESS
+
+Der Test verwendete einen bereits gebauten Connector,
+dessen ZIP-Integritaet erfolgreich geprueft wurde.
+
+Die Testumgebung wurde anschliessend gestoppt.
+Die Originalinstallation blieb erhalten und wurde
+erfolgreich wieder gestartet.
+
+Der Nachweis gilt fuer die lokale Docker-Umgebung,
+nicht fuer eine vollstaendige IAM-Installation im Cluster.
