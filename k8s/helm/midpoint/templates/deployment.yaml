@@ -1,0 +1,206 @@
+{{- define "midpoint.pgEnv" -}}
+- name: PGHOST
+  value: {{ .Values.database.host | quote }}
+- name: PGPORT
+  value: {{ .Values.database.port | quote }}
+- name: PGDATABASE
+  value: {{ .Values.database.name | quote }}
+- name: PGUSER
+  value: {{ .Values.database.user | quote }}
+- name: PGPASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: {{ .Values.database.existingSecret }}
+      key: {{ .Values.database.passwordKey }}
+{{- end }}
+
+{{- define "midpoint.appEnv" -}}
+- name: JAVA_OPTS
+  value: {{ .Values.java.opts | quote }}
+- name: MP_SET_midpoint_repository_database
+  value: "postgresql"
+- name: MP_SET_midpoint_repository_jdbcUrl
+  value: "jdbc:postgresql://{{ .Values.database.host }}:{{ .Values.database.port }}/{{ .Values.database.name }}"
+- name: MP_SET_midpoint_repository_jdbcUsername
+  value: {{ .Values.database.user | quote }}
+- name: MP_SET_midpoint_repository_jdbcPassword
+  valueFrom:
+    secretKeyRef:
+      name: {{ .Values.database.existingSecret }}
+      key: {{ .Values.database.passwordKey }}
+- name: MP_UNSET_midpoint_repository_hibernateHbm2ddl
+  value: "1"
+- name: MP_NO_ENV_COMPAT
+  value: "1"
+{{- end }}
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    app.kubernetes.io/name: midpoint
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: midpoint
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: midpoint
+        app.kubernetes.io/instance: {{ .Release.Name }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 90
+
+      nodeSelector:
+        {{- toYaml .Values.nodeSelector | nindent 8 }}
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+
+      initContainers:
+        # Datenbankzustand prüfen
+        - name: check-db
+          image: postgres:16-alpine
+          command: ["/bin/sh", "/scripts/check-db.sh"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          env:
+            {{- include "midpoint.pgEnv" . | nindent 12 }}
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+            - name: state
+              mountPath: /state
+
+        # Native Repository und Audit-Schema initialisieren
+        - name: init-midpoint
+          image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          workingDir: /opt/midpoint
+          command: ["/bin/bash", "/scripts/init-midpoint.sh"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          env:
+            {{- include "midpoint.appEnv" . | nindent 12 }}
+            - name: MP_INIT_CFG
+              value: {{ .Values.persistence.mountPath | quote }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+            - name: state
+              mountPath: /state
+            - name: midpoint-home
+              mountPath: {{ .Values.persistence.mountPath }}
+
+        # Datenbankschema nach der Initialisierung prüfen
+        - name: verify-db
+          image: postgres:16-alpine
+          command: ["/bin/sh", "/scripts/verify-db.sh"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          env:
+            {{- include "midpoint.pgEnv" . | nindent 12 }}
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+
+      containers:
+        - name: midpoint
+          image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          workingDir: /opt/midpoint
+          command: ["/opt/midpoint/bin/midpoint.sh", "container"]
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+
+          env:
+            {{- include "midpoint.appEnv" . | nindent 12 }}
+            # HTTPS-Terminierung über Traefik
+            - name: SERVER_FORWARDHEADERSSTRATEGY
+              value: "native"
+            - name: SERVER_TOMCAT_REDIRECTCONTEXTROOT
+              value: "false"
+            - name: SERVER_TOMCAT_REMOTEIP_PROTOCOLHEADER
+              value: "X-Forwarded-Proto"
+            - name: SERVER_TOMCAT_REMOTEIP_PORTHEADER
+              value: "X-Forwarded-Port"
+            - name: SERVER_TOMCAT_REMOTEIP_HOSTHEADER
+              value: "X-Forwarded-Host"
+            - name: MP_SET_midpoint_administrator_initialPassword
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.admin.existingSecret }}
+                  key: {{ .Values.admin.passwordKey }}
+
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+
+          startupProbe:
+            httpGet:
+              path: /midpoint/actuator/health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 60
+
+          readinessProbe:
+            httpGet:
+              path: /midpoint/actuator/health
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+          volumeMounts:
+            - name: midpoint-home
+              mountPath: {{ .Values.persistence.mountPath }}
+
+      volumes:
+        - name: scripts
+          configMap:
+            name: {{ .Release.Name }}-init
+        - name: state
+          emptyDir: {}
+        - name: midpoint-home
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-home

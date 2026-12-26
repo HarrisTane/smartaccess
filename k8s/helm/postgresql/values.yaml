@@ -1,0 +1,31 @@
+# Gemeinsame PostgreSQL-Konfiguration
+
+image:
+  repository: postgres
+  tag: "16-alpine"
+  pullPolicy: IfNotPresent
+
+database:
+  name: ""
+  user: ""
+  existingSecret: ""
+
+service:
+  type: ClusterIP
+  port: 5432
+
+persistence:
+  storageClass: smartaccess-local
+  accessMode: ReadWriteOnce
+  size: 5Gi
+
+nodeSelector:
+  kubernetes.io/hostname: smartaccess-worker01
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi

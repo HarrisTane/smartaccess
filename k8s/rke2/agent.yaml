@@ -1,0 +1,2 @@
+server: "https://10.77.0.102:9345"
+token-file: "/etc/rancher/rke2/join-token"

@@ -1,0 +1,88 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-init
+data:
+  check-db.sh: |
+    #!/bin/sh
+    set -eu
+
+    echo "Prüfe PostgreSQL-Verbindung..."
+
+    count=$(psql -X -w -v ON_ERROR_STOP=1 -At \
+      -c "SELECT count(*) FROM pg_catalog.pg_class c
+          JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+          WHERE n.nspname IN ('midpoint', 'public')
+          AND c.relkind IN ('r','p','v','m','S','f');")
+
+    if [ "$count" = "0" ]; then
+      echo "Leere Datenbank erkannt."
+      echo empty > /state/db_state
+    else
+      echo "Bestehende Datenbank erkannt."
+      sh /scripts/verify-db.sh
+      echo initialized > /state/db_state
+    fi
+
+  init-midpoint.sh: |
+    #!/bin/bash
+    set -euo pipefail
+
+    cd /opt/midpoint
+
+    echo "Initialisiere midPoint-Home..."
+    bin/midpoint.sh init-native
+
+    state=$(cat /state/db_state)
+
+    case "$state" in
+      empty)
+        echo initializing > /state/db_state
+
+        echo "Erstelle Repository-Schema..."
+        bin/ninja.sh run-sql --create --mode REPOSITORY
+
+        echo "Erstelle Audit-Schema..."
+        bin/ninja.sh run-sql --create --mode AUDIT
+
+        echo initialized > /state/db_state
+        ;;
+      initialized)
+        echo "Schema bereits vorhanden."
+        ;;
+      *)
+        echo "Unvollständige Initialisierung. Prüfung erforderlich."
+        exit 1
+        ;;
+    esac
+
+    echo "Prüfe Repository..."
+    bin/ninja.sh -B info
+
+  verify-db.sh: |
+    #!/bin/sh
+    set -eu
+
+    echo "Prüfe Repository- und Audit-Schema..."
+
+    result=$(psql -X -w -v ON_ERROR_STOP=1 -At \
+      -c "SELECT
+          to_regclass('midpoint.m_object') IS NOT NULL
+          AND to_regclass('midpoint.ma_audit_event') IS NOT NULL
+          AND EXISTS (
+            SELECT 1 FROM midpoint.m_global_metadata
+            WHERE name = 'schemaChangeNumber'
+            AND value = '67'
+          )
+          AND EXISTS (
+            SELECT 1 FROM midpoint.m_global_metadata
+            WHERE name = 'schemaAuditChangeNumber'
+            AND value = '16'
+          );")
+
+    if [ "$result" != "t" ]; then
+      echo "Schema unvollständig oder inkompatibel."
+      exit 1
+    fi
+
+    echo "Repository- und Audit-Schema erfolgreich geprüft."

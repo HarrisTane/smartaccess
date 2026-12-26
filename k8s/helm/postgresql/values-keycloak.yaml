@@ -1,0 +1,17 @@
+# PostgreSQL für Keycloak
+
+database:
+  name: keycloak
+  user: keycloak
+  existingSecret: keycloak-db-secret
+
+persistence:
+  size: 5Gi
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi

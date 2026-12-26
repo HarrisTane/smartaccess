@@ -10,8 +10,8 @@ begrenzt erhalten können.
 
 ## Technologien
 
-- IAM/IGA: Evolveum midPoint 4.11.1
-- Identity Provider: Keycloak 26.8.2
+- IAM/IGA: Evolveum midPoint (lokal 4.11.1, Cluster 4.11.0)
+- Identity Provider: Keycloak (Zielstand 26.8.4; IAM bisher mit 26.8.2 getestet)
 - Datenbanken: PostgreSQL 16
 - Container: Docker und Docker Compose
 - CI/CD: GitHub Actions, Trivy und GHCR
@@ -55,3 +55,21 @@ Pull Requests gepflegt.
 - [Lokale Installation](docs/development.md)
 - [IAM-Datenmodell](docs/iam-model.md)
 - [Dokumentation](docs/README.md)
+
+## Technischer Stand
+
+- Phase 5: OpenStack-Infrastruktur mit Terraform und AWS-S3-Backend.
+- Phase 6: RKE2-Cluster mit einer Control Plane und zwei Workern.
+- Phase 7: Helm, persistente Datenbanken, HTTPS, NetworkPolicies
+  sowie getestete Datenbank-Backups und Restore-Verfahren.
+- Phase 8: IAM-Datenmodell, OIDC, MFA, RBAC, Kontenkorrelation,
+  grundlegende Konten-Provisionierung und automatisierte lokale
+  IAM-Initialisierung implementiert und lokal getestet.
+
+Die Integration der Phase-8-Konfiguration in den Kubernetes-Cluster,
+der abschliessende Neuinstallationstest und das Teamreview stehen aus.
+
+Fachliche Genehmigungsprozesse und der automatische Entzug
+befristeter Fachberechtigungen folgen in Phase 9 und 10.
+
+Betriebsverfahren und Testnachweise: [Betrieb](docs/operations.md).

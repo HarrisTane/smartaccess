@@ -1,0 +1,44 @@
+# SmartAccess – midPoint
+
+replicaCount: 1
+
+image:
+  repository: docker.io/evolveum/midpoint
+  digest: "sha256:9b12dc3059e5e822468f5d9728ff41f5aba6bb94d7f38565e8f0a0a94c1d085f"
+  pullPolicy: IfNotPresent
+
+database:
+  host: midpoint-db
+  port: 5432
+  name: midpoint
+  user: midpoint
+  existingSecret: midpoint-db-secret
+  passwordKey: password
+
+admin:
+  existingSecret: midpoint-admin-secret
+  passwordKey: password
+
+java:
+  opts: "-Xms512m -Xmx2g"
+
+service:
+  type: ClusterIP
+  port: 8080
+
+persistence:
+  storageClass: smartaccess-local
+  accessMode: ReadWriteOnce
+  size: 5Gi
+  mountPath: /opt/midpoint/var
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 2Gi
+  limits:
+    cpu: 2000m
+    memory: 3Gi
+
+nodeSelector:
+  kubernetes.io/hostname: smartaccess-worker01

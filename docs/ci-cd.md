@@ -1,29 +1,74 @@
-# CI/CD
+# SmartAccess – CI/CD
 
-Workflow: [ci.yml](../.github/workflows/ci.yml).
+## 1. Überblick
 
-Trigger: Push auf main, feat/** und fix/**,
-Pull Requests nach main sowie workflow_dispatch.
+SmartAccess verwendet GitHub Actions für automatisierte Builds, Tests, Sicherheitsprüfungen und die Veröffentlichung von Container-Images.
+
+Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
+
+## 2. Workflow-Trigger
+
+- Push auf `main`, `feat/**` und `fix/**`
+- Pull Requests nach `main`
+- Manueller Start über `workflow_dispatch`
+
+## 3. CI-Pipeline
 
 | Job | Aufgabe |
 |---|---|
-| Validate | Compose-Konfiguration prüfen |
-| Build | Keycloak-Image für linux/amd64 bauen |
-| Test | Anwendungen, Datenbanken und Healthchecks |
+| Validate | Docker-Compose-Konfiguration prüfen |
+| Build | Keycloak-Image für `linux/amd64` bauen |
+| Test | Keycloak, midPoint und Datenbankverbindung prüfen |
 | Security | Trivy-Sicherheitsprüfung |
 | Publish | Geprüftes Image nach GHCR veröffentlichen |
 
-Build-Artefakte werden in nachfolgenden Jobs verwendet.
-Test und Security laufen parallel.
+**Ablauf:** Validate → Build → Test und Security → Publish.
 
-Publish erfolgt nur bei erfolgreichem Push auf main
-nach bestandenen Prüfungen. Images erhalten einen
-Commit-SHA-Tag. Nur Publish besitzt packages: write.
+Das Image wird einmal gebaut und in den nachfolgenden Jobs wiederverwendet.
 
-CI-Testlauf:
-https://github.com/HarrisTane/smartaccess/actions/runs/47536569824
+## 4. Automatisierte Prüfungen
 
-Sicherheitsausnahmen: [Sicherheit](security.md).
+- Docker-Compose-Validierung und Image-Build.
+- Keycloak Liveness, Readiness und Metrics.
+- Keycloak-Datenbankverbindung und midPoint-Healthcheck.
+- Non-Root-Ausführung und Java-Truststore.
+- Trivy-Scan der Betriebssystempakete und Java-Bibliotheken.
 
-Offen: CI-Integration des gepatchten Connectors und
-vollständige automatisierte dev/staging-Deployments.
+HIGH- und CRITICAL-Befunde blockieren die CI ohne Sicherheitsausnahmen.
+
+## 5. Veröffentlichung
+
+Der Publish-Job wird nach einem erfolgreichen Push auf `main` und bestandenen Tests und Sicherheitsprüfungen ausgeführt.
+
+Images erhalten einen Commit-SHA-Tag. Nur der Publish-Job besitzt `packages: write`.
+
+**Status:** Builds, Tests und Sicherheitsprüfungen erfolgreich. Die Veröffentlichung des aktuellen Images erfolgt nach Integration in `main`.
+
+## 6. Deployment
+
+Automatisierte Deployments nach `dev` und `staging` sind geplant, aber noch nicht implementiert.
+
+## 7. Weiterführende Dokumentation
+
+- [Entwicklung](development.md)
+- [Sicherheit](security.md)
+- [Architektur](architecture.md)
+
+## 8. IAM-Prüfungen – Phase 8
+
+Unter `app/scripts/` stehen folgende Prüfungen bereit:
+
+- `validate-iam.py`: statische IAM-Konfigurationsvalidierung.
+- `test-iam.py`: systemübergreifende funktionale IAM-Prüfung.
+- `check-secrets.py`: statische Prüfung bekannter Geheimnismuster.
+- `wait-ready.py`: Bereitschaftsprüfung der lokalen Dienste.
+
+Der gepatchte Connector wird über
+`app/midpoint/connectors/build-connector.sh` gebaut.
+
+Die lokale IAM-Prüfung war erfolgreich.
+Die Integration des Connector-Builds und der IAM-Prüfungen
+in GitHub Actions steht noch aus.
+
+Die automatisierten Deployments nach dev und staging
+sind weiterhin nicht implementiert.

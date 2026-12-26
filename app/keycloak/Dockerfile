@@ -1,43 +1,54 @@
-
 # syntax=docker/dockerfile:1
 
-# 1. Keycloak bauen
-FROM quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3 AS builder
+# 1. Offizielle Keycloak-Distribution
+FROM quay.io/keycloak/keycloak:26.8.4@sha256:787cf57bff6f1b363a17e15bb87e08b9807159c67c22dc643cf794b740157504 AS distribution
+
+# 2. Sicherheitsaktualisierte Java-Runtime
+FROM eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70 AS base
+
+USER root
+
+RUN apk upgrade --no-cache \
+    && apk add --no-cache bash \
+    && addgroup -g 1000 keycloak \
+    && adduser -D -u 1000 -G keycloak keycloak
+
+# 3. Keycloak optimieren
+FROM base AS builder
 
 ENV KC_DB=postgres
 ENV KC_HEALTH_ENABLED=true
 ENV KC_METRICS_ENABLED=true
 
-ADD --chmod=0644 --checksum=sha256:b530942257fb935f8b2cfaa5f8eb5bd59c555fd8e8d01b8ce98912e077ea606c https://repo.maven.apache.org/maven2/com/google/guava/guava/33.7.2-jre/guava-33.7.2-jre.jar /opt/keycloak/lib/lib/main/com.google.guava.guava-33.6.0-jre.jar
+COPY --from=distribution --chown=1000:1000 /opt/keycloak/ /opt/keycloak/
 
 WORKDIR /opt/keycloak
+
+USER 1000:1000
+
 RUN /opt/keycloak/bin/kc.sh build
 
-# 2. Original-Runtime mit fertig gebautem Keycloak
-FROM quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3 AS original-runtime
-COPY --from=builder /opt/keycloak/ /opt/keycloak/
+# 4. Finale Runtime
+FROM base AS runtime
 
-# 3. SQLite innerhalb des Keycloak-Dateisystems aktualisieren
-FROM registry.access.redhat.com/ubi9/ubi:latest@sha256:7e9e550cff08de263c70e4808b5d93d3cc9efd371e23e5ef2700919896696609 AS updater
+ENV KC_DB=postgres
+ENV KC_HEALTH_ENABLED=true
+ENV KC_METRICS_ENABLED=true
+ENV LANG=C.UTF-8
+ENV KC_RUN_IN_CONTAINER=true
 
-COPY --from=original-runtime / /target/
+LABEL org.opencontainers.image.title="SmartAccess Keycloak" \
+      org.opencontainers.image.version="26.8.4" \
+      org.opencontainers.image.source="https://github.com/HarrisTane/smartaccess" \
+      org.opencontainers.image.description="Security-hardened Keycloak image for SmartAccess"
 
-RUN dnf --installroot=/target \
-    --releasever=9 \
-    --setopt=install_weak_deps=False \
-    --disablerepo='*' \
-    --enablerepo=ubi-9-baseos-rpms \
-    upgrade -y sqlite-libs \
-    && rpm --root /target -q sqlite-libs \
-    && rpm --root /target -V sqlite-libs
+COPY --from=builder --chown=1000:1000 /opt/keycloak/ /opt/keycloak/
 
-# 4. Minimale Runtime ohne DNF
-FROM original-runtime AS runtime
+WORKDIR /opt/keycloak
 
-COPY --from=updater /target/usr/lib64/libsqlite3.so.0.8.6 /usr/lib64/libsqlite3.so.0.8.6
-COPY --from=updater /target/usr/lib/.build-id/aa/ /usr/lib/.build-id/aa/
-COPY --from=updater /target/usr/share/doc/sqlite-libs/ /usr/share/doc/sqlite-libs/
-COPY --from=updater /target/var/lib/rpm/ /var/lib/rpm/
+USER 1000:1000
+
+EXPOSE 8080 8443 9000
 
 ENTRYPOINT ["/opt/keycloak/bin/kc.sh"]
 CMD ["start", "--optimized"]

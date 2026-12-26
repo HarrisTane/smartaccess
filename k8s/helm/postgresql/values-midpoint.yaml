@@ -1,0 +1,17 @@
+# PostgreSQL für midPoint
+
+database:
+  name: midpoint
+  user: midpoint
+  existingSecret: midpoint-db-secret
+
+persistence:
+  size: 10Gi
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi

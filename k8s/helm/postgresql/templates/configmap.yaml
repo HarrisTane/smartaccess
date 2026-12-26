@@ -1,0 +1,20 @@
+# Initialisierung des Anwendungsbenutzers
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-init
+data:
+  01-init.sql: |
+    \set ON_ERROR_STOP on
+    \getenv app_user APP_DB_USER
+    \getenv app_password APP_DB_PASSWORD
+    \getenv db_name POSTGRES_DB
+
+    CREATE ROLE :"app_user"
+      WITH LOGIN
+      NOSUPERUSER
+      NOCREATEDB
+      NOCREATEROLE
+      PASSWORD :'app_password';
+
+    ALTER DATABASE :"db_name" OWNER TO :"app_user";
