@@ -23,7 +23,7 @@ jobs:
       - name: Validate configuration
         env:
           POSTGRES_PASSWORD: ci-midpoint
-          MIDPOINT_ADMIN_PASSWORD: CiMidpoint2026Test
+          MIDPOINT_ADMIN_PASSWORD: "CiMidpoint2026!Test"
           KEYCLOAK_DB_PASSWORD: ci-keycloak
           KEYCLOAK_ADMIN_PASSWORD: ci-admin
         run: docker compose --env-file /dev/null -f app/compose.yaml config --quiet
@@ -61,7 +61,7 @@ jobs:
     timeout-minutes: 30
     env:
       POSTGRES_PASSWORD: ci-midpoint
-      MIDPOINT_ADMIN_PASSWORD: CiMidpoint2026Test
+      MIDPOINT_ADMIN_PASSWORD: "CiMidpoint2026!Test"
       KEYCLOAK_DB_PASSWORD: ci-keycloak
       KEYCLOAK_ADMIN_PASSWORD: ci-admin
 
@@ -127,6 +127,18 @@ jobs:
           grep -q '^# TYPE ' metrics.txt
 
           check http://127.0.0.1:8080/midpoint/actuator/health midpoint.json
+
+      - name: Verify midPoint administrator initialization
+        working-directory: app
+        run: |
+          python3 - <<'PYTHON'
+          import sys
+          import importlib
+          sys.path.insert(0, "scripts")
+          mp = importlib.import_module("init-midpoint")
+          mp.request("GET", "/users")
+          print("PASS: Technical administrator REST access")
+          PYTHON
 
       - name: Configure local IAM hostname
         run: |
