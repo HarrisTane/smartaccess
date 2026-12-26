@@ -158,7 +158,14 @@ jobs:
         if: failure()
         run: |
           docker compose --env-file /dev/null -f app/compose.yaml ps -a
-          docker compose --env-file /dev/null -f app/compose.yaml logs --tail 100
+          docker compose --env-file /dev/null -f app/compose.yaml logs --no-color midpoint 2>&1 |
+            python3 -c 'import sys,re; lines=sys.stdin.readlines(); hits=set(); pattern=re.compile(r"050-user-administrator|password policy|InitialDataImport.*ERROR|ERROR.*InitialDataImport|Exception|initial object import finished",re.I); [hits.update(range(max(0,i-8),min(len(lines),i+20))) for i,line in enumerate(lines) if pattern.search(line)]; print("".join(line for i,line in enumerate(lines) if i in hits and not re.search(r"password|secret|clearValue|credentials|token",line,re.I)),end="")'
+
+          docker compose --env-file /dev/null -f app/compose.yaml exec -T midpoint-db \
+            psql -U midpoint -d midpoint -c \
+            "SELECT count(*) AS administrator_count FROM midpoint.m_user WHERE oid = '00000000-0000-0000-0000-000000000002';"
+
+          docker compose --env-file /dev/null -f app/compose.yaml logs --tail 100 midpoint-init
 
       - name: Stop test services
         if: always()
