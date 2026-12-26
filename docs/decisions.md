@@ -219,3 +219,77 @@ Alternative Anmeldewege sind vor der Sicherheitsabnahme zu prüfen.
 - Zweistufige Genehmigung mit Vier-Augen-Prinzip.
 - Keine automatische Erweiterung beantragter Rechte
   ohne ausdrückliche Genehmigung.
+
+## 9. Fachliche Entscheidungen – Phase 9
+
+Beschlossen am 26.12.2026 – Issue #25.
+
+### Zugriffsanträge und Gültigkeit
+
+| ID | Regel | Entscheidung |
+|---|---|---|
+| R01 | Mindestgültigkeit | 1 Stunde |
+| R02 | Maximalgültigkeit | 30 Tage |
+| R03 | Gültigkeitsbeginn | Frühestens nach vollständiger Genehmigung |
+| R04 | Verlängerung | Neuer Genehmigungsprozess |
+| R05 | Doppelte Anträge | Blockieren |
+| R06 | Überlappende Zuweisungen | Keine redundanten Rechte; gültige Zuweisungsquellen berücksichtigen |
+
+### Genehmigungsworkflow
+
+| ID | Regel | Entscheidung |
+|---|---|---|
+| R07 | Genehmigungsstufen | Teamleiter und anschließend Fachgenehmiger |
+| R08 | Vier-Augen-Prinzip | Zwei unterschiedliche Genehmiger |
+| R09 | Selbstgenehmigung | Verboten |
+| R10 | Stellvertretung | Zeitlich begrenzt und ausdrücklich aktiviert |
+| R11 | Fehlender Genehmiger | Antrag bleibt offen |
+| R12 | Ablehnung | Pflichtbegründung |
+
+### Rollenoptimierung
+
+| ID | Regel | Entscheidung |
+|---|---|---|
+| R13 | Optimierungsschwelle | Ab 80 Prozent Rollenabdeckung |
+| R14 | Zusatzrechte | Ausdrückliche Bestätigung und Genehmigung erforderlich |
+
+### Separation of Duties
+
+| ID | Regel | Entscheidung |
+|---|---|---|
+| R15 | Direkte Berechtigungen | Bei SoD-Prüfung berücksichtigen |
+| R16 | Indirekte Berechtigungen | Fachrollen vollständig berücksichtigen |
+| R17 | Statische SoD-Konflikte | Unvereinbare Rechte blockieren |
+
+| ID | Bereich | Berechtigung A | Berechtigung B |
+|---|---|---|---|
+| S01 | IT | PERM_IT_21 | PERM_IT_30 |
+| S02 | Finanzen | PERM_FIN_04 | PERM_FIN_20 |
+| S03 | Personal | PERM_HR_02 | PERM_HR_30 |
+
+### Übergeordnete IAM-Prinzipien
+
+| ID | Prinzip |
+|---|---|
+| R18 | Least Privilege |
+| R19 | Role-Based Access Control |
+| R20 | Zeitlich begrenzter Zugriff |
+| R21 | Automatischer Berechtigungsentzug |
+| R22 | Vorzeitiger Widerruf |
+| R23 | Auditierbarkeit |
+
+### Ergänzende Anforderungen aus Issue #25
+
+- Pflichtbegründung bei Zugriffsanträgen.
+- Gemeinsame Beantragung mehrerer Berechtigungen.
+- Keine selbstständige Beantragung von Anwendungsrollen.
+- Keine unberechtigte Direktvergabe.
+- Keine unberechtigte Einsicht in fremde Anträge.
+- Bereichsübergreifende Anträge korrekt weiterleiten.
+- MFA und bestehende RBAC-Regeln erhalten.
+
+### Umsetzungsstatus
+
+Die Geschäftsregeln sind fachlich beschlossen.
+Die technische Umsetzung und Abnahme erfolgen in
+Phase 9 beziehungsweise Phase 10.
