@@ -97,7 +97,7 @@ jobs:
         run: |
           password="$(python3 - <<'PYTHON'
           import secrets
-          print("Q7!" + secrets.token_hex(24))
+          print("Q7!z" + secrets.token_hex(6))
           PYTHON
           )"
           echo "::add-mask::$password"
@@ -147,7 +147,24 @@ jobs:
           import importlib
           sys.path.insert(0, "scripts")
           mp = importlib.import_module("init-midpoint")
+          import os
+          import hmac
+
+          expected = os.environ["MIDPOINT_ADMIN_PASSWORD"]
+
+          actual = mp.container_env(
+              "midpoint",
+              "MP_SET_midpoint_administrator_initialPassword"
+          )
+
+          if not hmac.compare_digest(expected, actual):
+              raise RuntimeError("CI and container password mismatch")
+
+          print("PASS: CI and container password identical")
+          print("PASS: Password length:", len(actual))
+
           mp.request("GET", "/users")
+
           print("PASS: Technical administrator REST access")
           PYTHON
 
