@@ -33,7 +33,10 @@ docker run --rm \
   -v smartaccess-maven-cache:/root/.m2 \
   -w /workspace \
   maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320 \
-  mvn -B clean package -DskipTests -DskipITs
+  sh -ec '
+    trap '\''chown -R "$1:$2" /workspace/target'\'' EXIT
+    mvn -B clean package -DskipTests -DskipITs
+  ' sh "$(id -u)" "$(id -g)"
 
 JAR="target/connector-keycloak-${VERSION}.jar"
 
