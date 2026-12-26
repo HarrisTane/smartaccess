@@ -19,7 +19,7 @@ Die Architektur umfasst eine lokale Entwicklungsumgebung und eine über Terrafor
 | Docker Compose | Lokaler Betrieb | Umgesetzt |
 | GitHub Actions | Builds, Tests und Image-Veröffentlichung | Umgesetzt |
 
-Die automatische Provisionierung zwischen midPoint und Keycloak ist noch nicht implementiert.
+Die grundlegende Konten-Provisionierung zwischen midPoint und Keycloak wurde in Phase 8 lokal implementiert und getestet. Die fachliche Berechtigungs-Provisionierung und deren zeitlicher Ablauf folgen in Phase 10.
 
 ## 3. OpenStack-Infrastruktur
 
@@ -212,3 +212,26 @@ Diese Funktionen werden erst nach erfolgreicher Implementierung und Prüfung als
 - [Sicherheit](security.md)
 - [CI/CD](ci-cd.md)
 - [Technische Entscheidungen](decisions.md)
+
+## 9. IAM-Integration – Phase 8
+
+midPoint ist das führende Identitätssystem.
+Keycloak übernimmt Authentifizierung, OIDC und MFA.
+
+- Drei Anwendungsrollen: USER, APPROVER und ADMIN.
+- Drei Fachrollen: ACCESS_IT, ACCESS_FINANCE und ACCESS_HR.
+- Systemübergreifende Korrelation über eine UUID v4 als identityId.
+- OpenStandia Keycloak Connector 2.0.0 mit versioniertem Patch.
+- Getrennte OIDC- und Provisionierungsclients.
+- Automatisierter Import der IAM-Konfigurationen.
+- 13 synthetische Testidentitäten mit eindeutiger Kontenverknüpfung.
+
+Die Phase-8-Implementierung wurde lokal mit midPoint 4.11.1
+und Keycloak 26.8.4 erfolgreich neu installiert und getestet. Die vorherigen Cloud-Testnachweise
+beziehen sich auf midPoint 4.11.0 und Keycloak 26.8.4.
+
+Die Kompatibilität mit dem zusammengeführten Projektstand,
+die Connector-Bereitstellung im Cluster und die notwendige
+IAM-Kommunikation über NetworkPolicies sind noch zu prüfen.
+
+Details: [IAM-Datenmodell](iam-model.md).

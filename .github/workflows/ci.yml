@@ -23,7 +23,7 @@ jobs:
       - name: Validate configuration
         env:
           POSTGRES_PASSWORD: ci-midpoint
-          MIDPOINT_ADMIN_PASSWORD: ci-admin
+          MIDPOINT_ADMIN_PASSWORD: "CiMidpoint2026!Test"
           KEYCLOAK_DB_PASSWORD: ci-keycloak
           KEYCLOAK_ADMIN_PASSWORD: ci-admin
         run: docker compose --env-file /dev/null -f app/compose.yaml config --quiet
@@ -55,13 +55,12 @@ jobs:
           retention-days: 7
 
   test:
-    name: Smoke Tests
+    name: Smoke Tests and IAM Integration
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     env:
       POSTGRES_PASSWORD: ci-midpoint
-      MIDPOINT_ADMIN_PASSWORD: ci-admin
       KEYCLOAK_DB_PASSWORD: ci-keycloak
       KEYCLOAK_ADMIN_PASSWORD: ci-admin
 
@@ -77,7 +76,34 @@ jobs:
       - name: Load image
         run: docker load -i keycloak-image.tar
 
+      - name: Prepare IAM dependencies
+        run: |
+          python3 -m venv /tmp/smartaccess-ci-venv
+          /tmp/smartaccess-ci-venv/bin/pip install lxml
+          echo /tmp/smartaccess-ci-venv/bin >> "$GITHUB_PATH"
+          bash app/midpoint/connectors/build-connector.sh
+          cp app/midpoint/connector-build/connector-keycloak-2.0.0.jar app/midpoint/connectors/
+          test -s app/midpoint/connectors/connector-keycloak-2.0.0.jar
+          unzip -tq app/midpoint/connectors/connector-keycloak-2.0.0.jar
+
+      - name: Validate IAM configuration
+        run: |
+          python3 app/scripts/validate-iam.py
+          python3 app/scripts/check-secrets.py
+
+      - name: Generate temporary midPoint administrator password
+        shell: bash
+        run: |
+          password="$(python3 - <<'PYTHON'
+          import secrets
+          print("Q7!z" + secrets.token_hex(6))
+          PYTHON
+          )"
+          echo "::add-mask::$password"
+          printf 'MIDPOINT_ADMIN_PASSWORD=%s\n' "$password" >> "$GITHUB_ENV"
+
       - name: Start services
+        id: services
         run: |
           docker compose --env-file /dev/null -f app/compose.yaml \
             up --no-build --wait --wait-timeout 300 midpoint keycloak
@@ -113,11 +139,71 @@ jobs:
 
           check http://127.0.0.1:8080/midpoint/actuator/health midpoint.json
 
+      - name: Verify midPoint administrator initialization
+        working-directory: app
+        run: |
+          python3 - <<'PYTHON'
+          import sys
+          import importlib
+          sys.path.insert(0, "scripts")
+          mp = importlib.import_module("init-midpoint")
+          import os
+          import hmac
+
+          expected = os.environ["MIDPOINT_ADMIN_PASSWORD"]
+
+          actual = mp.container_env(
+              "midpoint",
+              "MP_SET_midpoint_administrator_initialPassword"
+          )
+
+          if not hmac.compare_digest(expected, actual):
+              raise RuntimeError("CI and container password mismatch")
+
+          print("PASS: CI and container password identical")
+          if len(actual) != 16 or not actual.startswith("Q7!z") or any(c not in "0123456789abcdef" for c in actual[4:]):
+              raise RuntimeError("Unexpected CI password format")
+
+          print("PASS: Password format verified")
+
+          mp.request("GET", "/users")
+
+          print("PASS: Technical administrator REST access")
+          PYTHON
+
+      - name: Configure local IAM hostname
+        run: |
+          echo "127.0.0.1 keycloak.smartaccess.test" | sudo tee -a /etc/hosts
+
+      - name: Initialize IAM and run functional tests
+        working-directory: app
+        run: |
+          python3 scripts/wait-ready.py
+          python3 scripts/init-keycloak.py
+          python3 scripts/init-midpoint.py
+          python3 -u scripts/test-iam.py
+          python3 -u scripts/audit-iam.py
+          python3 scripts/check-secrets.py
+
       - name: Show logs on failure
-        if: failure()
+        if: failure() && (steps.services.outcome == 'success' || steps.services.outcome == 'failure')
         run: |
           docker compose --env-file /dev/null -f app/compose.yaml ps -a
-          docker compose --env-file /dev/null -f app/compose.yaml logs --tail 100
+          docker compose --env-file /dev/null -f app/compose.yaml logs --no-color midpoint 2>&1 |
+            python3 -c 'import sys,re; lines=sys.stdin.readlines(); hits=set(); pattern=re.compile(r"050-user-administrator|password policy|InitialDataImport.*ERROR|ERROR.*InitialDataImport|Exception|initial object import finished",re.I); [hits.update(range(max(0,i-8),min(len(lines),i+20))) for i,line in enumerate(lines) if pattern.search(line)]; print("".join(line for i,line in enumerate(lines) if i in hits and not re.search(r"password|secret|clearValue|credentials|token",line,re.I)),end="")'
+
+          docker compose --env-file /dev/null -f app/compose.yaml logs --tail 100 midpoint-init
+
+          if [[ "${{ steps.services.outcome }}" == "success" ]]; then
+            docker compose --env-file /dev/null -f app/compose.yaml exec -T midpoint-db \
+              psql -U midpoint -d midpoint -c \
+              "SELECT count(*) AS administrator_count FROM midpoint.m_user WHERE oid = '00000000-0000-0000-0000-000000000002';"
+          fi
+
+      - name: Stop test services
+        if: always() && steps.services.outcome && steps.services.outcome != 'skipped'
+        run: |
+          docker compose --env-file /dev/null -f app/compose.yaml stop
 
   security:
     name: Security Scan

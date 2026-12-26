@@ -1,0 +1,1086 @@
+{
+  "version": 1,
+  "optimizationThreshold": 80,
+  "approvalStages": 2,
+  "permissions": [
+    {
+      "id": "PERM_IT_01",
+      "name": "Microsoft 365 Copilot",
+      "area": "IT",
+      "system": "Microsoft 365",
+      "type": "Lizenz",
+      "risk": "mittel",
+      "licensed": true,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_02",
+      "name": "Microsoft Visio",
+      "area": "IT",
+      "system": "Microsoft 365",
+      "type": "Lizenz",
+      "risk": "niedrig",
+      "licensed": true,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_03",
+      "name": "Microsoft Project",
+      "area": "IT",
+      "system": "Microsoft 365",
+      "type": "Lizenz",
+      "risk": "niedrig",
+      "licensed": true,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_04",
+      "name": "Power BI Pro",
+      "area": "IT",
+      "system": "Microsoft 365",
+      "type": "Lizenz",
+      "risk": "mittel",
+      "licensed": true,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_05",
+      "name": "GitHub Enterprise",
+      "area": "IT",
+      "system": "GitHub",
+      "type": "Lizenz",
+      "risk": "mittel",
+      "licensed": true,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_06",
+      "name": "Jira nutzen",
+      "area": "IT",
+      "system": "Jira",
+      "type": "Anwendung",
+      "risk": "niedrig",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_07",
+      "name": "Confluence nutzen",
+      "area": "IT",
+      "system": "Confluence",
+      "type": "Anwendung",
+      "risk": "niedrig",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_08",
+      "name": "IT-Netzlaufwerk lesen",
+      "area": "IT",
+      "system": "Dateiserver",
+      "type": "Lesen",
+      "risk": "niedrig",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_09",
+      "name": "IT-Netzlaufwerk bearbeiten",
+      "area": "IT",
+      "system": "Dateiserver",
+      "type": "Schreiben",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_10",
+      "name": "Technische Dokumentation lesen",
+      "area": "IT",
+      "system": "Dateiserver",
+      "type": "Lesen",
+      "risk": "niedrig",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_11",
+      "name": "Technische Dokumentation bearbeiten",
+      "area": "IT",
+      "system": "Dateiserver",
+      "type": "Schreiben",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_12",
+      "name": "Support-Tickets lesen",
+      "area": "IT",
+      "system": "Ticketsystem",
+      "type": "Lesen",
+      "risk": "niedrig",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_13",
+      "name": "Support-Tickets bearbeiten",
+      "area": "IT",
+      "system": "Ticketsystem",
+      "type": "Schreiben",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_14",
+      "name": "Monitoring-Dashboard lesen",
+      "area": "IT",
+      "system": "Monitoring",
+      "type": "Lesen",
+      "risk": "niedrig",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_15",
+      "name": "Systemprotokolle lesen",
+      "area": "IT",
+      "system": "Logging",
+      "type": "Lesen",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_16",
+      "name": "Inventardaten lesen",
+      "area": "IT",
+      "system": "Asset Management",
+      "type": "Lesen",
+      "risk": "niedrig",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_17",
+      "name": "Inventardaten bearbeiten",
+      "area": "IT",
+      "system": "Asset Management",
+      "type": "Schreiben",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_18",
+      "name": "Entwicklungsumgebung nutzen",
+      "area": "IT",
+      "system": "Dev",
+      "type": "Anwendung",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_19",
+      "name": "Testumgebung nutzen",
+      "area": "IT",
+      "system": "Test",
+      "type": "Anwendung",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_20",
+      "name": "Softwarekatalog lesen",
+      "area": "IT",
+      "system": "Softwareportal",
+      "type": "Lesen",
+      "risk": "niedrig",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_21",
+      "name": "Softwarepakete verwalten",
+      "area": "IT",
+      "system": "Softwareportal",
+      "type": "Schreiben",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_22",
+      "name": "Projektordner lesen",
+      "area": "IT",
+      "system": "Dateiserver",
+      "type": "Lesen",
+      "risk": "niedrig",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_23",
+      "name": "Projektordner bearbeiten",
+      "area": "IT",
+      "system": "Dateiserver",
+      "type": "Schreiben",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_24",
+      "name": "Cloud-Kostenberichte lesen",
+      "area": "IT",
+      "system": "FinOps",
+      "type": "Lesen",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_25",
+      "name": "Backup-Berichte lesen",
+      "area": "IT",
+      "system": "Backup",
+      "type": "Lesen",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_26",
+      "name": "IT-Asset-Berichte lesen",
+      "area": "IT",
+      "system": "Asset Management",
+      "type": "Lesen",
+      "risk": "niedrig",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_27",
+      "name": "Wissensdatenbank lesen",
+      "area": "IT",
+      "system": "Knowledge Base",
+      "type": "Lesen",
+      "risk": "niedrig",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_28",
+      "name": "Wissensdatenbank bearbeiten",
+      "area": "IT",
+      "system": "Knowledge Base",
+      "type": "Schreiben",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_29",
+      "name": "Release-Dokumentation lesen",
+      "area": "IT",
+      "system": "Release Management",
+      "type": "Lesen",
+      "risk": "niedrig",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_IT_30",
+      "name": "Release-Dokumentation bearbeiten",
+      "area": "IT",
+      "system": "Release Management",
+      "type": "Schreiben",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_01",
+      "name": "Finanzberichte lesen",
+      "area": "FIN",
+      "system": "ERP",
+      "type": "Lesen",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_02",
+      "name": "Finanzberichte erstellen",
+      "area": "FIN",
+      "system": "ERP",
+      "type": "Schreiben",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_03",
+      "name": "Rechnungen lesen",
+      "area": "FIN",
+      "system": "ERP",
+      "type": "Lesen",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_04",
+      "name": "Rechnungen erfassen",
+      "area": "FIN",
+      "system": "ERP",
+      "type": "Schreiben",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_05",
+      "name": "Rechnungen bearbeiten",
+      "area": "FIN",
+      "system": "ERP",
+      "type": "Schreiben",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_06",
+      "name": "Budgetuebersicht lesen",
+      "area": "FIN",
+      "system": "Controlling",
+      "type": "Lesen",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_07",
+      "name": "Budgetplanung bearbeiten",
+      "area": "FIN",
+      "system": "Controlling",
+      "type": "Schreiben",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_08",
+      "name": "Gehaltsabrechnungen lesen",
+      "area": "FIN",
+      "system": "Payroll",
+      "type": "Lesen",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_09",
+      "name": "Personalkostenberichte lesen",
+      "area": "FIN",
+      "system": "Payroll",
+      "type": "Lesen",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_10",
+      "name": "Kostenstellen lesen",
+      "area": "FIN",
+      "system": "ERP",
+      "type": "Lesen",
+      "risk": "niedrig",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_11",
+      "name": "Kostenstellen bearbeiten",
+      "area": "FIN",
+      "system": "ERP",
+      "type": "Schreiben",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_12",
+      "name": "Controlling-Dashboard lesen",
+      "area": "FIN",
+      "system": "Controlling",
+      "type": "Lesen",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_13",
+      "name": "Controlling-Berichte erstellen",
+      "area": "FIN",
+      "system": "Controlling",
+      "type": "Schreiben",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_14",
+      "name": "Finanzordner lesen",
+      "area": "FIN",
+      "system": "Dateiserver",
+      "type": "Lesen",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_15",
+      "name": "Finanzordner bearbeiten",
+      "area": "FIN",
+      "system": "Dateiserver",
+      "type": "Schreiben",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_16",
+      "name": "Kreditorendaten lesen",
+      "area": "FIN",
+      "system": "ERP",
+      "type": "Lesen",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_17",
+      "name": "Kreditorendaten bearbeiten",
+      "area": "FIN",
+      "system": "ERP",
+      "type": "Schreiben",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_18",
+      "name": "Debitorendaten lesen",
+      "area": "FIN",
+      "system": "ERP",
+      "type": "Lesen",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_19",
+      "name": "Debitorendaten bearbeiten",
+      "area": "FIN",
+      "system": "ERP",
+      "type": "Schreiben",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_20",
+      "name": "Zahlungsuebersicht lesen",
+      "area": "FIN",
+      "system": "ERP",
+      "type": "Lesen",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_21",
+      "name": "Reisekosten lesen",
+      "area": "FIN",
+      "system": "Travel",
+      "type": "Lesen",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_22",
+      "name": "Reisekosten bearbeiten",
+      "area": "FIN",
+      "system": "Travel",
+      "type": "Schreiben",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_23",
+      "name": "Steuerdokumente lesen",
+      "area": "FIN",
+      "system": "Dateiserver",
+      "type": "Lesen",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_24",
+      "name": "Steuerdokumente bearbeiten",
+      "area": "FIN",
+      "system": "Dateiserver",
+      "type": "Schreiben",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_25",
+      "name": "Jahresabschluss lesen",
+      "area": "FIN",
+      "system": "ERP",
+      "type": "Lesen",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_26",
+      "name": "Monatsabschluss lesen",
+      "area": "FIN",
+      "system": "ERP",
+      "type": "Lesen",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_27",
+      "name": "Finanzdaten exportieren",
+      "area": "FIN",
+      "system": "ERP",
+      "type": "Export",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_28",
+      "name": "Beschaffungsberichte lesen",
+      "area": "FIN",
+      "system": "ERP",
+      "type": "Lesen",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_29",
+      "name": "Vertragskosten lesen",
+      "area": "FIN",
+      "system": "ERP",
+      "type": "Lesen",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_FIN_30",
+      "name": "Revisionsunterlagen lesen",
+      "area": "FIN",
+      "system": "Dateiserver",
+      "type": "Lesen",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_01",
+      "name": "Mitarbeiterstammdaten lesen",
+      "area": "HR",
+      "system": "HR-System",
+      "type": "Lesen",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_02",
+      "name": "Mitarbeiterstammdaten bearbeiten",
+      "area": "HR",
+      "system": "HR-System",
+      "type": "Schreiben",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_03",
+      "name": "Personalakten lesen",
+      "area": "HR",
+      "system": "HR-System",
+      "type": "Lesen",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_04",
+      "name": "Personalakten bearbeiten",
+      "area": "HR",
+      "system": "HR-System",
+      "type": "Schreiben",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_05",
+      "name": "Urlaubsuebersicht lesen",
+      "area": "HR",
+      "system": "HR-System",
+      "type": "Lesen",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_06",
+      "name": "Urlaubsantraege bearbeiten",
+      "area": "HR",
+      "system": "HR-System",
+      "type": "Schreiben",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_07",
+      "name": "Abwesenheiten lesen",
+      "area": "HR",
+      "system": "HR-System",
+      "type": "Lesen",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_08",
+      "name": "Abwesenheiten bearbeiten",
+      "area": "HR",
+      "system": "HR-System",
+      "type": "Schreiben",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_09",
+      "name": "Arbeitsvertraege lesen",
+      "area": "HR",
+      "system": "Dateiserver",
+      "type": "Lesen",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_10",
+      "name": "Arbeitsvertraege bearbeiten",
+      "area": "HR",
+      "system": "Dateiserver",
+      "type": "Schreiben",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_11",
+      "name": "Bewerbungen lesen",
+      "area": "HR",
+      "system": "Recruiting",
+      "type": "Lesen",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_12",
+      "name": "Bewerbungen bearbeiten",
+      "area": "HR",
+      "system": "Recruiting",
+      "type": "Schreiben",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_13",
+      "name": "Recruiting-Dashboard lesen",
+      "area": "HR",
+      "system": "Recruiting",
+      "type": "Lesen",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_14",
+      "name": "Stellenausschreibungen bearbeiten",
+      "area": "HR",
+      "system": "Recruiting",
+      "type": "Schreiben",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_15",
+      "name": "Schulungsdaten lesen",
+      "area": "HR",
+      "system": "LMS",
+      "type": "Lesen",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_16",
+      "name": "Schulungsdaten bearbeiten",
+      "area": "HR",
+      "system": "LMS",
+      "type": "Schreiben",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_17",
+      "name": "Weiterbildungsbudget lesen",
+      "area": "HR",
+      "system": "LMS",
+      "type": "Lesen",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_18",
+      "name": "Onboarding-Aufgaben lesen",
+      "area": "HR",
+      "system": "HR-System",
+      "type": "Lesen",
+      "risk": "niedrig",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_19",
+      "name": "Onboarding-Aufgaben bearbeiten",
+      "area": "HR",
+      "system": "HR-System",
+      "type": "Schreiben",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_20",
+      "name": "Offboarding-Aufgaben lesen",
+      "area": "HR",
+      "system": "HR-System",
+      "type": "Lesen",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_21",
+      "name": "Offboarding-Aufgaben bearbeiten",
+      "area": "HR",
+      "system": "HR-System",
+      "type": "Schreiben",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_22",
+      "name": "Personalordner lesen",
+      "area": "HR",
+      "system": "Dateiserver",
+      "type": "Lesen",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_23",
+      "name": "Personalordner bearbeiten",
+      "area": "HR",
+      "system": "Dateiserver",
+      "type": "Schreiben",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_24",
+      "name": "Zeiterfassung lesen",
+      "area": "HR",
+      "system": "HR-System",
+      "type": "Lesen",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_25",
+      "name": "Zeiterfassung bearbeiten",
+      "area": "HR",
+      "system": "HR-System",
+      "type": "Schreiben",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_26",
+      "name": "Personalstatistiken lesen",
+      "area": "HR",
+      "system": "HR-System",
+      "type": "Lesen",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_27",
+      "name": "Personalberichte erstellen",
+      "area": "HR",
+      "system": "HR-System",
+      "type": "Schreiben",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_28",
+      "name": "Organigramm lesen",
+      "area": "HR",
+      "system": "HR-System",
+      "type": "Lesen",
+      "risk": "niedrig",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_29",
+      "name": "Organigramm bearbeiten",
+      "area": "HR",
+      "system": "HR-System",
+      "type": "Schreiben",
+      "risk": "mittel",
+      "licensed": false,
+      "simulated": true
+    },
+    {
+      "id": "PERM_HR_30",
+      "name": "Arbeitszeugnisse erstellen",
+      "area": "HR",
+      "system": "HR-System",
+      "type": "Schreiben",
+      "risk": "hoch",
+      "licensed": false,
+      "simulated": true
+    }
+  ],
+  "businessRoles": [
+    {
+      "id": "BR_IT_01",
+      "name": "IT Support",
+      "area": "IT",
+      "permissions": [
+        "PERM_IT_08",
+        "PERM_IT_10",
+        "PERM_IT_12",
+        "PERM_IT_13",
+        "PERM_IT_14",
+        "PERM_IT_15",
+        "PERM_IT_16",
+        "PERM_IT_20",
+        "PERM_IT_27",
+        "PERM_IT_28"
+      ]
+    },
+    {
+      "id": "BR_IT_02",
+      "name": "IT Developer",
+      "area": "IT",
+      "permissions": [
+        "PERM_IT_05",
+        "PERM_IT_06",
+        "PERM_IT_18",
+        "PERM_IT_19",
+        "PERM_IT_29"
+      ]
+    },
+    {
+      "id": "BR_IT_03",
+      "name": "IT Projektmitarbeiter",
+      "area": "IT",
+      "permissions": [
+        "PERM_IT_01",
+        "PERM_IT_03",
+        "PERM_IT_06",
+        "PERM_IT_22",
+        "PERM_IT_23"
+      ]
+    },
+    {
+      "id": "BR_IT_04",
+      "name": "IT Asset Management",
+      "area": "IT",
+      "permissions": [
+        "PERM_IT_16",
+        "PERM_IT_17",
+        "PERM_IT_26"
+      ]
+    },
+    {
+      "id": "BR_IT_05",
+      "name": "IT Reporting",
+      "area": "IT",
+      "permissions": [
+        "PERM_IT_14",
+        "PERM_IT_24",
+        "PERM_IT_25",
+        "PERM_IT_26"
+      ]
+    },
+    {
+      "id": "BR_FIN_01",
+      "name": "Finanzbuchhalter",
+      "area": "FIN",
+      "permissions": [
+        "PERM_FIN_03",
+        "PERM_FIN_04",
+        "PERM_FIN_05",
+        "PERM_FIN_10",
+        "PERM_FIN_14"
+      ]
+    },
+    {
+      "id": "BR_FIN_02",
+      "name": "Finanzcontroller",
+      "area": "FIN",
+      "permissions": [
+        "PERM_FIN_01",
+        "PERM_FIN_02",
+        "PERM_FIN_06",
+        "PERM_FIN_10",
+        "PERM_FIN_12",
+        "PERM_FIN_13",
+        "PERM_FIN_26",
+        "PERM_FIN_28",
+        "PERM_FIN_29",
+        "PERM_FIN_14"
+      ]
+    },
+    {
+      "id": "BR_FIN_03",
+      "name": "Gehaltsabrechnungspruefer",
+      "area": "FIN",
+      "permissions": [
+        "PERM_FIN_08",
+        "PERM_FIN_09"
+      ]
+    },
+    {
+      "id": "BR_FIN_04",
+      "name": "Reisekostenbearbeiter",
+      "area": "FIN",
+      "permissions": [
+        "PERM_FIN_21",
+        "PERM_FIN_22"
+      ]
+    },
+    {
+      "id": "BR_FIN_05",
+      "name": "Finanzrevision",
+      "area": "FIN",
+      "permissions": [
+        "PERM_FIN_23",
+        "PERM_FIN_25",
+        "PERM_FIN_26",
+        "PERM_FIN_30"
+      ]
+    },
+    {
+      "id": "BR_HR_01",
+      "name": "HR Recruiter",
+      "area": "HR",
+      "permissions": [
+        "PERM_HR_11",
+        "PERM_HR_12",
+        "PERM_HR_13",
+        "PERM_HR_14"
+      ]
+    },
+    {
+      "id": "BR_HR_02",
+      "name": "HR Sachbearbeiter",
+      "area": "HR",
+      "permissions": [
+        "PERM_HR_01",
+        "PERM_HR_03",
+        "PERM_HR_05",
+        "PERM_HR_07",
+        "PERM_HR_09",
+        "PERM_HR_18",
+        "PERM_HR_22",
+        "PERM_HR_24",
+        "PERM_HR_26",
+        "PERM_HR_28"
+      ]
+    },
+    {
+      "id": "BR_HR_03",
+      "name": "HR Weiterbildung",
+      "area": "HR",
+      "permissions": [
+        "PERM_HR_15",
+        "PERM_HR_16",
+        "PERM_HR_17"
+      ]
+    },
+    {
+      "id": "BR_HR_04",
+      "name": "HR Onboarding",
+      "area": "HR",
+      "permissions": [
+        "PERM_HR_18",
+        "PERM_HR_19",
+        "PERM_HR_28"
+      ]
+    },
+    {
+      "id": "BR_HR_05",
+      "name": "HR Offboarding",
+      "area": "HR",
+      "permissions": [
+        "PERM_HR_20",
+        "PERM_HR_21"
+      ]
+    }
+  ]
+}

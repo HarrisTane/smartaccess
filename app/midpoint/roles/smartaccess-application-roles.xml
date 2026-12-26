@@ -1,0 +1,306 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<objects xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3" xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3">
+  <role oid="60a5ee90-b974-46ab-8c26-d53b774faa18">
+    <name>SMARTACCESS_SELF_SERVICE</name>
+    <description>Eingeschraenkter Self-Service fuer SmartAccess</description>
+    <adminGuiConfiguration>
+      <feedbackMessagesHook>
+        <stackTraceVisibility>hidden</stackTraceVisibility>
+      </feedbackMessagesHook>
+      <homePage>
+        <type>UserType</type>
+        <widget>
+          <identifier>myWorkItems</identifier>
+          <visibility>hidden</visibility>
+        </widget>
+        <widget>
+          <identifier>myHistory</identifier>
+          <visibility>hidden</visibility>
+        </widget>
+        <widget>
+          <identifier>listUsersWidget</identifier>
+          <visibility>hidden</visibility>
+        </widget>
+        <widget>
+          <identifier>listResourcesWidget</identifier>
+          <visibility>hidden</visibility>
+        </widget>
+        <widget>
+          <identifier>myRequests</identifier>
+          <action>
+            <identifier>viewAll</identifier>
+            <visibility>hidden</visibility>
+          </action>
+        </widget>
+      </homePage>
+      <selfProfilePage>
+        <type>UserType</type>
+        <panel>
+          <identifier>history</identifier>
+          <visibility>hidden</visibility>
+        </panel>
+        <panel>
+          <identifier>personas</identifier>
+          <visibility>hidden</visibility>
+        </panel>
+        <panel>
+          <identifier>focusTriggers</identifier>
+          <visibility>hidden</visibility>
+        </panel>
+        <panel>
+          <identifier>password</identifier>
+          <visibility>hidden</visibility>
+        </panel>
+        <panel>
+          <identifier>assignments</identifier>
+          <panel>
+            <identifier>constructionAssignments</identifier>
+            <visibility>hidden</visibility>
+          </panel>
+          <panel>
+            <identifier>indirectAssignments</identifier>
+            <visibility>hidden</visibility>
+          </panel>
+          <panel>
+            <identifier>dataProtectionAssignments</identifier>
+            <visibility>hidden</visibility>
+          </panel>
+          <panel>
+            <identifier>orgAssignments</identifier>
+            <visibility>hidden</visibility>
+          </panel>
+          <panel>
+            <identifier>roleAssignments</identifier>
+            <visibility>hidden</visibility>
+          </panel>
+          <panel>
+            <identifier>serviceAssignments</identifier>
+            <visibility>hidden</visibility>
+          </panel>
+          <panel>
+            <identifier>policyAssignments</identifier>
+            <visibility>hidden</visibility>
+          </panel>
+        </panel>
+        <panel>
+          <identifier>focusMarks</identifier>
+          <visibility>hidden</visibility>
+        </panel>
+      </selfProfilePage>
+    </adminGuiConfiguration>
+    <authorization>
+      <name>smartaccess-self-service-gui</name>
+      <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#selfDashboard</action>
+      <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#selfProfile</action>
+      <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#roleDetails</action>
+    </authorization>
+    <authorization>
+      <name>self-read</name>
+      <description>
+            Allow to read all the properties of "self" object. I.e. every logged-in user can read
+            object that represent his own identity.
+        </description>
+      <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+      <object>
+        <special>self</special>
+      </object>
+    </authorization>
+    <authorization>
+      <name>self-shadow-read</name>
+      <description>
+            Allow to read all the properties of all the shadows that belong to "self" object.
+            I.e. every logged-in user can read all his accounts.
+        </description>
+      <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+      <object>
+        <type>ShadowType</type>
+        <owner>
+          <special>self</special>
+        </owner>
+      </object>
+    </authorization>
+    <authorization xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3">
+      <name>read-requestable-roles</name>
+      <description>
+            Allow to read requestable roles. This allows to search for requestable roles in user interface.
+        </description>
+      <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+      <object>
+        <type>RoleType</type>
+        <filter>
+          <q:text>requestable = true</q:text>
+        </filter>
+      </object>
+    </authorization>
+    <authorization>
+      <name>operational-objects-get</name>
+      <description>
+            Authorization that allows to read all the object that are possible to use for (not only) GUI
+            customizations. E.g there might be lookup tables used for attributes, custom form types defined, etc.
+        </description>
+      <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#get</action>
+      <object>
+        <type>LookupTableType</type>
+      </object>
+    </authorization>
+    <authorization>
+      <name>assignment-target-read-case</name>
+      <description>
+            Authorization that allows to read approval status of cases. This is used to display requests
+            to the end users, especially in the "My Requests" box in user dashboard.
+        </description>
+      <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+      <object>
+        <type>CaseType</type>
+        <requester>
+          <special>self</special>
+        </requester>
+      </object>
+    </authorization>
+    <authorization>
+      <name>self-owned-task-read</name>
+      <description>
+            Authorization that allows to see all tasks owned by a currently logged-in user.
+        </description>
+      <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+      <object>
+        <type>TaskType</type>
+        <owner>
+          <special>self</special>
+        </owner>
+      </object>
+    </authorization>
+    <authorization>
+      <name>assignment-target-get</name>
+      <description>
+            Authorization that allows to read all the object that are possible assignment targets. We want that
+            to display the targets in the selection windows.
+            Note that this authorization may be too broad for production use. Normally it should be limited to just
+            selected properties such as name and description.
+        </description>
+      <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#get</action>
+      <object>
+        <type>ResourceType</type>
+      </object>
+      <object>
+        <type>RoleType</type>
+      </object>
+      <item>name</item>
+      <item>displayName</item>
+      <item>description</item>
+    </authorization>
+    <requestable>false</requestable>
+  </role>
+  <role xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="9937219d-abec-4d16-961f-2176fce3af1a">
+    <name>SMARTACCESS_USER</name>
+    <description>Eigene Zugriffsanträge erstellen und einsehen</description>
+    <activation>
+      <effectiveStatus>enabled</effectiveStatus>
+      <enableTimestamp>2026-12-13T15:18:06.994Z</enableTimestamp>
+    </activation>
+    <inducement id="2">
+      <targetRef oid="60a5ee90-b974-46ab-8c26-d53b774faa18" relation="org:default" type="c:RoleType"/>
+    </inducement>
+    <requestable>false</requestable>
+  </role>
+  <role xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="a003f080-f699-42fc-ab48-4f381c51e6b2">
+    <name>SMARTACCESS_APPROVER</name>
+    <description>Zugewiesene Anträge genehmigen oder ablehnen</description>
+    <activation>
+      <effectiveStatus>enabled</effectiveStatus>
+      <enableTimestamp>2026-12-13T15:25:56.836Z</enableTimestamp>
+    </activation>
+    <inducement id="2">
+      <targetRef oid="60a5ee90-b974-46ab-8c26-d53b774faa18" relation="org:default" type="c:RoleType"/>
+    </inducement>
+    <requestable>false</requestable>
+  </role>
+  <role xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="e17a9a34-56c9-45eb-b72b-f24dbd40508d">
+    <name>SMARTACCESS_ADMIN</name>
+    <description>IAM-Konfiguration und Bereiche verwalten</description>
+    <activation>
+      <effectiveStatus>enabled</effectiveStatus>
+      <enableTimestamp>2026-12-13T15:18:07.058Z</enableTimestamp>
+    </activation>
+    <inducement id="2">
+      <targetRef oid="60a5ee90-b974-46ab-8c26-d53b774faa18" relation="org:default" type="c:RoleType"/>
+    </inducement>
+    <authorization>
+      <name>smartaccess-admin-read-users</name>
+      <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#get</action>
+      <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#search</action>
+      <object>
+        <type>UserType</type>
+      </object>
+    </authorization>
+    <authorization>
+      <name>smartaccess-admin-read-roles</name>
+      <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#get</action>
+      <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#search</action>
+      <object>
+        <type>RoleType</type>
+      </object>
+    </authorization>
+    <authorization>
+      <name>smartaccess-admin-read-resources</name>
+      <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#get</action>
+      <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#search</action>
+      <object>
+        <type>ResourceType</type>
+      </object>
+    </authorization>
+    <authorization>
+      <name>smartaccess-admin-gui</name>
+      <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#users</action>
+      <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#roles</action>
+      <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#resources</action>
+      <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#userDetails</action>
+    </authorization>
+    <authorization>
+      <name>smartaccess-admin-modify-user-profile</name>
+      <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#modify</action>
+      <object>
+        <type>UserType</type>
+        <filter>
+          <q:and>
+            <q:or>
+              <q:ref>
+                <q:path>roleMembershipRef</q:path>
+                <q:value oid="9937219d-abec-4d16-961f-2176fce3af1a"/>
+              </q:ref>
+              <q:ref>
+                <q:path>roleMembershipRef</q:path>
+                <q:value oid="a003f080-f699-42fc-ab48-4f381c51e6b2"/>
+              </q:ref>
+            </q:or>
+            <q:not>
+              <q:or>
+                <q:ref>
+                  <q:path>roleMembershipRef</q:path>
+                  <q:value oid="e17a9a34-56c9-45eb-b72b-f24dbd40508d"/>
+                </q:ref>
+                <q:ref>
+                  <q:path>roleMembershipRef</q:path>
+                  <q:value oid="00000000-0000-0000-0000-000000000004"/>
+                </q:ref>
+              </q:or>
+            </q:not>
+          </q:and>
+        </filter>
+      </object>
+      <item>givenName</item>
+      <item>familyName</item>
+      <item>displayName</item>
+      <item>emailAddress</item>
+    </authorization>
+    <requestable>false</requestable>
+  </role>
+  <c:role xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" oid="b1b7acda-da01-5e3d-af6a-ed8807a379ad">
+    <c:name>SMARTACCESS_MANAGER</c:name>
+    <c:description>Organisatorische Genehmigung</c:description>
+    <c:inducement id="1">
+      <c:targetRef oid="60a5ee90-b974-46ab-8c26-d53b774faa18" type="c:RoleType" relation="org:default"/>
+    </c:inducement>
+    <c:requestable>false</c:requestable>
+  </c:role>
+</objects>

@@ -1246,3 +1246,113 @@ Die Messwerte zeigen die Ressourcennutzung während der Funktionsprüfung. Eine 
 - [Sicherheit](security.md)
 - [CI/CD](ci-cd.md)
 - [Technische Entscheidungen](decisions.md)
+
+## 14. Lokale IAM-Bereitstellung – Phase 8
+
+Die lokale Initialisierung erfolgt über die Skripte
+unter `app/scripts/`.
+
+Voraussetzungen sind Docker Compose, Git, Python 3 mit lxml,
+unzip und eine lokal geschützte `.env`.
+
+Der gepatchte Connector muss vor dem ersten Containerstart
+bereitgestellt werden.
+
+Das Setup importiert Keycloak-Realm, MFA, Gruppen, Clients,
+midPoint-Schema, Rollen, Testidentitäten, Ressource und
+OIDC-Sicherheitsrichtlinie. Die Connector-OID wird dynamisch
+ermittelt. Client Secrets werden zur Laufzeit übernommen.
+
+Testnachweise vom 25.–26.12.2026:
+
+| Prüfung | Ergebnis |
+|---|---|
+| Connector-Build | Bestanden |
+| Attribut-Provisionierung | Bestanden |
+| Kontoerstellung und Löschung | Bestanden |
+| Deaktivierung und Reaktivierung | Bestanden |
+| Isolierte Datenbankinitialisierung | Bestanden |
+| Automatisierter IAM-Import | Bestanden nach Skriptkorrekturen |
+| Automatische Kontenverknüpfung | 13/13 |
+| Funktionale IAM-Tests | Originalinstallation bestanden |
+| Wiederherstellung der Originalinstallation | Bestanden |
+
+Der vollständige Setup-Durchlauf ohne Zwischenkorrekturen
+steht nach der Synchronisation noch aus.
+
+Die lokale Automatisierung ist noch nicht auf Kubernetes
+übertragen. Bestehende Cluster-Ressourcen und Secrets dürfen
+durch lokale Tests nicht verändert werden.
+
+Details: [Entwicklung](development.md) und
+[IAM-Datenmodell](iam-model.md).
+
+## Finaler lokaler IAM-Abnahmenachweis
+
+Testdatum: 26.12.2026
+
+Testprojekt: `smartaccess-iam-test-final-20261226135414`
+
+| Pruefung | Ergebnis |
+|---|---|
+| Keycloak-Version | 26.8.4 |
+| midPoint-Version | 4.11.1 |
+| Isolierte Neuinstallation | Bestanden |
+| Keycloak-Initialisierung | Bestanden |
+| midPoint-Initialisierung | Bestanden |
+| Anwendungsrollen | 3 |
+| Technische Basisrolle | 1 |
+| Fachrollen | 3 |
+| Eindeutige Identity IDs | 13/13 |
+| Kontenverknuepfungen | 13/13 |
+| Rollenverteilung | USER 2, APPROVER 9, ADMIN 2 |
+| IAM-Sicherheitsaudit | 0 Pruefhinweise |
+| Secret-Scan | 81 Dateien ohne erkannte Treffer |
+| Git-Historienpruefung | 207 Blobs ohne erkannte Treffer |
+| Wiederherstellung der Originalinstallation | Bestanden |
+
+Erfolgsmarker:
+
+- KEYCLOAK INIT SUCCESS
+- MIDPOINT INIT SUCCESS
+- IAM FUNCTIONAL TEST SUCCESS
+- SMARTACCESS IAM SETUP SUCCESS
+- FINAL IAM INSTALLATION SUCCESS
+
+Der Test verwendete einen bereits gebauten Connector,
+dessen ZIP-Integritaet erfolgreich geprueft wurde.
+
+Die Testumgebung wurde anschliessend gestoppt.
+Die Originalinstallation blieb erhalten und wurde
+erfolgreich wieder gestartet.
+
+Der Nachweis gilt fuer die lokale Docker-Umgebung,
+nicht fuer eine vollstaendige IAM-Installation im Cluster.
+
+
+## Abnahme des erweiterten IAM-Datenmodells
+
+Testdatum: 26.12.2026
+
+Testprojekt: smartaccess-iam-test-extended-20261226180344
+
+| Prüfung | Ergebnis |
+|---|---|
+| Isolierte Neuinstallation | Bestanden |
+| Einzelberechtigungen | 90/90 |
+| Fachrollen | 15/15 |
+| Anwendungsrollen | 4/4 |
+| Organisationsobjekte | 4/4 |
+| Manager-Beziehungen | 3/3 |
+| Organisationsmitglieder | 11 |
+| Identity IDs | 16/16 |
+| Kontenverknüpfungen | 16/16 |
+| Sicherheits-Audit | 0 Prüfhinweise |
+| Secret-Scan | 86 Dateien ohne erkannte Treffer |
+| Originalinstallation wiederhergestellt | Bestanden |
+
+Erfolgsmarker: EXTENDED IAM MODEL SUCCESS.
+
+Der Test bestätigt das Datenmodell und die vorhandene
+IAM-Integration. Die zweistufige Genehmigung und
+Rollenoptimierung sind noch nicht implementiert.

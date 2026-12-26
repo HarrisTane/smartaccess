@@ -1,0 +1,1 @@
+app/midpoint/connectors/patches/keycloak-2.0.0-full-user-representation.patch -whitespace

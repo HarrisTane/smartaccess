@@ -53,3 +53,25 @@ Automatisierte Deployments nach `dev` und `staging` sind geplant, aber noch nich
 - [Entwicklung](development.md)
 - [Sicherheit](security.md)
 - [Architektur](architecture.md)
+
+## 8. IAM-Prüfungen – Phase 8
+
+Die Skripte in `app/scripts/` übernehmen folgende Aufgaben.
+
+- `validate-iam.py` prüft die IAM-Konfiguration vor dem Start.
+- `wait-ready.py` prüft die Bereitschaft der Dienste.
+- `test-iam.py` vergleicht Identitäten und Berechtigungen in beiden Systemen.
+- `check-secrets.py` sucht nach bekannten Geheimnismustern.
+- `audit-iam.py` prüft die Sicherheitskonfiguration von Keycloak und midPoint.
+
+Der Job `Smoke Tests and IAM Integration` baut den gepatchten Keycloak-Connector mit
+`app/midpoint/connectors/build-connector.sh`. Das Skript prüft die Git-Commits von
+Evolveum Polygon 1.5.0.0 und OpenStandia 2.0.0. Maven baut zuerst die benötigten
+Polygon-Module aus dem Quellcode. Damit braucht der Build für diese Abhängigkeiten
+keinen Zugriff auf Evolveum Nexus.
+
+Nach der statischen Prüfung startet der Job die Dienste mit einem temporären
+midPoint-Administratorpasswort und prüft den REST-Zugang. Anschließend initialisiert
+er beide Systeme, prüft die Kontenverknüpfungen und Rollen aller 13 Testidentitäten
+und führt das IAM-Audit sowie den abschließenden Secret-Scan aus.
+Die Compose-Diagnose und das Stoppen der Testdienste setzen einen Startversuch voraus.

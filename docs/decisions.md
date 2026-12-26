@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Identity Provider | Keycloak 26.8.4 statt Entra ID | Selbst hostbar und flexibel integrierbar | Lokal und im Cluster umgesetzt |
 | Keycloak-Runtime | Eclipse Temurin 21 Alpine | Schlanke Runtime und aktualisierbare Betriebssystempakete | Lokal umgesetzt und getestet |
-| IAM / IGA | Evolveum midPoint 4.11.0 | Identitäts- und Berechtigungsmanagement | Lokal und im Cluster eingerichtet |
+| IAM / IGA | Evolveum midPoint (lokal 4.11.1, Cluster 4.11.0) | Identitäts- und Berechtigungsmanagement | Lokal und im Cluster eingerichtet |
 | Datenbanken | PostgreSQL 16, getrennte Datenbanken | Unabhängige und persistente Datenhaltung | Lokal und im Cluster umgesetzt |
 | Containerisierung | Docker Compose, Keycloak Multi-Stage-Image | Reproduzierbare Umgebung | Umgesetzt |
 | CI und Sicherheit | GitHub Actions, Trivy | Automatisierte Builds, Tests und Sicherheitsprüfungen | Umgesetzt |
@@ -158,7 +158,7 @@ Anschließend folgen CI/CD-Erweiterungen, Monitoring, Sicherheitsprüfungen und 
 ## 6. Offene Architekturentscheidungen
 
 - Gemeinsamer AWS-Zugriff und langfristige Backend-Verfügbarkeit
-- Integration zwischen midPoint und Keycloak
+- Übertragung der lokal umgesetzten IAM-Integration in den Cluster
 - Genehmigungs- und Provisionierungsprozesse
 - Langfristige Secret-Verwaltung und automatische Rotation
 - Automatisierung, Verschlüsselung und externe Aufbewahrung der Anwendungsbackups
@@ -170,3 +170,52 @@ Anschließend folgen CI/CD-Erweiterungen, Monitoring, Sicherheitsprüfungen und 
 - [Sicherheit](security.md)
 - [CI/CD](ci-cd.md)
 - [Team](team.md)
+
+## 8. IAM-Entscheidungen – Phase 8
+
+| Entscheidung | Begründung |
+|---|---|
+| midPoint als führendes Identitätssystem | Zentrale Identity Governance |
+| UUID v4 als identityId | Systemübergreifende Korrelation |
+| SMARTACCESS_-Präfix | Vermeidung von Systemrollenkonflikten |
+| Getrennte Anwendungs- und Fachrollen | Trennung technischer und fachlicher Berechtigungen |
+| MFA für alle SmartAccess-Benutzer | Einheitlicher zusätzlicher Anmeldeschutz |
+| Begrenzte ADMIN-Autorisierungen | Least Privilege |
+| OpenStandia Connector 2.0.0 mit Patch | Vollständige Benutzerattribute |
+| Getrennte OIDC- und Provisionierungsclients | Trennung der technischen Aufgaben |
+| Lokale Secret-Injektion | Keine Client Secrets in versionierten Templates |
+| Isolierte Neuinstallation | Schutz bestehender Daten und Konfigurationen |
+
+Der Connector-Patch ersetzt an zwei Suchstellen
+`briefRepresentation=true` durch `false`, damit die
+benutzerdefinierte identityId bei der Kontensuche verfügbar ist.
+
+Patch, Upstream-Revision und Build-Skript sind versioniert.
+Generierte JAR-Dateien werden nicht in Git gespeichert.
+
+Ein erneuter Connector-Build war erfolgreich.
+Byteidentische Builds und die Upstream-Tests sind nicht nachgewiesen.
+
+Der technische Wiederherstellungszugang in midPoint bleibt erhalten.
+Alternative Anmeldewege sind vor der Sicherheitsabnahme zu prüfen.
+
+## Ergaenzende IAM-Entscheidungen
+
+| Entscheidung | Begruendung |
+|---|---|
+| Gemeinsame Self-Service-Basisrolle | Least Privilege und zentrale Pflege |
+| Keine lokale Passwortverwaltung fuer fachliche Benutzer | Keycloak ist der Identity Provider |
+| Technischer Superuser fuer lokale Anmeldewege | Administrativer Wiederherstellungszugang |
+| Exakte OIDC-Redirect-URI | Vermeidung unnoetig breiter Redirect-Freigaben |
+| Fachrollenzuweisung bis Phase 9 eingeschraenkt | Keine Vergabe ohne Genehmigungsworkflow |
+
+
+## Erweiterung des IAM-Zielmodells
+
+- 90 atomare Einzelberechtigungen und 15 Fachrollen.
+- Vier Anwendungsrollen einschließlich MANAGER.
+- Native Organisationshierarchie in midPoint.
+- Rollenoptimierung ab 80 Prozent.
+- Zweistufige Genehmigung mit Vier-Augen-Prinzip.
+- Keine automatische Erweiterung beantragter Rechte
+  ohne ausdrückliche Genehmigung.

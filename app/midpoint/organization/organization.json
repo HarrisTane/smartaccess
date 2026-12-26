@@ -1,0 +1,39 @@
+{
+  "teams": {
+    "IT": {
+      "manager": "it-manager",
+      "members": [
+        "user01",
+        "it-primary",
+        "it-deputy01",
+        "it-deputy02"
+      ]
+    },
+    "FIN": {
+      "manager": "finance-manager",
+      "members": [
+        "user02",
+        "finance-primary",
+        "finance-deputy01",
+        "finance-deputy02"
+      ]
+    },
+    "HR": {
+      "manager": "hr-manager",
+      "members": [
+        "hr-primary",
+        "hr-deputy01",
+        "hr-deputy02"
+      ]
+    }
+  },
+  "approvalStages": [
+    "organizational",
+    "functional"
+  ],
+  "separationOfDuties": {
+    "selfApprovalForbidden": true,
+    "sameApproverAcrossStagesForbidden": true,
+    "requireDistinctApprovers": true
+  }
+}

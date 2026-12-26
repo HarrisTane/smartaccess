@@ -1,0 +1,22 @@
+diff --git a/src/main/java/jp/openstandia/connector/keycloak/rest/KeycloakAdminRESTUser.java b/src/main/java/jp/openstandia/connector/keycloak/rest/KeycloakAdminRESTUser.java
+index bd50563..82c7b55 100644
+--- a/src/main/java/jp/openstandia/connector/keycloak/rest/KeycloakAdminRESTUser.java
++++ b/src/main/java/jp/openstandia/connector/keycloak/rest/KeycloakAdminRESTUser.java
+@@ -473,7 +473,7 @@ public class KeycloakAdminRESTUser implements KeycloakClient.User {
+         int total = 0;
+ 
+         while (total < totalCount) {
+-            List<UserRepresentation> results = users.search("", start, queryPageSize, true);
++            List<UserRepresentation> results = users.search("", start, queryPageSize, false);
+ 
+             if (results.isEmpty()) {
+                 break;
+@@ -531,7 +531,7 @@ public class KeycloakAdminRESTUser implements KeycloakClient.User {
+         int total = 0;
+ 
+         while (total < count) {
+-            List<UserRepresentation> results = users.search(name.getNameValue(), start, queryPageSize, true);
++            List<UserRepresentation> results = users.search(name.getNameValue(), start, queryPageSize, false);
+ 
+             if (results.size() == 0) {
+                 break;

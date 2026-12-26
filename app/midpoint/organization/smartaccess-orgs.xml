@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<objects xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3" xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3">
+  <org oid="a56b16cb-9996-5f63-9582-7c594829a2e7">
+    <name>SMARTACCESS_ORG</name>
+    <description>SmartAccess Organization</description>
+    <displayName>SmartAccess Organization</displayName>
+    <requestable>false</requestable>
+  </org>
+  <org oid="b29e020a-e457-5206-9c03-79cf5b48d07c">
+    <name>SMARTACCESS_TEAM_IT</name>
+    <assignment id="1">
+      <targetRef oid="a56b16cb-9996-5f63-9582-7c594829a2e7" type="c:OrgType" relation="org:default"/>
+    </assignment>
+    <description>SmartAccess Team IT</description>
+    <displayName>SmartAccess Team IT</displayName>
+    <requestable>false</requestable>
+  </org>
+  <org oid="9e09a423-9de6-5856-873d-0fc8634d4700">
+    <name>SMARTACCESS_TEAM_FIN</name>
+    <assignment id="1">
+      <targetRef oid="a56b16cb-9996-5f63-9582-7c594829a2e7" type="c:OrgType" relation="org:default"/>
+    </assignment>
+    <description>SmartAccess Team FIN</description>
+    <displayName>SmartAccess Team FIN</displayName>
+    <requestable>false</requestable>
+  </org>
+  <org oid="b94e50bb-c7e8-5f37-b5c8-4db5fd541680">
+    <name>SMARTACCESS_TEAM_HR</name>
+    <assignment id="1">
+      <targetRef oid="a56b16cb-9996-5f63-9582-7c594829a2e7" type="c:OrgType" relation="org:default"/>
+    </assignment>
+    <description>SmartAccess Team HR</description>
+    <displayName>SmartAccess Team HR</displayName>
+    <requestable>false</requestable>
+  </org>
+</objects>

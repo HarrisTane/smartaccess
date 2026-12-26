@@ -15,7 +15,7 @@ Anforderungen an das Zielsystem:
 - **Zeitliche Begrenzung:** Automatischer Entzug abgelaufener Berechtigungen.
 - **Auditierung:** Nachvollziehbare Protokollierung aller Anträge, Entscheidungen und Berechtigungsänderungen.
 
-Diese fachlichen Sicherheitsfunktionen sind geplant.
+Die grundlegende RBAC- und MFA-Implementierung wurde in Phase 8 lokal getestet. Genehmigungstrennung, befristete Fachberechtigungen und die vollständige Workflow-Auditierung stehen noch aus.
 
 ## 3. Container- und CI-Sicherheit
 
@@ -280,3 +280,84 @@ Die Datenbank-Backups umfassen weder das vollständige midPoint-Home-Verzeichnis
 - [Betrieb und Terraform](operations.md)
 - [CI/CD](ci-cd.md)
 - [Technische Entscheidungen](decisions.md)
+
+## 10. Lokale IAM-Sicherheit – Phase 8
+
+### Authentifizierung
+
+- Keycloak-Selbstregistrierung deaktiviert.
+- Brute-Force-Schutz aktiviert.
+- MFA über TOTP für alle SmartAccess-Anwendungsrollen konfiguriert.
+- Gültiger OTP-Code und Ablehnung eines falschen Codes getestet.
+- OIDC-Anmeldung an midPoint lokal erfolgreich getestet.
+
+### Autorisierung
+
+USER und APPROVER erhalten den Self-Service-Zugang.
+Administrative Benutzerlisten waren für beide Rollen
+über direkte GUI-Aufrufe nicht zugänglich (HTTP 403).
+
+SMARTACCESS_ADMIN besitzt administrative Lesezugriffe
+und eingeschränkte Schreibrechte für Vorname, Nachname,
+Anzeigename und E-Mail-Adresse normaler Benutzer und Genehmiger.
+
+Andere SmartAccess-Administratoren und technische
+Administratorkonten sind von dieser Schreibautorisierung
+ausgeschlossen. Die entsprechenden GUI-Prüfungen waren erfolgreich.
+
+identityId und fremde Passwortfelder waren in den
+geprüften Benutzeroberflächen schreibgeschützt.
+
+Der Provisionierungsclient besitzt die Clientrollen
+manage-users, view-realm und view-clients in realm-management.
+
+### Secrets und Tests
+
+Client Secrets werden nicht in den XML-Templates gespeichert.
+Die lokale Initialisierung übernimmt sie zur Laufzeit.
+
+Die statischen Prüfungen der IAM-Dateien und bekannter
+Token- und Schlüsselmuster waren erfolgreich.
+
+### Verbleibende Sicherheitsprüfungen
+
+- Negative Backend-Autorisierungstests und Rollenzuweisungen.
+- Prüfung alternativer Anmeldewege und lokaler Passwortvergabe.
+- Ablösung des temporären Keycloak-Bootstrap-Administrators.
+- Prüfung der administrativen Leseautorisierungen.
+- Vollständige Überprüfung der Service-Account-Berechtigungen.
+- OIDC und MFA in der neu bereitgestellten Umgebung.
+- IAM-Kommunikation und TLS-Vertrauen im Kubernetes-Cluster.
+- Aktualisierung und erneute Bewertung der Image-Sicherheitsbefunde.
+- Vollständiger Secret-Scan einschliesslich Git-Historie.
+
+Die lokale Konfigurationsprüfung ersetzt keine vollständige
+Sicherheitsabnahme.
+
+## Abschliessendes IAM-Hardening
+
+- TOTP-MFA fuer USER, APPROVER und ADMIN.
+- Exakte Redirect-URI des OIDC-Clients.
+- Keine Wildcard-Redirects der SmartAccess-Clients.
+- Direct Access Grants und Implicit Flow deaktiviert.
+- Provisionierungsclient ohne interaktive Anmeldung.
+- Keine effektive realm-admin-Rolle des Service Accounts.
+- Eingeschraenkte Self-Service-Basisrolle.
+- Lokale GUI-, REST- und Actuator-Authentifizierungssequenzen
+  durch requireAssignmentTarget auf Superuser beschraenkt.
+- Technischer REST-Wiederherstellungszugang erfolgreich geprueft.
+
+Die GUI-Negativtests lieferten HTTP 403 fuer gesperrte
+Self-Service-Seiten. SSO und MFA wurden fuer alle drei
+Anwendungsrollen praktisch bestaetigt.
+
+Verbleibende Einschraenkungen:
+
+- Sichtbare Dashboard-Elemente koennen auf gesperrte Seiten
+  verweisen. Die Darstellung wird nachrangig bereinigt.
+- Separate Negativtests der lokalen Authentifizierungswege
+  und vollstaendige Backend-Autorisierungstests stehen aus.
+- Die Secret-Scans sind musterbasierte Pruefungen und
+  garantieren keine vollstaendige Geheimnisfreiheit.
+- Die lokale IAM-Konfiguration ist noch nicht vollstaendig
+  in das Kubernetes-Deployment integriert.
