@@ -101,7 +101,7 @@ jobs:
           PYTHON
           )"
           echo "::add-mask::$password"
-          printf 'MIDPOINT_ADMIN_PASSWORD=%s\\n' "$password" >> "$GITHUB_ENV"
+          printf 'MIDPOINT_ADMIN_PASSWORD=%s\n' "$password" >> "$GITHUB_ENV"
 
       - name: Start services
         run: |
@@ -161,7 +161,10 @@ jobs:
               raise RuntimeError("CI and container password mismatch")
 
           print("PASS: CI and container password identical")
-          print("PASS: Password length:", len(actual))
+          if len(actual) != 16 or not actual.startswith("Q7!z") or any(c not in "0123456789abcdef" for c in actual[4:]):
+              raise RuntimeError("Unexpected CI password format")
+
+          print("PASS: Password format verified")
 
           mp.request("GET", "/users")
 
