@@ -56,37 +56,22 @@ Automatisierte Deployments nach `dev` und `staging` sind geplant, aber noch nich
 
 ## 8. IAM-Prüfungen – Phase 8
 
-Unter `app/scripts/` stehen folgende Prüfungen bereit:
+Die Skripte in `app/scripts/` übernehmen folgende Aufgaben.
 
-- `validate-iam.py`: statische IAM-Konfigurationsvalidierung.
-- `test-iam.py`: systemübergreifende funktionale IAM-Prüfung.
-- `check-secrets.py`: statische Prüfung bekannter Geheimnismuster.
-- `wait-ready.py`: Bereitschaftsprüfung der lokalen Dienste.
+- `validate-iam.py` prüft die IAM-Konfiguration vor dem Start.
+- `wait-ready.py` prüft die Bereitschaft der Dienste.
+- `test-iam.py` vergleicht Identitäten und Berechtigungen in beiden Systemen.
+- `check-secrets.py` sucht nach bekannten Geheimnismustern.
+- `audit-iam.py` prüft die Sicherheitskonfiguration von Keycloak und midPoint.
 
-Der gepatchte Connector wird über
-`app/midpoint/connectors/build-connector.sh` gebaut.
+Der Job `Smoke Tests and IAM Integration` baut den gepatchten Keycloak-Connector mit
+`app/midpoint/connectors/build-connector.sh`. Das Skript prüft die Git-Commits von
+Evolveum Polygon 1.5.0.0 und OpenStandia 2.0.0. Maven baut zuerst die benötigten
+Polygon-Module aus dem Quellcode. Damit braucht der Build für diese Abhängigkeiten
+keinen Zugriff auf Evolveum Nexus.
 
-Die lokale IAM-Prüfung war erfolgreich.
-Die Integration des Connector-Builds und der IAM-Prüfungen
-in GitHub Actions steht noch aus.
-
-Die automatisierten Deployments nach dev und staging
-sind weiterhin nicht implementiert.
-
-## Erweiterte IAM-Integrationstests
-
-Die CI-Konfiguration umfasst zusaetzlich:
-
-- Neubau des gepatchten Keycloak-Connectors.
-- Statische IAM-Konfigurationsvalidierung.
-- Automatisierte Keycloak- und midPoint-Initialisierung.
-- Funktionale Tests der 13 Identitaeten und Konten.
-- Pruefung der Rollenverteilung.
-- IAM-Sicherheitsaudit und Secret-Scan.
-
-Die vollstaendige Ausfuehrung dieser erweiterten
-Pipeline ist durch den naechsten GitHub-Actions-Lauf
-nachzuweisen.
-
-Die GHCR-Veroeffentlichung bleibt auf erfolgreiche
-Pushes auf main beschraenkt.
+Nach der statischen Prüfung startet der Job die Dienste mit einem temporären
+midPoint-Administratorpasswort und prüft den REST-Zugang. Anschließend initialisiert
+er beide Systeme, prüft die Kontenverknüpfungen und Rollen aller 13 Testidentitäten
+und führt das IAM-Audit sowie den abschließenden Secret-Scan aus.
+Die Compose-Diagnose und das Stoppen der Testdienste setzen einen Startversuch voraus.
